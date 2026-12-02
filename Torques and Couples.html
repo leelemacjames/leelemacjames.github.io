@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Torques and Couples</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: dark editorial physics notebook, calm and exact, McMurmerings house style.
+   IDEA: a bench demonstration motor seen end-on, its couple drawn live, followed by a deck of reveal cards.
+   PICTURE: the coil between N and S poles, force arrows, lines of action and a torque trace that switch between motor and dynamo.
+   COLOUR and TYPE: deep ink ground, parchment text, gold for current, copper for force, field-line blue; Cormorant Garamond with IBM Plex.
+   LAYOUT: title band, demonstrator with readouts, section chips, numbered Q&A cards, footer stamp. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e141e);--panel:light-dark(#f5f2ea,#151d2a);--panel2:light-dark(#ece7da,#1b2534);
+--ink:light-dark(#1a1d24,#ebe5d6);--mute:light-dark(#5b5f69,#9da3ad);--line:light-dark(#d9d3c4,#2a3547);
+--gold:light-dark(#94701c,#d2ab52);--copper:light-dark(#b3462a,#e2774f);--field:light-dark(#3c6aa8,#6f9bd6);
+--navy:light-dark(#1d2b45,#0a1019);--ok:light-dark(#2f7a52,#6cc196)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--navy);color:#ebe5d6;padding-bottom:28px}
+header .kick{color:#d2ab52;font-size:13px;letter-spacing:.02em}
+h1{font:600 clamp(34px,5vw,52px)/1.05 "Cormorant Garamond",serif;margin:6px 0 10px;text-wrap:balance}
+header p{max-width:70ch;margin:0;color:#c9c3b5}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.gear{position:relative}
+.gear>button{background:transparent;border:1px solid #3a4658;color:#ebe5d6;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;cursor:pointer}
+.menu{position:absolute;right:0;top:52px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;width:230px;z-index:5;box-shadow:0 10px 30px #0006}
+.menu[hidden]{display:none}.menu h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:500}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button,.btn{font:500 14px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn:hover,.seg button:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.demo{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:clamp(16px,3vw,36px);align-items:start}
+.fig{position:relative;background:var(--panel);border:1px solid var(--line);border-radius:16px;aspect-ratio:520/400}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+.side h2,.qa h2{font:600 30px/1.1 "Cormorant Garamond",serif;margin:0 0 8px}
+.side p{margin:0 0 14px;color:var(--mute)}
+.ctrl{display:grid;gap:12px;margin:14px 0}
+.ctrl label{font-size:14px;color:var(--mute);display:block;margin-bottom:4px}
+input[type=range]{width:100%;accent-color:var(--gold);height:44px}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:6px}
+.read div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 12px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:500 20px "IBM Plex Mono",monospace;white-space:nowrap}
+.note{font-size:15px;border-left:3px solid var(--gold);padding:6px 12px;margin-top:12px;background:var(--panel)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 18px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;color:var(--mute);font-size:14px;margin-bottom:10px}
+.stats b{color:var(--ink);font-family:"IBM Plex Mono",monospace}
+.sec{margin:28px 0 6px;font:600 24px/1.2 "Cormorant Garamond",serif;color:var(--gold)}
+.sec small{display:block;font:400 15px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:14px 16px}
+.card.got{border-color:var(--ok)}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.num{font:500 14px "IBM Plex Mono",monospace;color:var(--gold);padding-top:3px}
+.q p{margin:0;font-size:17px}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.card.open .ans{grid-template-rows:1fr}
+.ans>div{overflow:hidden}
+.ans .in{padding:12px 0 2px 34px;border-top:1px dashed var(--line);margin-top:12px}
+.ans p{margin:0 0 10px}
+.eq{font:italic 500 21px "Cormorant Garamond",serif;background:var(--panel2);border-radius:8px;padding:6px 12px;display:inline-block;margin:2px 0 10px}
+.mark{display:flex;gap:8px;flex-wrap:wrap}
+.mark .btn{min-height:38px;font-size:13px}
+.mark .btn[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+i.v{font-family:"Cormorant Garamond",serif;font-size:1.12em}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:13px;padding:22px 16px 30px}
+footer .stamp{font-family:"Cormorant Garamond",serif;font-size:17px;color:var(--gold)}
+@media(max-width:820px){.demo{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.q{grid-template-columns:auto minmax(0,1fr)}.q .btn{grid-column:1/-1}.ans .in{padding-left:0}}
+@media(prefers-reduced-motion:reduce){.ans{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div class="topbar">
+  <div>
+   <div class="kick">Magnetic force · motor effect · induction · Q&amp;A revealer</div>
+   <h1>Torques and couples, from the wire to the dynamo</h1>
+   <p>One sideways force, <i class="v">F = BIL</i>, does all the work here: paired across a coil it becomes a couple that turns a motor, read backwards it drives the current in a dynamo, and acting on a free charge it bends the path into a circle.</p>
+  </div>
+  <div class="gear">
+   <button id="gearBtn" aria-expanded="false" aria-controls="menu" title="Settings">⚙ Settings</button>
+   <div class="menu" id="menu" hidden>
+    <h4>Theme</h4>
+    <div class="seg" id="themeSeg">
+     <button data-t="light">Light</button><button data-t="dark">Dark</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</div></header>
+
+<section class="band"><div class="wrap demo">
+ <div class="fig"><svg id="sv" viewBox="0 0 520 400" role="img" aria-label="End-on view of a coil between magnet poles, showing forces and torque"></svg></div>
+ <div class="side">
+  <h2 id="dTitle">The coil seen end-on</h2>
+  <p id="dSub">Looking along the axle: the two long sides of the coil appear as circles, ⊗ for current into the page and ⊙ for current out. Each side feels the same vertical force, and the pair forms a couple.</p>
+  <div class="ctrl">
+   <div><label>Machine</label><div class="seg" id="modeSeg"><button data-m="motor" aria-pressed="true">Motor</button><button data-m="dynamo" aria-pressed="false">Dynamo</button></div></div>
+   <div><label id="commLab">Connection to the circuit</label><div class="seg" id="commSeg"><button data-c="1" aria-pressed="true">Split-ring commutator</button><button data-c="0" aria-pressed="false">Slip rings</button></div></div>
+   <div id="loadRow" hidden><label>External circuit</label><div class="seg" id="loadSeg"><button data-l="1" aria-pressed="true">Lamp connected</button><button data-l="0" aria-pressed="false">Open circuit</button></div></div>
+   <div><label for="ang">Coil angle θ (from the field direction): <span id="angTxt">0°</span></label><input id="ang" type="range" min="0" max="359" value="20"></div>
+   <div><button class="btn" id="play">▶ Run</button></div>
+  </div>
+  <div class="read">
+   <div><span>Line-of-action separation</span><b id="rD">–</b></div>
+   <div><span id="rTl">Torque / maximum</span><b id="rT">–</b></div>
+  </div>
+  <div class="note" id="dNote"></div>
+ </div>
+</div></section>
+
+<section class="band qa" style="padding-top:0"><div class="wrap">
+ <h2>Questions to reveal</h2>
+ <div class="stats">
+  <span>Revealed <b id="sR">0</b></span><span>Got it <b id="sG">0</b></span>
+  <button class="btn" id="allOpen">Reveal all</button><button class="btn" id="allShut">Hide all</button><button class="btn" id="reset">Clear marks</button>
+ </div>
+ <div class="chips seg" id="chips"></div>
+ <div id="list"></div>
+</div></section>
+
+<footer><div class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</div>
+<div>Bench context after the IOP Spark practical “Electric motor” (spark.iop.org/electric-motor).</div></footer>
+
+<script>
+{
+const S=[
+{id:"wire",t:"Force on a conductor",s:"The motor effect at the scale of one straight wire"},
+{id:"couple",t:"Couples and torque",s:"Two equal forces that turn without pushing"},
+{id:"motor",t:"The motor",s:"Keeping the couple pointing the same way"},
+{id:"dynamo",t:"The dynamo",s:"The same machine driven from outside"},
+{id:"circle",t:"Charges in circles",s:"The force on a single moving charge"}];
+const Q=[
+["wire","A straight wire of length <i class=v>L</i> carries current <i class=v>I</i> at right angles to a uniform field <i class=v>B</i>. What sets the size and the direction of the force on it?",
+`<p>The size is <span class=eq>F = BIL</span> and the direction is perpendicular to both the wire and the field, found with Fleming's left-hand rule (First finger for Field, seCond finger for Current, thuMb for the Motion).</p><p>If the wire makes an angle θ with the field only the perpendicular part of the current counts, so <i class=v>F = BIL</i> sin θ, which vanishes when the wire lies along the field lines.</p>`],
+["wire","IOP Spark describes the motor as making use of the “catapult field”. What picture of the field lines does that phrase describe?",
+`<p>Add the circular field of the current to the uniform field of the magnets: on one side of the wire the two fields point the same way and reinforce, while on the other they oppose and partly cancel. The resulting lines crowd together on the strong side and bow around the wire like a stretched elastic band, and the wire is flung towards the weak side, as a stone leaves a catapult.</p><p>It is a qualitative picture, though it predicts the same direction as the left-hand rule every time.</p>`],
+["wire","Show that <i class=v>F = BIL</i> is just the sum of the forces on the individual moving charges in the wire.",
+`<p>Each carrier of charge <i class=v>q</i> drifting at speed <i class=v>v</i> feels <i class=v>Bqv</i>. A length <i class=v>L</i> of wire with cross-section <i class=v>A</i> and carrier density <i class=v>n</i> holds <i class=v>nAL</i> carriers, and the current is <i class=v>I = nAvq</i>, so</p><span class=eq>F = (nAL)·Bqv = B(nAvq)L = BIL</span><p>The carriers cannot leave the wire, so their sideways push is handed on to the metal lattice, and that is the force we measure on the wire.</p>`],
+["wire","The magnets push the wire. By Newton's third law, what is pushed back, and why does that matter for a real motor?",
+`<p>The wire's own field pushes on the magnets with an equal and opposite force. In a motor every turning push on the armature is matched by an opposite torque on the magnets and the yoke that holds them, which is why a motor must be clamped to the bench or bolted to its housing, and why a powerful drill twists in your hand when it starts.</p>`],
+["couple","What is a couple, and why does it turn a body without making it move off sideways?",
+`<p>A couple is a pair of forces, equal in size and opposite in direction, whose lines of action are parallel but separated. Their vector sum is zero, so the centre of mass does not accelerate, but their moments add, so the body gains angular acceleration about its centre.</p><p>The two long sides of a motor coil carrying opposite currents in the same field are a textbook couple.</p>`],
+["couple","Why is the moment of a couple the same about every point, when the moment of a single force depends on where the pivot is?",
+`<p>Take any point a perpendicular distance <i class=v>x</i> from one line of action, so it lies <i class=v>d − x</i> from the other. Both forces turn the same way about it, giving a total moment</p><span class=eq>Fx + F(d − x) = Fd</span><p>The <i class=v>x</i> cancels, so only the separation <i class=v>d</i> of the lines of action matters. That is why we can talk about the torque of the coil without fussing over exactly where the axle is.</p>`],
+["couple","A flat rectangular coil of <i class=v>N</i> turns, with sides <i class=v>L</i> (along the axle) and <i class=v>w</i>, sits in a field <i class=v>B</i> with its plane at angle θ to the field. Find the torque.",
+`<p>Each long side carries <i class=v>NI</i> through the field at right angles, so it feels <i class=v>NBIL</i>, always perpendicular to the field. The forces on the two sides point opposite ways and their lines of action are separated by <i class=v>w</i> cos θ (watch the demonstrator's readout), so</p><span class=eq>τ = NBIL · w cos θ = BANI cos θ</span><p>with <i class=v>A = Lw</i>. The short end sides carry current that runs along the plane of rotation; their forces lie along the axle, cancel each other and give no torque.</p>`],
+["couple","At what orientations is the torque largest and zero? Are the forces zero when the torque is zero?",
+`<p>The torque is largest when the plane of the coil lies along the field (θ = 0°), because the forces are then as far apart as the coil is wide. It is zero when the plane is perpendicular to the field (θ = 90°).</p><p>The forces are still there at full size in that position; they simply act along the same line through the axle and merely try to stretch the coil. Set θ = 90° in the demonstrator to see the two arrows line up.</p>`],
+["couple","Does the result <i class=v>τ = BANI</i> cos θ depend on the coil being rectangular?",
+`<p>No. For any flat coil it depends only on the area enclosed, which is why physicists bundle <i class=v>NIA</i> into a single quantity, the magnetic moment <i class=v>m</i>, and write the torque as <i class=v>mB</i> cos θ. A circular loop of the same area as a square one feels exactly the same torque in the same field.</p>`],
+["motor","Connect a coil straight to a battery with no commutator. What does it do?",
+`<p>It turns until its plane is perpendicular to the field and then stops there after a few swings. Past that position the side that was being pushed down is now on the other side of the axle, so the same downward push now turns the coil backwards: the torque <i class=v>BANI</i> cos θ changes sign every half turn. Choose slip rings in Motor mode and press Run to watch it settle.</p>`],
+["motor","How does a split-ring commutator turn that oscillation into continuous rotation?",
+`<p>The split ring reverses the current in the coil every half turn, just as the coil passes through the vertical. Whichever side is on the right always carries current the same way, so (in Spark's words) the right-hand side of the armature is always forced in the same direction. The torque becomes |cos θ|: it always turns the same way, though it pulses from maximum to zero twice per revolution.</p>`],
+["motor","Torque is zero when the coil is vertical, so how does the motor get past that position? How do real motors avoid the problem?",
+`<p>The armature has rotational inertia, so its angular momentum carries it through the dead spot, exactly as a bicycle crank coasts past the top of its stroke. Practical motors wind several coils at different angles, each with its own pair of commutator segments, so some coil is always near its position of maximum torque and the total is large and nearly steady.</p>`],
+["motor","Using <i class=v>τ = BANI</i> cos θ, list ways to make a motor stronger, and say what curved pole pieces do.",
+`<p>Increase the field (stronger magnets, a soft-iron armature to concentrate the flux), the current, the number of turns or the coil area. Curved pole pieces with an iron core make the field radial, so the coil's plane lies along the field lines over most of the turn and cos θ stays at 1; the moving-coil meter relies on this to make its deflection proportional to current.</p><p>The Spark notes add the bench-level factors: keep brushes clean, since a sparking contact has high resistance, and keep the commutator small, since a larger diameter adds frictional torque.</p>`],
+["motor","A small motor draws a large current when it is held still and much less when it spins freely. Why?",
+`<p>A spinning coil in a field is a dynamo, so it generates an emf, and by Lenz's law that emf opposes the supply that drives it. With supply voltage <i class=v>V</i>, back emf <i class=v>ε</i> and coil resistance <i class=v>R</i>,</p><span class=eq>I = (V − ε) / R</span><p>At stall ε = 0 and the current is limited only by <i class=v>R</i>, which is why a jammed motor overheats. As the speed rises ε grows towards <i class=v>V</i> and the current falls to whatever is needed to overcome friction.</p>`],
+["dynamo","Turn the same coil by hand in the field. Where does the emf come from, and when is it largest?",
+`<p>The long sides cut through field lines, and each side moving at speed <i class=v>v</i> across the field has an emf <i class=v>Blv</i> along it. For the whole coil turning at angular speed ω,</p><span class=eq>ε = BANω cos θ</span><p>with θ measured, as in the demonstrator, between the coil's plane and the field. The emf peaks at θ = 0°, where the sides move straight across the field lines, which is the same orientation that gives maximum torque in a motor.</p>`],
+["dynamo","What is the difference between taking the output through slip rings and through a split ring?",
+`<p>Slip rings keep each end of the coil joined to the same terminal, so the output follows cos θ and reverses every half turn: alternating current, as in an alternator. A split ring swaps the connections every half turn, so the external circuit sees |cos θ|, a one-way current that pulses; strictly, that machine is the dynamo. Inside the coil the current alternates either way, as the demonstrator's ⊗ and ⊙ markers show.</p>`],
+["dynamo","A generator turns easily with nothing connected, but gets harder to turn as soon as a lamp is connected. Explain using the ideas of this page.",
+`<p>With the lamp connected a current flows in the coil, and a current-carrying coil in a field experiences the motor-effect couple. Lenz's law fixes its direction to oppose the rotation, so the hand must supply a torque against it. Switch to Dynamo mode and compare the two settings of the external circuit: with the lamp connected the force arrows always oppose the motion.</p><p>Energy balance ties the two machines together: mechanical power in equals electrical power out, <span class=eq>τω = εI</span></p>`],
+["dynamo","The motor effect and induction are often taught as separate topics. In what sense are they the same force read in two ways?",
+`<p>Both are the force <i class=v>Bqv</i> on charges moving through a field. In the motor a battery drives charges along the wire, and the force on them points sideways, pushing the wire across the field. In the dynamo an outside agent pushes the wire across the field, and the force on its charges points along the wire, driving them round the circuit. One machine converts in either direction, and a spinning motor is always also a dynamo, which is where the back emf comes from.</p>`],
+["circle","A charge <i class=v>q</i> moves at speed <i class=v>v</i> at right angles to a uniform field <i class=v>B</i>. Why does it move in a circle, and why does its speed not change?",
+`<p>The force <i class=v>Bqv</i> is always perpendicular to the velocity, and its size stays fixed because the speed does. A force of constant size that always points across the motion is exactly what circular motion requires, so it supplies the centripetal force. Since it is never along the motion it does no work, and the kinetic energy and speed stay constant.</p>`],
+["circle","Find the radius of the circle and say how it depends on speed, mass and field.",
+`<p>Set the magnetic force equal to the centripetal force:</p><span class=eq>Bqv = mv²/r  ⇒  r = mv/(Bq) = p/(Bq)</span><p>Faster or heavier particles curve less, and a stronger field curves them more tightly. A mass spectrometer uses this to sort ions of the same charge and speed by mass, and a bubble-chamber photograph uses it to read off momentum from curvature.</p>`],
+["circle","Show that the time for one orbit does not depend on the speed, and name a machine that depends on this.",
+`<p>The period is the circumference over the speed:</p><span class=eq>T = 2πr/v = 2πm/(Bq)</span><p>A faster particle travels a larger circle in exactly the same time. The cyclotron exploits this: an alternating voltage of fixed frequency kicks the particles every half orbit, and they spiral outwards while staying in step. Like the motor's commutator, the cyclotron works by reversing a push at the right moment of each half turn.</p>`],
+["circle","Electrons in a fine-beam tube travel in circles, yet the electrons in a motor's wire are pushed by the same force and the wire moves sideways. Reconcile the two.",
+`<p>Free electrons in the tube have nothing to stop them, so the sideways force turns their path continuously into a circle. Electrons in a wire are confined: their sideways drift is blocked at the surface, where a slight build-up of charge (the Hall effect) pushes them back into line, and that interaction passes the force on to the lattice. The wire as a whole then moves, carrying its electrons along with it.</p>`],
+["circle","What happens if the charge's velocity has a component along the field?",
+`<p>The component along <i class=v>B</i> feels no force and carries on unchanged, while the perpendicular component goes round in a circle. The two together make a helix wound around the field lines. Charged particles from the Sun follow such helices down the Earth's field lines towards the poles, which is where the aurorae appear.</p>`]
+];
+const $=id=>document.getElementById(id);
+let store={};try{store=JSON.parse(localStorage.getItem("tc-marks")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("tc-marks",JSON.stringify(store))}catch(e){}};
+let filt="all";
+$("chips").innerHTML=[{id:"all",t:"All sections"},...S].map(s=>`<button data-f="${s.id}" aria-pressed="${s.id==="all"}">${s.t}</button>`).join("");
+let n=0;
+$("list").innerHTML=S.map(s=>`<div data-sec="${s.id}"><div class="sec">${s.t}<small>${s.s}</small></div>`+
+ Q.filter(q=>q[0]===s.id).map(q=>{n++;return `<div class="card" id="c${n}" data-k="${n}"><div class="q"><span class="num">Q${n}</span><p>${q[1]}</p><button class="btn rv" aria-expanded="false" aria-controls="a${n}">Reveal</button></div><div class="ans" id="a${n}"><div><div class="in">${q[2]}<div class="mark"><button class="btn mk" data-v="got" aria-pressed="false">✓ Got it</button><button class="btn mk" data-v="again" aria-pressed="false">↺ Revisit</button></div></div></div></div></div>`}).join("")+`</div>`).join("");
+const cards=[...document.querySelectorAll(".card")];
+const tally=()=>{$("sR").textContent=cards.filter(c=>c.classList.contains("open")).length+" / "+cards.length;$("sG").textContent=Object.values(store).filter(v=>v==="got").length};
+const setOpen=(c,o)=>{c.classList.toggle("open",o);const b=c.querySelector(".rv");b.textContent=o?"Hide":"Reveal";b.setAttribute("aria-expanded",o)};
+const paint=c=>{const v=store[c.dataset.k];c.classList.toggle("got",v==="got");c.querySelectorAll(".mk").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))};
+cards.forEach(paint);
+$("list").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;
+ if(e.target.closest(".rv")){setOpen(c,!c.classList.contains("open"))}
+ const m=e.target.closest(".mk");if(m){const k=c.dataset.k;store[k]=store[k]===m.dataset.v?undefined:m.dataset.v;if(!store[k])delete store[k];save();paint(c)}
+ tally()});
+$("allOpen").onclick=()=>{cards.forEach(c=>{if(c.offsetParent)setOpen(c,true)});tally()};
+$("allShut").onclick=()=>{cards.forEach(c=>setOpen(c,false));tally()};
+$("reset").onclick=()=>{store={};save();cards.forEach(paint);tally()};
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;filt=b.dataset.f;
+ $("chips").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ document.querySelectorAll("[data-sec]").forEach(d=>d.hidden=!(filt==="all"||d.dataset.sec===filt))});
+tally();
+
+/* settings and theme */
+const root=document.documentElement;
+const markTheme=()=>$("themeSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===root.dataset.theme));
+try{const t=localStorage.getItem("tc-theme");if(t)root.dataset.theme=t}catch(e){}
+markTheme();
+$("gearBtn").onclick=()=>{const m=$("menu");m.hidden=!m.hidden;$("gearBtn").setAttribute("aria-expanded",!m.hidden)};
+$("themeSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;root.dataset.theme=b.dataset.t;try{localStorage.setItem("tc-theme",b.dataset.t)}catch(e){}markTheme();draw()};
+document.addEventListener("click",e=>{if(!e.target.closest(".gear"))$("menu").hidden=true});
+
+/* demonstrator */
+let mode="motor",comm=1,load=1,th=20*Math.PI/180,om=0,run=false,last=0;
+const cx=260,cy=165,R=110,sv=$("sv");
+const css=v=>getComputedStyle(root).getPropertyValue(v).trim();
+const wrapA=a=>((a%(2*Math.PI))+2*Math.PI)%(2*Math.PI);
+function state(){
+ const c=Math.cos(th);let i1,tq,out;
+ if(mode==="motor"){i1=comm?(c>=0?1:-1):1;tq=i1*c;out=tq}
+ else{i1=load?-c:0;tq=c*i1;out=comm?Math.abs(c):c}
+ return{c,i1,tq,out}}
+function arrow(x,y,dy,col){if(Math.abs(dy)<2)return"";const h=dy>0?8:-8;
+ return `<line x1="${x}" y1="${y}" x2="${x}" y2="${y+dy-h}" stroke="${col}" stroke-width="4"/><path d="M${x-8},${y+dy-h} L${x+8},${y+dy-h} L${x},${y+dy} Z" fill="${col}"/>`}
+function mark(x,y,i,col){const r=15;let g=`<circle cx="${x}" cy="${y}" r="${r}" fill="${css("--panel")}" stroke="${col}" stroke-width="3"/>`;
+ if(Math.abs(i)<.02)return g;
+ return g+(i>0?`<path d="M${x-7},${y-7}L${x+7},${y+7}M${x+7},${y-7}L${x-7},${y+7}" stroke="${col}" stroke-width="3"/>`:`<circle cx="${x}" cy="${y}" r="4.5" fill="${col}"/>`)}
+function draw(){
+ const {c,i1,tq,out}=state();const s=Math.sin(th);
+ const gold=css("--gold"),cop=css("--copper"),fl=css("--field"),ink=css("--ink"),mu=css("--mute"),ln=css("--line");
+ const x1=cx+R*c,y1=cy+R*s,x2=cx-R*c,y2=cy-R*s;
+ const F=62*i1;let g="";
+ for(let k=0;k<5;k++){const y=75+k*45;g+=`<line x1="96" y1="${y}" x2="424" y2="${y}" stroke="${fl}" stroke-width="1.2" opacity=".55"/><path d="M${300},${y-4}L${308},${y}L${300},${y+4}" fill="none" stroke="${fl}" opacity=".7"/>`}
+ g+=`<rect x="20" y="55" width="70" height="220" rx="8" fill="#b23b36"/><rect x="430" y="55" width="70" height="220" rx="8" fill="#2f5d9c"/>
+ <text x="55" y="172" fill="#fff" font-size="34" text-anchor="middle" font-family="Cormorant Garamond" font-weight="600">N</text>
+ <text x="465" y="172" fill="#fff" font-size="34" text-anchor="middle" font-family="Cormorant Garamond" font-weight="600">S</text>
+ <text x="330" y="66" fill="${fl}" font-size="15" font-family="IBM Plex Sans">B</text>`;
+ if(Math.abs(i1)>.02){g+=`<line x1="${x1}" y1="20" x2="${x1}" y2="300" stroke="${cop}" stroke-dasharray="4 5" opacity=".55"/><line x1="${x2}" y1="20" x2="${x2}" y2="300" stroke="${cop}" stroke-dasharray="4 5" opacity=".55"/>`;
+  const yb=24;if(Math.abs(x1-x2)>22)g+=`<line x1="${Math.min(x1,x2)}" y1="${yb}" x2="${Math.max(x1,x2)}" y2="${yb}" stroke="${mu}"/><text x="${cx}" y="${yb-6}" fill="${mu}" font-size="12" text-anchor="middle" font-family="IBM Plex Mono">d = w cos θ</text>`}
+ g+=`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${gold}" stroke-width="5" stroke-linecap="round" opacity=".9"/><circle cx="${cx}" cy="${cy}" r="6" fill="${ink}"/>`;
+ g+=arrow(x1,y1+(F>0?16:-16),F,cop)+arrow(x2,y2+(F>0?-16:16),-F,cop);
+ g+=mark(x1,y1,i1,gold)+mark(x2,y2,-i1,gold);
+ if(Math.abs(F)>8)g+=`<text x="${x1+20}" y="${y1+F*.75}" fill="${cop}" font-size="15" font-family="IBM Plex Sans">F</text><text x="${x2+20}" y="${y2-F*.75}" fill="${cop}" font-size="15" font-family="IBM Plex Sans">F</text>`;
+ // trace strip
+ const X0=40,X1=480,Y0=355,A=32;g+=`<line x1="${X0}" y1="${Y0}" x2="${X1}" y2="${Y0}" stroke="${ln}"/>`;
+ let p="",p2="";for(let k=0;k<=120;k++){const a=k/120*2*Math.PI;const cc=Math.cos(a);let v,v2=null;
+  if(mode==="motor"){v=comm?Math.abs(cc):cc}else{v=comm?Math.abs(cc):cc;v2=load?-cc*cc:0}
+  const X=X0+(X1-X0)*k/120;p+=(k?"L":"M")+X.toFixed(1)+","+(Y0-A*v).toFixed(1);if(v2!==null)p2+=(k?"L":"M")+X.toFixed(1)+","+(Y0-A*v2).toFixed(1)}
+ g+=`<path d="${p}" fill="none" stroke="${gold}" stroke-width="2"/>`;if(mode==="dynamo"&&load)g+=`<path d="${p2}" fill="none" stroke="${cop}" stroke-width="1.6" stroke-dasharray="5 4"/>`;
+ const mx=X0+(X1-X0)*wrapA(th)/(2*Math.PI);g+=`<line x1="${mx}" y1="${Y0-A-6}" x2="${mx}" y2="${Y0+A+6}" stroke="${ink}" opacity=".5"/><circle cx="${mx}" cy="${Y0-A*out}" r="5" fill="${gold}"/>`;
+ g+=`<text x="${X0}" y="${Y0-A-10}" fill="${mu}" font-size="12" font-family="IBM Plex Sans">${mode==="motor"?"torque over one turn":"output emf over one turn"+(load?" · dashed: braking torque":"")}</text><text x="${X1}" y="${Y0+A+4}" fill="${mu}" font-size="11" text-anchor="end" font-family="IBM Plex Mono">360°</text>`;
+ sv.innerHTML=g;
+ const deg=Math.round(wrapA(th)*180/Math.PI)%360;$("angTxt").textContent=deg+"°";if(document.activeElement!==$("ang"))$("ang").value=deg;
+ $("rD").textContent=(Math.abs(c)).toFixed(2)+" w";
+ if(mode==="motor"){$("rTl").textContent="Torque / maximum";$("rT").textContent=(tq>=0?"+":"−")+Math.abs(tq).toFixed(2)}
+ else{$("rTl").textContent=comm?"Output emf (split ring)":"Output emf (slip rings)";$("rT").textContent=(out>=0?"+":"−")+Math.abs(out).toFixed(2)}
+ $("dNote").innerHTML=mode==="motor"?(comm?"The split ring flips the current each half turn, so the right-hand side always carries ⊗ and is always pushed down: the couple keeps turning the coil clockwise, pulsing as |cos θ|.":"With slip rings the current in each side never reverses, so past the vertical the same forces turn the coil back. Press Run and the coil settles with its plane across the field.")
+ :(load?"You turn the coil clockwise at a steady rate. The induced current makes the right-hand side ⊙, and the motor-effect force on it points up, against the motion: the couple always brakes, as Lenz's law demands, with size ∝ cos²θ.":"With the circuit open the emf is still generated, but no current flows, so there are no forces and the coil turns freely.")}
+function tick(t){if(!run){last=0;return}
+ const dt=last?Math.min(.05,(t-last)/1000):0;last=t;
+ if(mode==="motor"){const {tq}=state();om+=(5*tq-1.1*om)*dt;th+=om*dt}else{th+=2.2*dt}
+ draw();requestAnimationFrame(tick)}
+const setRun=r=>{run=r;$("play").textContent=r?"❚❚ Pause":"▶ Run";if(r)requestAnimationFrame(tick)};
+$("play").onclick=()=>setRun(!run);
+$("ang").oninput=e=>{setRun(false);om=0;th=e.target.value*Math.PI/180;draw()};
+const seg=(id,attr,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(b.dataset[attr]);om=0;draw()});
+seg("modeSeg","m",v=>{mode=v;$("loadRow").hidden=v!=="dynamo";$("dTitle").textContent=v==="motor"?"The coil seen end-on":"The same coil, turned by hand";
+ $("dSub").textContent=v==="motor"?"Looking along the axle: the two long sides of the coil appear as circles, ⊗ for current into the page and ⊙ for current out. Each side feels the same vertical force, and the pair forms a couple.":"Now nothing drives a current from outside. Turning the coil makes its sides cut the field lines, so an emf appears, and any current it drives brings the motor-effect couple back against you."});
+seg("commSeg","c",v=>comm=+v);seg("loadSeg","l",v=>load=+v);
+draw();
+}
+</script>
+</body>
+</html>
