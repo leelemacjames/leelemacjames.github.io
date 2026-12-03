@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Charges in E and B Fields</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: dark editorial physics notebook for D1 students, calm, exact, inviting questions.
+   IDEA: a bench cathode-ray tube opened up: plates, a magnetic region and a phosphor screen that keeps its hits.
+   PICTURE: a live deflection chamber where students fire electrons, protons, alphas or a mystery particle through E, B or crossed fields.
+   COLOUR and TYPE: deep ink ground, parchment text, gold for the particle path, copper for positive and +E, field blue for negative and B; Cormorant Garamond with IBM Plex.
+   LAYOUT: title band, preamble with a three-fields table, the simulator with controls and readouts, numbered reveal cards, footer stamp. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e141e);--panel:light-dark(#f5f2ea,#151d2a);--panel2:light-dark(#ece7da,#1b2534);
+--ink:light-dark(#1a1d24,#ebe5d6);--mute:light-dark(#5b5f69,#9da3ad);--line:light-dark(#d9d3c4,#2a3547);
+--gold:light-dark(#94701c,#d2ab52);--pos:light-dark(#b3462a,#e2774f);--neg:light-dark(#2f5f9e,#6f9bd6);
+--navy:light-dark(#1d2b45,#0a1019);--ok:light-dark(#2f7a52,#6cc196);--glass:light-dark(#eef1f5,#0b1119)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--navy);color:#ebe5d6;padding-bottom:26px}
+.kick{color:#d2ab52;font-size:13px;letter-spacing:.02em}
+h1{font:600 clamp(34px,5vw,52px)/1.05 "Cormorant Garamond",serif;margin:6px 0 10px;text-wrap:balance}
+header p{max-width:72ch;margin:0;color:#c9c3b5}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px}
+.nav a{color:#d2ab52;text-decoration:none;font-size:15px;padding:8px 0}
+.nav a:hover{text-decoration:underline}
+.gear{position:relative;flex:none}
+.gear>button{background:transparent;border:1px solid #3a4658;color:#ebe5d6;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;cursor:pointer}
+.menu{position:absolute;right:0;top:52px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;width:220px;z-index:5;box-shadow:0 10px 30px #0006}
+.menu[hidden]{display:none}.menu h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:500}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button,.btn,select{font:500 14px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+select{font-size:16px;width:100%}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn:hover,.seg button:hover{border-color:var(--gold)}
+.btn.main{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h2{font:600 clamp(28px,3.4vw,36px)/1.1 "Cormorant Garamond",serif;margin:0 0 12px}
+.pre{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.pre p{margin:0 0 14px;max-width:68ch}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+td i,.v{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.15em}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:8px 10px}
+.consts{font:13px "IBM Plex Mono",monospace;color:var(--mute);margin:10px 4px 0;line-height:1.8}
+.sim{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(16px,2.6vw,32px);align-items:start}
+.fig{position:relative;aspect-ratio:2/1.18;background:var(--glass);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.fig canvas{position:absolute;inset:0;width:100%;height:100%}
+.ctrl{display:grid;gap:12px}
+.ctrl label{font-size:14px;color:var(--mute);display:block;margin-bottom:2px}
+.ctrl label b{color:var(--ink);font:500 14px "IBM Plex Mono",monospace;white-space:nowrap}
+input[type=range]{width:100%;accent-color:var(--gold);height:40px;margin:0}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.read{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px;margin-top:14px}
+.read div{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:7px 11px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:500 16px "IBM Plex Mono",monospace;white-space:nowrap}
+.note{font-size:15px;border-left:3px solid var(--gold);padding:8px 12px;margin-top:12px;background:var(--panel)}
+.warn{color:var(--pos)}
+.tasks{margin-top:18px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 16px}
+.tasks h3{margin:0 0 6px;font:600 21px "Cormorant Garamond",serif;color:var(--gold)}
+.tasks ol{margin:0;padding-left:20px}.tasks li{margin:4px 0}
+.chips{margin:12px 0 18px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;color:var(--mute);font-size:14px;margin-bottom:6px}
+.stats b{color:var(--ink);font-family:"IBM Plex Mono",monospace}
+.sec{margin:28px 0 6px;font:600 24px/1.2 "Cormorant Garamond",serif;color:var(--gold)}
+.sec small{display:block;font:400 15px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:14px 16px}
+.card.got{border-color:var(--ok)}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.num{font:500 14px "IBM Plex Mono",monospace;color:var(--gold);padding-top:3px}
+.q p{margin:0;font-size:17px}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.card.open .ans{grid-template-rows:1fr}
+.ans>div{overflow:hidden}
+.ans .in{padding:12px 0 2px 34px;border-top:1px dashed var(--line);margin-top:12px}
+.ans p{margin:0 0 10px}
+.eq{font:italic 500 20px "Cormorant Garamond",serif;background:var(--panel2);border-radius:8px;padding:5px 12px;display:inline-block;margin:2px 0 10px}
+.mark{display:flex;gap:8px;flex-wrap:wrap}
+.mark .btn{min-height:38px;font-size:13px}
+.mark .btn[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:13px;padding:22px 16px 30px}
+footer .stamp{font-family:"Cormorant Garamond",serif;font-size:17px;color:var(--gold)}
+@media(max-width:900px){.pre,.sim{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.q{grid-template-columns:auto minmax(0,1fr)}.q .btn{grid-column:1/-1}.ans .in{padding-left:0}table{font-size:13px}th,td{padding:7px 5px}}
+@media(prefers-reduced-motion:reduce){.ans{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div class="topbar">
+  <div>
+   <div class="kick">IB Physics D1 · Fields · charged particles in electric and magnetic fields</div>
+   <h1>What a field does to a charge</h1>
+   <p>We define stuff by what happens to it. Fire a particle sideways into a uniform electric field and it bends into a parabola; send it into a magnetic field and it bends into a circle; cross the two and only one speed gets through.</p>
+   <nav class="nav"><a href="#preamble">Preamble</a><a href="#simulator">Simulator</a><a href="#questions">Questions to reveal</a></nav>
+  </div>
+  <div class="gear">
+   <button id="gearBtn" aria-expanded="false" aria-controls="menu">⚙ Settings</button>
+   <div class="menu" id="menu" hidden><h4>Theme</h4><div class="seg" id="themeSeg"><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
+  </div>
+ </div>
+</div></header>
+
+<section class="band" id="preamble"><div class="wrap pre">
+ <div>
+  <h2>Preamble: matter has three qualities</h2>
+  <p>Every piece of matter has an inertial charge, its mass, and so it accelerates in a gravitational field. Some matter also carries electric charge, which makes it accelerate in an electric field, and when that charge moves it responds to a magnetic field as well. Each field is defined by the push it gives a small test body placed in it, so that <span class="v">g = F/m</span> and <span class="v">E = F/q</span>, while the magnetic field is read off from the sideways force <span class="v">F = qvB</span> on a moving charge.</p>
+  <p>Having defined a field through a test body, physics then treats the field as a thing in its own right, present at every point whether or not anything is there to feel it, in the same way that a falling tree sends pressure waves through the forest whether or not anyone hears them. Field lines are our map of that thing: their direction shows the force on a positive test charge, and their crowding shows the strength.</p>
+  <p>Near the Earth's surface we treat <span class="v">g</span> as a uniform 9.81 m s⁻² pointing straight down, because over the size of a football pitch the Earth is flat. That approximation lets horizontal and vertical motion be handled separately and turns every thrown ball into a parabola. Between parallel plates the electric field <span class="v">E = V/d</span> is uniform in exactly the same sense, so a charge fired between them traces the same parabola, with <span class="v">qE/m</span> standing in for <span class="v">g</span>.</p>
+  <p>The magnetic force behaves differently, because it always acts at right angles to the velocity. It can turn a particle but never speed it up, so the path closes into a circle of radius <span class="v">r = mv/qB</span>. Put an electric and a magnetic field across each other and their pushes cancel for one speed only, <span class="v">v = E/B</span>, which is how J. J. Thomson measured the charge-to-mass ratio of the cathode-ray particle and identified the electron. Einstein later noticed that whether a force counts as electric or magnetic depends on who is moving, which is why the two fields belong together.</p>
+ </div>
+ <div>
+  <div class="tbl"><table>
+   <thead><tr><th>Quality of matter</th><th>Field</th><th>Force</th><th>Fired sideways into a uniform field</th></tr></thead>
+   <tbody>
+   <tr><td>Mass <i>m</i></td><td>Gravitational <i>g</i></td><td><i>F = mg</i></td><td>Parabola, <i>a = g</i></td></tr>
+   <tr><td>Charge <i>q</i></td><td>Electric <i>E = V/d</i></td><td><i>F = qE</i></td><td>Parabola, <i>a = qE/m</i>, speed rises</td></tr>
+   <tr><td>Moving charge <i>qv</i></td><td>Magnetic <i>B</i></td><td><i>F = qvB</i></td><td>Circle, <i>r = mv/qB</i>, speed constant</td></tr>
+   </tbody></table></div>
+  <div class="consts">e = 1.60 × 10⁻¹⁹ C · mₑ = 9.11 × 10⁻³¹ kg · mₚ = 1.67 × 10⁻²⁷ kg · c = 3.00 × 10⁸ m s⁻¹<br>Simulator plates: length L = 10.0 cm, separation d = 4.0 cm; screen 7.0 cm beyond the plates.</div>
+  <div class="tasks"><h3>Four things to try first</h3><ol>
+   <li>E field, electron, 2.0 × 10⁷ m s⁻¹, 200 V: compare the deflection readout with Q14.</li>
+   <li>Swap to a proton with everything else the same, and explain why the beam barely moves.</li>
+   <li>B field, any particle: double the speed and watch the radius; check the period stays the same.</li>
+   <li>Crossed fields: press Balance, then fire a particle of different mass at the same speed.</li>
+  </ol></div>
+ </div>
+</div></section>
+
+<section class="band" id="simulator" style="padding-top:0"><div class="wrap">
+ <h2>Simulator: the deflection chamber</h2>
+ <div class="sim">
+  <div>
+   <div class="fig"><canvas id="cv" aria-label="Deflection chamber showing plates, magnetic field region, particle path and screen"></canvas></div>
+   <div class="note" id="note"></div>
+  </div>
+  <div class="ctrl">
+   <div><label>Field region</label><div class="seg" id="modeSeg"><button data-v="E" aria-pressed="true">Electric</button><button data-v="B" aria-pressed="false">Magnetic</button><button data-v="EB" aria-pressed="false">Crossed E and B</button></div></div>
+   <div><label for="pSel">Particle</label><select id="pSel"><option value="electron">Electron (−e, mₑ)</option><option value="positron">Positron (+e, mₑ)</option><option value="proton">Proton (+e, mₚ)</option><option value="alpha">Alpha particle (+2e, 4mₚ)</option><option value="mystery">Mystery particle</option></select></div>
+   <div><label for="vS">Launch speed <b id="vT"></b></label><input id="vS" type="range" min="5" max="8" step="0.01" value="7.30"></div>
+   <div id="vRow"><label for="VS">Top plate potential relative to bottom <b id="VT"></b></label><input id="VS" type="range" min="-2000" max="2000" step="10" value="200"></div>
+   <div id="bRow" hidden><label for="BS">Magnetic flux density <b id="BT"></b></label><input id="BS" type="range" min="-4" max="0" step="0.01" value="-2.5">
+    <div class="seg" id="bDir" style="margin-top:6px"><button data-v="1" aria-pressed="true">⊙ out of page</button><button data-v="-1" aria-pressed="false">⊗ into page</button></div></div>
+   <div class="row"><button class="btn main" id="fire">▶ Fire</button><button class="btn" id="clr">Clear screen</button><button class="btn" id="bal" hidden>Balance: set B = E/v</button><button class="btn" id="myst" hidden>Reveal mystery</button></div>
+   <div class="read" id="read"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="questions" style="padding-top:0"><div class="wrap">
+ <h2>Questions to reveal</h2>
+ <div class="stats"><span>Revealed <b id="sR">0</b></span><span>Got it <b id="sG">0</b></span>
+  <button class="btn" id="allOpen">Reveal all</button><button class="btn" id="allShut">Hide all</button><button class="btn" id="reset">Clear marks</button></div>
+ <div class="chips seg" id="chips"></div>
+ <div id="list"></div>
+</div></section>
+
+<footer><div class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</div>
+<div>Built from the D1 slide deck “Charged particles in E and B fields”.</div></footer>
+
+<script>
+{
+/* ---------- Q&A ---------- */
+const S=[
+{id:"what",t:"What a field is",s:"Defining stuff by what happens to it"},
+{id:"uni",t:"Uniform and radial fields",s:"Why flat Earth physics works, and what plates do"},
+{id:"ef",t:"Charges in a uniform electric field",s:"The charged projectile"},
+{id:"bf",t:"Charges in a magnetic field",s:"Circles, radii and the momentum of a track"},
+{id:"x",t:"Crossed fields and the electron",s:"Velocity selectors, Thomson and the cathode-ray tube"},
+{id:"rel",t:"Who is moving?",s:"Frames, Einstein and the spinning Earth"}];
+const Q=[
+["what","The deck says matter has three qualities. Name them, the field each one responds to, and what each field makes the matter do.",
+`<p>Mass responds to a gravitational field, electric charge responds to an electric field, and moving charge responds to a magnetic field. In every case the response is an acceleration, which is how we define each quality: a body has mass because it accelerates in a gravitational field, and it has charge because it accelerates in an electric one.</p><p>Gravity acts on all matter, while only charged matter feels electric forces, and only charged matter that is moving feels magnetic ones.</p>`],
+["what","Does the Earth's gravitational field exist if there is no test mass there to accelerate?",
+`<p>In the field model, yes. The field is the value <span class=v>F/m</span> that a test mass would experience at each point, and the test mass reveals that value without creating it, much as the falling tree in the deck makes pressure waves with or without a listener.</p><p>The strongest evidence that fields are real things comes from electromagnetism: light is a travelling pattern of electric and magnetic field that carries energy across empty space long before it reaches any charge.</p>`],
+["what","Are field lines nouns or verbs? What do their direction and their density tell you?",
+`<p>Field lines are a drawing convention, a map of the field rather than objects in space. The direction of a line at any point is the direction of the force on a positive test charge (or on a test mass for gravity), and the number of lines crossing a given area shows how strong the field is there.</p><p>In a radial field the lines spread over a sphere of area 4π<span class=v>r</span>², so at twice the distance they are spread over four times the area and the field is a quarter as strong; the deck's “weak <span class=v>g</span>” at 2<span class=v>r</span> is one quarter of the “strong <span class=v>g</span>” at <span class=v>r</span>.</p>`],
+["what","Why must a test charge be small?",
+`<p>A test charge exerts forces of its own on the charges that produce the field. If it were large it would push those source charges around, or induce new charge on nearby conductors, and so change the very field it was meant to measure.</p>`],
+["what","Describe how the Earth's magnetic field differs from its gravitational field, and explain why.",
+`<p>The gravitational field is radial and always points inwards, because its source is mass and gravity is always attractive. The magnetic field has the looping shape of a bar magnet's dipole field, its lines closing on themselves from the southern hemisphere round to the northern one, because there are no magnetic monopoles to start or end them.</p><p>Gravity pulls on every mass, at rest or moving, while the magnetic field pushes only on moving charges and always sideways, with <span class=v>F = evB</span> for an electron. The source differs too: the magnetic field is made by electric currents in the Earth's liquid iron outer core. Charged particles from the Sun spiral along its lines towards the poles and light up the aurorae shown in the deck.</p>`],
+["uni","The Earth's field is radial, yet for projectiles we draw it as parallel arrows of 9.81 m s⁻². Why is that allowed, and what does it let us do with components?",
+`<p>With the Earth's radius at 6400 km, field lines a kilometre apart differ in direction by only about a hundredth of a degree, and climbing 100 m changes <span class=v>g</span> by only about 0.003%. Over everyday distances the field is uniform to excellent accuracy.</p><p>A uniform field acts in one fixed direction, so the motion splits into independent components: constant velocity across the field and constant acceleration along it. The path is then a parabola, and the same reasoning works between charged plates.</p>`],
+["uni","Two parallel plates 4.0 cm apart have a potential difference of 200 V. Find the field and the force on an electron between them, and compare it with the electron's weight.",
+`<span class=eq>E = V/d = 200 / 0.040 = 5.0 × 10³ V m⁻¹</span><span class=eq>F = eE = 1.60 × 10⁻¹⁹ × 5.0 × 10³ = 8.0 × 10⁻¹⁶ N</span><p>The weight is <span class=v>mg</span> = 9.11 × 10⁻³¹ × 9.81 ≈ 8.9 × 10⁻³⁰ N, about 10¹⁴ times smaller, which is why gravity is ignored in every deflection problem with electrons.</p>`],
+["uni","What makes the field between parallel plates uniform, and where does the approximation fail?",
+`<p>Between large, close plates the field lines run straight across from the positive plate to the negative one, at right angles to both, evenly spaced, so the field has the same size and direction everywhere. Near the edges the lines bulge outwards (the fringing field) and weaken. Like the textbook, the simulator ignores fringing and switches the field off sharply at the ends of the plates.</p>`],
+["uni","What do the equipotentials between parallel plates look like? For the cathode-ray tube's focusing anodes, what shape would they take?",
+`<p>Equipotentials always cross field lines at right angles. Between parallel plates they are flat planes parallel to the plates, equally spaced, because the potential falls steadily across the gap and <span class=v>E = ΔV/Δx</span>.</p><p>Between the two cylindrical anodes in the deck the field lines bow outwards, so the equipotentials are curved surfaces bulging across the gap, like the surfaces of a glass lens. A beam crossing them is bent towards the axis, which is why the arrangement is called an electrostatic lens.</p>`],
+["ef","In the deck's diagram the top plate is positive and the bottom negative. Particle A curves upwards and particle B curves downwards. What are their charges?",
+`<p>The field points from the positive plate to the negative one, so downwards. A positive charge is pushed along the field and a negative charge against it, so A, which bends up towards the positive plate, is negative, and B, which bends down, is positive. Check with the simulator: an electron bends towards a positive top plate and a proton bends away from it.</p>`],
+["ef","What shape is the path between the plates, and why?",
+`<p>A parabola. The force <span class=v>qE</span> is constant and at right angles to the initial velocity, so the motion is a horizontal projectile with <span class=v>qE/m</span> in place of <span class=v>g</span>:</p><span class=eq>x = vt,  y = ½(qE/m)t²  ⇒  y = (qE / 2mv²) x²</span><p>Once it leaves the plates the force stops, and the particle travels in a straight line to the screen.</p>`],
+["ef","An electron and a proton enter the same plates at the same speed. Compare the forces on them and their deflections.",
+`<p>The forces are equal in size, because the charges are equal in size, and opposite in direction. The proton's mass is 1836 times larger, so its acceleration, and therefore its deflection over the same time, is 1836 times smaller. The electron is bent strongly towards the positive plate while the proton barely moves the other way, which you can see by switching particles in the simulator.</p>`],
+["ef","Does an electric field change the speed of a charged particle? How fast does an electron move after being accelerated from rest through 2000 V?",
+`<p>Yes. The field does work on the charge, and the kinetic energy gained equals the charge times the potential difference it moves through:</p><span class=eq>½mv² = eV  ⇒  v = √(2eV/m) = √(2 × 1.60 × 10⁻¹⁹ × 2000 / 9.11 × 10⁻³¹) ≈ 2.7 × 10⁷ m s⁻¹</span><p>Between deflecting plates the same happens on a smaller scale, so the live speed readout rises as the particle moves across the field.</p>`],
+["ef","An electron enters 10.0 cm long plates at 2.0 × 10⁷ m s⁻¹, with a field of 5.0 × 10³ V m⁻¹ between them. Find its deflection when it leaves the plates.",
+`<p>The time between the plates is <span class=v>t = L/v</span> = 5.0 × 10⁻⁹ s, so</p><span class=eq>y = eEL² / 2mv² = (1.60 × 10⁻¹⁹ × 5.0 × 10³ × 0.010) / (2 × 9.11 × 10⁻³¹ × 4.0 × 10¹⁴) ≈ 1.1 cm</span><p>That is less than the 2.0 cm from the centre line to a plate, so the electron gets out. Set the simulator to these values (200 V across 4.0 cm) and compare with the exit deflection readout.</p>`],
+["bf","Why does a magnetic field make a charged particle move in a circle, and why does its speed stay the same?",
+`<p>The force <span class=v>qvB</span> always acts at right angles to the velocity. A force at right angles to the motion does no work, so the kinetic energy and the speed stay constant, and a force of constant size that always points across the motion is exactly the centripetal force a circle needs. The live speed readout in Magnetic mode stays fixed while the direction turns.</p>`],
+["bf","Derive the radius and the period of the circle. What is surprising about the period?",
+`<span class=eq>qvB = mv²/r  ⇒  r = mv/qB = p/qB</span><span class=eq>T = 2πr/v = 2πm/qB</span><p>The speed cancels out of the period, so a fast particle travels round a bigger circle in exactly the same time as a slow one. Double the speed in the simulator and the radius doubles while the period readout does not change; the cyclotron relies on this.</p>`],
+["bf","In the deck's applet, four particles enter a magnetic field and follow semicircles of different sizes, some curving up and some down. What can you infer from each track, and what can't you?",
+`<p>The direction of curving gives the sign of the charge once you know which way the field points. The radius <span class=v>r = mv/qB</span> tells you the ratio <span class=v>mv/q</span>: a larger semicircle means more mass, more speed or less charge.</p><p>One radius alone cannot separate those three. If every particle is first sent through a velocity selector so that all share the same speed, the radius depends only on <span class=v>m/q</span>, which is how a mass spectrometer sorts ions. Try the mystery particle in the simulator with this in mind.</p>`],
+["bf","The deck works out the momentum of a particle track of radius 2.3 m using <span class=v>p = erB</span> = 1.8 × 10⁻¹⁹ kg m s⁻¹. What field strength was assumed, and is the Newtonian treatment safe for a proton?",
+`<span class=eq>B = p/(er) = 1.8 × 10⁻¹⁹ / (1.60 × 10⁻¹⁹ × 2.3) ≈ 0.49 T</span><p>For a proton, <span class=v>p/mc</span> = 1.8 × 10⁻¹⁹ / (1.67 × 10⁻²⁷ × 3.0 × 10⁸) ≈ 0.36, so the particle moves at about a third of the speed of light. At that speed relativity begins to matter: <span class=v>r = p/qB</span> stays correct if <span class=v>p</span> is the relativistic momentum, but the true speed is about 0.34<span class=v>c</span>, roughly 6% below the Newtonian estimate. The simulator warns you above 0.1<span class=v>c</span>.</p>`],
+["bf","An electron moves to the right through a magnetic field pointing into the page. Which way is the force on it, and which way does it circle?",
+`<p>Fleming's left-hand rule uses conventional current, which flows to the left for an electron moving right. With the field into the page and the current to the left the rule gives a force downwards. An electron moving right and pushed down turns clockwise. Choose an electron, Magnetic mode and ⊗ into page to confirm it.</p>`],
+["x","In a velocity selector, an electric field and a magnetic field act across each other. Which particles pass straight through, and what happens to the rest?",
+`<p>A particle goes straight when the electric and magnetic forces are equal and opposite:</p><span class=eq>qE = qvB  ⇒  v = E/B</span><p>The charge and mass cancel, so the selector picks out one speed whatever the particle. Slower particles feel a smaller magnetic force and are bent towards the electric force; faster ones are bent the other way. In the simulator, press Balance and then nudge the speed slider either side.</p>`],
+["x","Outline how J. J. Thomson used crossed fields to measure <span class=v>e/m</span> for cathode rays.",
+`<p>First he adjusted the fields until the beam went straight, which gave its speed <span class=v>v = E/B</span>. Then he switched off the electric field and measured the radius of the curved path in the magnetic field alone, using <span class=v>r = mv/eB</span>:</p><span class=eq>e/m = v/(rB) = E/(rB²)</span><p>The answer was about 1800 times larger than the ratio for a hydrogen ion, and it came out the same whatever metal the cathode was made from. Thomson concluded that the rays were a universal particle far lighter than any atom, the electron.</p>`],
+["x","In the deck's cathode-ray tube the filament is at −2500 V and the final anode at 0 V. Find the kinetic energy and the speed of the electrons reaching the screen.",
+`<span class=eq>E<sub>k</sub> = eV = 1.60 × 10⁻¹⁹ × 2500 = 4.0 × 10⁻¹⁶ J  (2500 eV)</span><span class=eq>v = √(2E<sub>k</sub>/m) ≈ 3.0 × 10⁷ m s⁻¹</span><p>That is about 0.1<span class=v>c</span>, so the Newtonian formula is still good to within about 1%. The intermediate anode at −500 V shapes the field for focusing but does not change the final energy, which depends only on the total potential difference.</p>`],
+["rel","Einstein noted that what we observe depends only on the relative motion of the magnet and the conductor. In a frame moving with a charged particle its speed is zero, so <span class=v>qvB</span> = 0. What deflects it in that frame?",
+`<p>An electric field. Observers in relative motion divide the same electromagnetic field differently between its electric and magnetic parts, so what one observer calls a magnetic force on a moving charge another calls an electric force on a stationary one. Both agree on what actually happens, the deflection, which is the point of Einstein's opening paragraph in 1905, and the reason D1 treats electric and magnetic fields together.</p>`],
+["rel","The deck asks how we can tell whether the Earth spins or the rest of the universe spins around us. What experiments point to the Earth spinning?",
+`<p>A Foucault pendulum slowly turns its plane of swing, winds and ocean currents are deflected sideways by the Coriolis effect, the Earth bulges at the equator, and a weight falling down a deep shaft lands slightly east of the plumb line. All of these are effects that appear in a rotating frame, as with the curved water surface in Newton's bucket.</p><p>Mach's principle, also in the deck, asks whether such effects come from rotation relative to the distant galaxies. That remains an open question of interpretation, and it is the rotational cousin of Einstein's point about magnets and conductors.</p>`]
+];
+const $=id=>document.getElementById(id);
+let store={};try{store=JSON.parse(localStorage.getItem("cf-marks")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("cf-marks",JSON.stringify(store))}catch(e){}};
+$("chips").innerHTML=[{id:"all",t:"All sections"},...S].map(s=>`<button data-f="${s.id}" aria-pressed="${s.id==="all"}">${s.t}</button>`).join("");
+let n=0;
+$("list").innerHTML=S.map(s=>`<div data-sec="${s.id}"><div class="sec">${s.t}<small>${s.s}</small></div>`+
+ Q.filter(q=>q[0]===s.id).map(q=>{n++;return `<div class="card" data-k="${n}"><div class="q"><span class="num">Q${n}</span><p>${q[1]}</p><button class="btn rv" aria-expanded="false" aria-controls="a${n}">Reveal</button></div><div class="ans" id="a${n}"><div><div class="in">${q[2]}<div class="mark"><button class="btn mk" data-v="got" aria-pressed="false">✓ Got it</button><button class="btn mk" data-v="again" aria-pressed="false">↺ Revisit</button></div></div></div></div></div>`}).join("")+`</div>`).join("");
+const cards=[...document.querySelectorAll(".card")];
+const tally=()=>{$("sR").textContent=cards.filter(c=>c.classList.contains("open")).length+" / "+cards.length;$("sG").textContent=Object.values(store).filter(v=>v==="got").length};
+const setOpen=(c,o)=>{c.classList.toggle("open",o);const b=c.querySelector(".rv");b.textContent=o?"Hide":"Reveal";b.setAttribute("aria-expanded",o)};
+const paint=c=>{const v=store[c.dataset.k];c.classList.toggle("got",v==="got");c.querySelectorAll(".mk").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))};
+cards.forEach(paint);
+$("list").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;
+ if(e.target.closest(".rv"))setOpen(c,!c.classList.contains("open"));
+ const m=e.target.closest(".mk");if(m){const k=c.dataset.k;if(store[k]===m.dataset.v)delete store[k];else store[k]=m.dataset.v;save();paint(c)}
+ tally()});
+$("allOpen").onclick=()=>{cards.forEach(c=>{if(c.offsetParent)setOpen(c,true)});tally()};
+$("allShut").onclick=()=>{cards.forEach(c=>setOpen(c,false));tally()};
+$("reset").onclick=()=>{store={};save();cards.forEach(paint);tally()};
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ $("chips").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ document.querySelectorAll("[data-sec]").forEach(d=>d.hidden=!(b.dataset.f==="all"||d.dataset.sec===b.dataset.f))});
+tally();
+
+/* ---------- theme ---------- */
+const root=document.documentElement;
+const markTheme=()=>$("themeSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===root.dataset.theme));
+try{const t=localStorage.getItem("cf-theme");if(t)root.dataset.theme=t}catch(e){}
+markTheme();
+$("gearBtn").onclick=()=>{const m=$("menu");m.hidden=!m.hidden;$("gearBtn").setAttribute("aria-expanded",!m.hidden)};
+$("themeSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;root.dataset.theme=b.dataset.t;try{localStorage.setItem("cf-theme",b.dataset.t)}catch(e){}markTheme();render()};
+document.addEventListener("click",e=>{if(!e.target.closest(".gear"))$("menu").hidden=true});
+
+/* ---------- simulator (SI units throughout) ---------- */
+const e0=1.602e-19,me=9.109e-31,mp=1.673e-27,c0=2.998e8;
+const P={electron:{n:"Electron",q:-1,m:me},positron:{n:"Positron",q:1,m:me},proton:{n:"Proton",q:1,m:mp},alpha:{n:"Alpha particle",q:2,m:6.645e-27}};
+const MYS=[{n:"Muon (−e, 207mₑ)",q:-1,m:1.884e-28},{n:"Deuteron (+e, 2mₚ)",q:1,m:3.344e-27},{n:"Electron",q:-1,m:me},{n:"Proton",q:1,m:mp},{n:"Alpha particle (+2e, 4mₚ)",q:2,m:6.645e-27},{n:"Positron",q:1,m:me},{n:"Antiproton (−e, mₚ)",q:-1,m:mp}];
+const W=0.20,H=0.10,X1=0.03,L=0.10,X2=X1+L,D=0.04;
+let mode="E",pk="electron",mys=MYS[0],shown=false,bdir=1;
+let run=false,pos=null,vel=null,trail=[],old=[],hits=[],steps=0,dt=0,spf=1,ended="";
+const part=()=>pk==="mystery"?mys:P[pk];
+const v0=()=>10**+$("vS").value;
+const Vp=()=>mode==="B"?0:+$("VS").value;
+const Bz=()=>mode==="E"?0:bdir*10**+$("BS").value;
+const Ey=()=>-Vp()/D;
+function fields(x,y){
+ const inE=mode!=="B"&&x>=X1&&x<=X2&&Math.abs(y)<D/2;
+ const inB=mode==="B"?x>=X1:(mode==="EB"&&x>=X1&&x<=X2);
+ return{E:inE?Ey():0,B:inB?Bz():0}}
+const fmt=(x,u,d=2)=>{if(x===0)return"0 "+u;const ex=Math.floor(Math.log10(Math.abs(x)));if(ex>=-2&&ex<4)return(+x.toPrecision(3)).toString()+" "+u;
+ return(x/10**ex).toFixed(d)+" × 10"+String(ex).replace("-","⁻").replace(/\d/g,k=>"⁰¹²³⁴⁵⁶⁷⁸⁹"[k])+" "+u};
+const len=m=>m>=0.01?(m*100).toFixed(1)+" cm":(m*1000).toFixed(2)+" mm";
+function readouts(){
+ const p=part(),q=p.q*e0,m=p.m,v=v0(),E=Math.abs(Ey()),B=Math.abs(Bz()),hid=pk==="mystery"&&!shown;
+ const r=[];
+ r.push(["Particle",hid?"?":p.n.split(" (")[0]]);
+ r.push(["Charge, mass",hid?"? , ?":(p.q>0?"+":"−")+(Math.abs(p.q)>1?Math.abs(p.q):"")+"e, "+fmt(m,"kg")]);
+ r.push(["Launch speed",fmt(v,"m s⁻¹")]);r.push(["Fraction of c",(v/c0).toFixed(3)]);
+ r.push(["Same KE from rest through",fmt(m*v*v/(2*Math.abs(q)),"V")]);
+ if(mode!=="B"){r.push(["Field E = V/d",fmt(E,"V m⁻¹")]);
+  if(mode==="E"){const a=Math.abs(q)*E/m,y=q*Ey()*L*L/(2*m*v*v);
+   r.push(["Acceleration qE/m",hid?"?":fmt(a,"m s⁻²")]);
+   r.push(["Exit deflection",hid?"?":(Math.abs(y)>D/2?"hits a plate":(y>=0?"+":"−")+len(Math.abs(y)))])}}
+ if(mode!=="E"){r.push(["Flux density B",fmt(B,"T")]);
+  r.push(["Radius mv/qB",hid?"?":len(m*v/(Math.abs(q)*B))]);
+  r.push(["Period 2πm/qB",hid?"?":fmt(2*Math.PI*m/(Math.abs(q)*B),"s")])}
+ if(mode==="EB")r.push(["Selected speed E/B",fmt(E/B,"m s⁻¹")]);
+ r.push(["Live speed",vel?fmt(Math.hypot(vel[0],vel[1]),"m s⁻¹"):"–"]);
+ $("read").innerHTML=r.map(x=>`<div><span>${x[0]}</span><b>${x[1]}</b></div>`).join("");
+ let t={E:"Electric field only. The top plate's potential sets the field E = V/d, pointing from the positive plate to the negative one. The particle follows a parabola between the plates, then a straight line to the screen.",
+  B:"Magnetic field only, filling everything to the right of the dashed line. The force qvB turns the particle at constant speed, so it comes back out as a semicircle unless the radius is too large to fit.",
+  EB:"Crossed fields between the plates. Press Balance to set B = E/v so the two forces cancel for the launch speed; then change the speed, or the particle, and see who still gets through."}[mode];
+ if(v>0.1*c0)t+=` <span class="warn">Above 0.1c the simulator's Newtonian motion starts to drift from the true relativistic path.</span>`;
+ if(ended)t+=" <b>"+ended+"</b>";
+ $("note").innerHTML=t;
+ $("vT").textContent=fmt(v,"m s⁻¹");$("VT").textContent=(+$("VS").value>0?"+":"")+$("VS").value+" V";$("BT").textContent=fmt(10**+$("BS").value,"T")}
+
+const cv=$("cv"),ctx=cv.getContext("2d");
+let sc=1,ox=0,oy=0,cw=0,ch=0;
+function size(){const r=cv.getBoundingClientRect(),dp=window.devicePixelRatio||1;cw=r.width;ch=r.height;cv.width=cw*dp;cv.height=ch*dp;ctx.setTransform(dp,0,0,dp,0,0);
+ sc=Math.min((cw-40)/W,(ch-30)/H);ox=(cw-W*sc)/2;oy=ch/2;render()}
+const X=x=>ox+x*sc,Y=y=>oy-y*sc;
+const probe=document.createElement("span");probe.style.display="none";document.body.appendChild(probe);
+const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+function arrow(x,y,dx,dy,c,w=2.5){const l=Math.hypot(dx,dy);if(l<4)return;const ux=dx/l,uy=dy/l;
+ ctx.strokeStyle=c;ctx.fillStyle=c;ctx.lineWidth=w;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+dx-ux*7,y+dy-uy*7);ctx.stroke();
+ ctx.beginPath();ctx.moveTo(x+dx,y+dy);ctx.lineTo(x+dx-ux*9-uy*5,y+dy-uy*9+ux*5);ctx.lineTo(x+dx-ux*9+uy*5,y+dy-uy*9-ux*5);ctx.fill()}
+function render(){
+ if(!cw)return;const ink=col("--ink"),mu=col("--mute"),gold=col("--gold"),pc=col("--pos"),nc=col("--neg"),ln=col("--line");
+ ctx.clearRect(0,0,cw,ch);ctx.font="12px IBM Plex Sans, sans-serif";
+ ctx.strokeStyle=ln;ctx.lineWidth=1;ctx.strokeRect(X(0),Y(H/2),W*sc,H*sc);
+ const Bv=Bz();
+ if(mode!=="E"){const xa=X1,xb=mode==="B"?W:X2;ctx.fillStyle=nc;ctx.strokeStyle=nc;ctx.globalAlpha=.45;
+  const g=0.01;for(let x=xa+g/2;x<xb;x+=g)for(let y=-H/2+g/2;y<H/2;y+=g){const px=X(x),py=Y(y);
+   if(Bv>0){ctx.beginPath();ctx.arc(px,py,1.8,0,7);ctx.fill()}else{ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(px-3,py-3);ctx.lineTo(px+3,py+3);ctx.moveTo(px+3,py-3);ctx.lineTo(px-3,py+3);ctx.stroke()}}
+  ctx.globalAlpha=1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(X(xa),Y(H/2));ctx.lineTo(X(xa),Y(-H/2));if(mode==="EB"){ctx.moveTo(X(xb),Y(H/2));ctx.lineTo(X(xb),Y(-H/2))}ctx.stroke();ctx.setLineDash([]);
+  ctx.fillStyle=nc;ctx.fillText("B "+(Bv>0?"out of page":"into page"),X(xa)+6,Y(H/2)+15)}
+ if(mode!=="B"){const V=Vp(),tc=V>0?pc:V<0?nc:mu,bc=V>0?nc:V<0?pc:mu;
+  ctx.fillStyle=tc;ctx.fillRect(X(X1),Y(D/2)-6,L*sc,6);ctx.fillStyle=bc;ctx.fillRect(X(X1),Y(-D/2),L*sc,6);
+  if(V!==0){ctx.fillStyle=ink;ctx.font="13px IBM Plex Mono, monospace";
+   for(let i=0;i<6;i++){const x=X(X1+L*(i+.5)/6);ctx.fillText(V>0?"+":"−",x-4,Y(D/2)-10);ctx.fillText(V>0?"−":"+",x-4,Y(-D/2)+19)}
+   ctx.globalAlpha=.5;for(let i=0;i<5;i++){const x=X(X1+L*(i+.5)/5);arrow(x,Y(V>0?D/2:-D/2)+(V>0?4:-4),0,(V>0?1:-1)*(D*sc-10),pc,1.2)}ctx.globalAlpha=1}
+  ctx.font="12px IBM Plex Sans, sans-serif";ctx.fillStyle=mu;ctx.fillText("E plates, L = 10 cm, d = 4 cm",X(X1),Y(D/2)-24)}
+ ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(X(W),Y(H/2));ctx.lineTo(X(W),Y(-H/2));ctx.stroke();
+ ctx.fillStyle=mu;ctx.save();ctx.translate(X(W)+14,Y(0));ctx.rotate(Math.PI/2);ctx.textAlign="center";ctx.fillText("screen",0,0);ctx.restore();
+ for(const h of hits){ctx.fillStyle=gold;ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(X(W)-1,Y(h),4,0,7);ctx.fill()}ctx.globalAlpha=1;
+ ctx.fillStyle=mu;ctx.fillText("gun",X(0)+4,Y(0)-8);
+ ctx.lineWidth=1.4;ctx.strokeStyle=gold;for(const t of old){ctx.globalAlpha=.3;ctx.beginPath();t.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke()}
+ ctx.globalAlpha=1;ctx.lineWidth=2.2;if(trail.length){ctx.beginPath();trail.forEach((p,i)=>i?ctx.lineTo(X(p[0]),Y(p[1])):ctx.moveTo(X(p[0]),Y(p[1])));ctx.stroke()}
+ if(pos){const p=part(),q=p.q*e0,f=fields(pos[0],pos[1]),FE=q*f.E,FBx=q*vel[1]*f.B,FBy=-q*vel[0]*f.B,mx=Math.max(Math.abs(FE),Math.hypot(FBx,FBy));
+  const px=X(pos[0]),py=Y(pos[1]),sp=Math.hypot(vel[0],vel[1]);
+  arrow(px,py,vel[0]/sp*34,-vel[1]/sp*34,ink,1.6);
+  if(mx>0){if(FE)arrow(px,py,0,-FE/mx*40,pc,2.6);if(FBx||FBy)arrow(px,py,FBx/mx*40,-FBy/mx*40,nc,2.6)}
+  ctx.fillStyle=p.q>0?pc:nc;ctx.beginPath();ctx.arc(px,py,6,0,7);ctx.fill();ctx.fillStyle="#fff";ctx.font="bold 10px IBM Plex Sans, sans-serif";ctx.textAlign="center";ctx.fillText(p.q>0?"+":"−",px,py+3.5);ctx.textAlign="start"}
+ ctx.font="12px IBM Plex Sans, sans-serif";const ky=Y(-H/2)-8;ctx.fillStyle=ink;ctx.fillText("→ velocity",X(0)+6,ky);ctx.fillStyle=pc;ctx.fillText("→ electric force",X(0)+80,ky);ctx.fillStyle=nc;ctx.fillText("→ magnetic force",X(0)+190,ky)}
+function fire(){const p=part(),v=v0(),B=Math.abs(Bz()),w=Math.abs(p.q*e0)*B/p.m;
+ if(trail.length>1){old.push(trail);if(old.length>8)old.shift()}
+ pos=[0,0];vel=[v,0];trail=[[0,0]];steps=0;ended="";
+ dt=Math.min(2e-4/v,w?0.03/w:1);spf=Math.max(1,Math.min(4000,Math.ceil(0.0024/(v*dt))));run=true;requestAnimationFrame(loop)}
+function step(){const p=part(),k=p.q*e0/p.m,h=dt/2;let f=fields(pos[0],pos[1]);
+ let vx=vel[0],vy=vel[1]+k*f.E*h;const t=k*f.B*h,s=2*t/(1+t*t);
+ const px=vx+vy*t,py=vy-vx*t;vx+=py*s;vy-=px*s;vy+=k*f.E*h;
+ vel=[vx,vy];pos=[pos[0]+vx*dt,pos[1]+vy*dt];steps++;
+ const l=trail[trail.length-1];if(Math.hypot(pos[0]-l[0],pos[1]-l[1])>3e-4)trail.push(pos.slice());
+ if(mode!=="B"&&pos[0]>=X1&&pos[0]<=X2&&Math.abs(pos[1])>=D/2){ended="It struck the "+(pos[1]>0?"top":"bottom")+" plate.";return false}
+ if(pos[0]>=W){hits.push(pos[1]);if(hits.length>30)hits.shift();ended="It hit the screen "+len(Math.abs(pos[1]))+(pos[1]>=0?" above":" below")+" the centre.";return false}
+ if(pos[0]<0||Math.abs(pos[1])>H/2){ended=pos[0]<0?"It came back out of the field on the entry side.":"It left the chamber through the "+(pos[1]>0?"top":"bottom")+".";return false}
+ if(steps>4e5){ended="It is still circling; stopped after many orbits.";return false}
+ return true}
+function loop(){if(!run)return;for(let i=0;i<spf;i++){if(!step()){run=false;trail.push(pos.slice());break}}
+ render();readouts();if(run)requestAnimationFrame(loop)}
+const seg=(id,fn)=>$(id).addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;$(id).querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));fn(b.dataset.v);update()});
+function update(){$("vRow").hidden=mode==="B";$("bRow").hidden=mode==="E";$("bal").hidden=mode!=="EB";$("myst").hidden=pk!=="mystery";readouts();render()}
+seg("modeSeg",v=>{mode=v;run=false;pos=null;trail=[];old=[];hits=[];ended=""});
+seg("bDir",v=>bdir=+v);
+$("pSel").onchange=e=>{pk=e.target.value;if(pk==="mystery"){mys=MYS[Math.floor(Math.random()*MYS.length)];shown=false;$("myst").textContent="Reveal mystery"}update()};
+$("myst").onclick=()=>{if(shown){mys=MYS[Math.floor(Math.random()*MYS.length)];shown=false;$("myst").textContent="Reveal mystery"}else{shown=true;$("myst").textContent="New mystery"}readouts()};
+["vS","VS","BS"].forEach(id=>$(id).oninput=update);
+$("fire").onclick=fire;
+$("clr").onclick=()=>{old=[];hits=[];trail=[];pos=null;run=false;ended="";update()};
+$("bal").onclick=()=>{const E=Ey(),v=v0();if(E===0){ended="Set a plate voltage first.";readouts();return}
+ const need=E/v,mag=Math.abs(need),lg=Math.log10(mag);
+ bdir=need>0?1:-1;$("bDir").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",+x.dataset.v===bdir));
+ if(lg<-4||lg>0){ended="Balancing needs B = "+fmt(mag,"T")+", outside the slider's range; change V or v.";$("BS").value=Math.min(0,Math.max(-4,lg))}else{$("BS").value=lg;ended=""}
+ update()};
+const ro=new ResizeObserver(size);ro.observe(cv);
+update();
+}
+</script>
+</body>
+</html>
