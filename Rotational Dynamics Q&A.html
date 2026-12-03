@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rotational Dynamics Q&amp;A</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* VOICE: dark editorial physics notebook, patient and exact, written for students revising rigid-body rotation.
+   IDEA: a dictionary between linear and rotational mechanics, then a stack of exam cards with hint and answer behind each.
+   PICTURE: a playground roundabout seen from above, two children walking inwards on a slider while I, ω, L and kinetic energy update live.
+   COLOUR and TYPE: deep ink ground, parchment text, gold accents, copper for energy, blue for angular momentum; Cormorant Garamond with IBM Plex.
+   LAYOUT: title band, preamble with the analogy table, the roundabout, numbered reveal cards by section, footer stamp. */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e141e);--panel:light-dark(#f5f2ea,#151d2a);--panel2:light-dark(#ece7da,#1b2534);
+--ink:light-dark(#1a1d24,#ebe5d6);--mute:light-dark(#5b5f69,#9da3ad);--line:light-dark(#d9d3c4,#2a3547);
+--gold:light-dark(#94701c,#d2ab52);--cop:light-dark(#b3462a,#e2774f);--blue:light-dark(#2f5f9e,#6f9bd6);
+--navy:light-dark(#1d2b45,#0a1019);--ok:light-dark(#2f7a52,#6cc196);--disc:light-dark(#e4dfd2,#222d3d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:20px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,52px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{background:var(--navy);color:#ebe5d6;padding-bottom:26px}
+.kick{color:#d2ab52;font-size:13px;letter-spacing:.02em}
+h1{font:600 clamp(34px,5vw,52px)/1.05 "Cormorant Garamond",serif;margin:6px 0 10px;text-wrap:balance}
+header p{max-width:72ch;margin:0;color:#c9c3b5}
+.topbar{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
+.nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:16px}
+.nav a{color:#d2ab52;text-decoration:none;font-size:15px;padding:8px 0}
+.gear{position:relative;flex:none}
+.gear>button{background:transparent;border:1px solid #3a4658;color:#ebe5d6;border-radius:10px;min-height:44px;padding:0 14px;font:inherit;cursor:pointer}
+.menu{position:absolute;right:0;top:52px;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:12px;padding:12px;width:220px;z-index:5;box-shadow:0 10px 30px #0006}
+.menu[hidden]{display:none}.menu h4{margin:0 0 8px;font-size:13px;color:var(--mute);font-weight:500}
+.seg{display:flex;gap:4px;flex-wrap:wrap}
+.seg button,.btn{font:500 14px "IBM Plex Sans",sans-serif;min-height:44px;padding:0 13px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.btn:hover,.seg button:hover{border-color:var(--gold)}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+h2{font:600 clamp(28px,3.4vw,36px)/1.1 "Cormorant Garamond",serif;margin:0 0 12px}
+h3{font:600 22px/1.2 "Cormorant Garamond",serif;margin:18px 0 6px;color:var(--gold)}
+.pre{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:clamp(18px,3vw,40px);align-items:start}
+.pre p{margin:0 0 14px;max-width:68ch}
+.v,td i{font-family:"Cormorant Garamond",serif;font-style:italic;font-size:1.15em}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:500;color:var(--mute);font-size:13px}
+.tbl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 10px}
+.small{font-size:13px;color:var(--mute);margin:8px 4px 0}
+.ride{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(16px,3vw,36px);align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,2.5vw,28px);margin-top:8px}
+.fig{position:relative;aspect-ratio:1;max-width:420px;width:100%;margin:0 auto}
+.fig svg{position:absolute;inset:0;width:100%;height:100%}
+input[type=range]{width:100%;accent-color:var(--gold);height:40px;margin:0}
+label{font-size:14px;color:var(--mute)}
+.read{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.read div{background:var(--panel2);border-radius:10px;padding:7px 11px}
+.read span{display:block;font-size:13px;color:var(--mute)}
+.read b{font:500 17px "IBM Plex Mono",monospace;white-space:nowrap}
+.bar{height:12px;border-radius:6px;background:var(--panel2);overflow:hidden;margin:4px 0 10px}
+.bar i{display:block;height:100%}
+.note{font-size:15px;border-left:3px solid var(--gold);padding:8px 12px;background:var(--panel2);border-radius:0 8px 8px 0}
+.chips{margin:12px 0 18px}
+.stats{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;color:var(--mute);font-size:14px;margin-bottom:6px}
+.stats b{color:var(--ink);font-family:"IBM Plex Mono",monospace}
+.sec{margin:28px 0 6px;font:600 24px/1.2 "Cormorant Garamond",serif;color:var(--gold)}
+.sec small{display:block;font:400 15px "IBM Plex Sans",sans-serif;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin:10px 0;padding:14px 16px}
+.card.got{border-color:var(--ok)}
+.q{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:start}
+.num{font:500 14px "IBM Plex Mono",monospace;color:var(--gold);padding-top:3px}
+.q p{margin:0 0 6px;font-size:17px}
+.q ol{margin:4px 0 0;padding-left:22px}.q li{margin:3px 0}
+.tag{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:6px;padding:1px 7px;margin-left:6px;white-space:nowrap}
+.btns{display:flex;flex-direction:column;gap:6px}
+.drop{display:grid;grid-template-rows:0fr;transition:grid-template-rows .35s ease}
+.drop.open{grid-template-rows:1fr}
+.drop>div{overflow:hidden}
+.in{padding:12px 0 2px 34px;border-top:1px dashed var(--line);margin-top:12px}
+.in p{margin:0 0 10px}
+.hint .in{color:var(--mute)}
+.hint .in b{color:var(--gold);font-weight:500}
+.eq{font:italic 500 20px "Cormorant Garamond",serif;background:var(--panel2);border-radius:8px;padding:5px 12px;display:inline-block;margin:2px 0 10px}
+.mark{display:flex;gap:8px;flex-wrap:wrap}
+.mark .btn{min-height:38px;font-size:13px}
+.mark .btn[aria-pressed=true]{background:var(--ok);border-color:var(--ok);color:var(--bg)}
+footer{border-top:1px solid var(--line);text-align:center;color:var(--mute);font-size:13px;padding:22px 16px 30px}
+footer .stamp{font-family:"Cormorant Garamond",serif;font-size:17px;color:var(--gold)}
+@media(max-width:900px){.pre,.ride{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.q{grid-template-columns:auto minmax(0,1fr)}.btns{grid-column:1/-1;flex-direction:row}.in{padding-left:0}table{font-size:13px}th,td{padding:6px 5px}}
+@media(prefers-reduced-motion:reduce){.drop{transition:none}}
+</style>
+</head>
+<body>
+<header class="band"><div class="wrap">
+ <div class="topbar">
+  <div>
+   <div class="kick">Rigid-body mechanics · torque, moment of inertia, angular momentum · Q&amp;A revealer</div>
+   <h1>Rotational dynamics: Newton's laws turned through a right angle</h1>
+   <p>Every idea you already know for straight-line motion has a rotational twin, with angle in place of distance, torque in place of force and moment of inertia in place of mass. Learn the dictionary once and the flywheels, centrifuges and roundabouts below become familiar problems in new clothes.</p>
+   <nav class="nav"><a href="#preamble">Preamble</a><a href="#roundabout">Roundabout</a><a href="#questions">Questions to reveal</a></nav>
+  </div>
+  <div class="gear">
+   <button id="gearBtn" aria-expanded="false" aria-controls="menu">⚙ Settings</button>
+   <div class="menu" id="menu" hidden><h4>Theme</h4><div class="seg" id="themeSeg"><button data-t="light">Light</button><button data-t="dark">Dark</button></div></div>
+  </div>
+ </div>
+</div></header>
+
+<section class="band" id="preamble"><div class="wrap">
+ <div class="pre">
+ <div>
+  <h2>Preamble</h2>
+  <p>A ball whirled at constant speed on a light rod is accelerating all the time, because the direction of its velocity keeps changing; subtract the velocity a moment ago from the velocity now and the difference points at the centre, which is why uniform circular motion needs a centripetal force at right angles to the motion. If the force on the ball also has a component along the motion, that component changes the speed as well, giving a tangential acceleration <span class="v">a = rα</span>, where the angular acceleration α is the rate of change of the angular velocity ω, just as ω is the rate of change of the angle θ turned, measured in radians so that arc length is simply <span class="v">s = rθ</span>.</p>
+  <p>Only the part of a force that acts across the line to the axis can turn anything, which is why we measure its turning effect as a torque, <span class="v">τ = Fr</span> sin θ, in newton metres. Pushing the ball with a tangential force <span class="v">F</span> gives <span class="v">F = ma = mrα</span>; multiplying by <span class="v">r</span> turns this into <span class="v">τ = (mr²)α</span>, and the bracket plays the part of mass, so we call it the moment of inertia <span class="v">I = mr²</span>. For several masses the moments add, <span class="v">I = Σmr²</span>, and for a solid body the answer is always some fraction of <span class="v">MR²</span> set by how far out the mass sits: all of it for a hoop, half for a disc and two fifths for a solid sphere.</p>
+  <p>With <span class="v">τ = Iα</span> in hand the rest follows by translation. A torque acting for a time changes the angular momentum <span class="v">L = Iω</span>, so <span class="v">τΔt = ΔL</span>, and with no external torque <span class="v">L</span> is conserved, which is why a roundabout speeds up as the children walk inwards. A torque turning through an angle does work <span class="v">τθ</span>, it delivers power <span class="v">P = τω</span>, and the energy is stored as rotational kinetic energy <span class="v">½Iω²</span>, which a flywheel can hold for hours. A ball rolling without slipping has both kinds of motion at once, with its centre moving at <span class="v">v = ωr</span>, so its kinetic energy is <span class="v">½mv² + ½Iω²</span>.</p>
+ </div>
+ <div>
+  <div class="tbl"><table>
+   <thead><tr><th>Straight line</th><th>Rotation</th><th>Link</th></tr></thead>
+   <tbody>
+   <tr><td>displacement <i>s</i></td><td>angle <i>θ</i> (rad)</td><td><i>s = rθ</i></td></tr>
+   <tr><td>velocity <i>v</i></td><td>angular velocity <i>ω</i></td><td><i>v = rω</i></td></tr>
+   <tr><td>acceleration <i>a</i></td><td>angular acceleration <i>α</i></td><td><i>a = rα</i></td></tr>
+   <tr><td>mass <i>m</i></td><td>moment of inertia <i>I</i></td><td><i>I = Σmr²</i></td></tr>
+   <tr><td>force <i>F</i></td><td>torque <i>τ</i></td><td><i>τ = Fr</i> sin θ</td></tr>
+   <tr><td><i>F = ma</i></td><td><i>τ = Iα</i></td><td></td></tr>
+   <tr><td>momentum <i>p = mv</i></td><td>angular momentum <i>L = Iω</i></td><td></td></tr>
+   <tr><td>impulse <i>FΔt = Δp</i></td><td>angular impulse <i>τΔt = ΔL</i></td><td>units N m s</td></tr>
+   <tr><td>work <i>Fs</i>, power <i>Fv</i></td><td>work <i>τθ</i>, power <i>τω</i></td><td></td></tr>
+   <tr><td>kinetic energy <i>½mv²</i></td><td>kinetic energy <i>½Iω²</i></td><td></td></tr>
+   </tbody></table></div>
+  <h3>Constant angular acceleration</h3>
+  <div class="tbl"><table><tbody>
+   <tr><td><i>ω₂ = ω₁ + αt</i></td><td><i>θ = ½(ω₁ + ω₂)t</i></td></tr>
+   <tr><td><i>θ = ω₁t + ½αt²</i></td><td><i>ω₂² = ω₁² + 2αθ</i></td></tr>
+  </tbody></table></div>
+  <p class="small">Convert revolutions before anything else: 1 rev = 2π rad, so <i class="v">n</i> rev min⁻¹ is <i class="v">2πn/60</i> rad s⁻¹. Moments of inertia: hoop <i class="v">MR²</i>, disc <i class="v">½MR²</i>, solid sphere <i class="v">⅖MR²</i>, rod about its centre <i class="v">ML²/12</i>.</p>
+ </div>
+ </div>
+
+ <div class="ride" id="roundabout">
+  <div class="fig"><svg id="sv" viewBox="-110 -110 220 220" role="img" aria-label="Roundabout seen from above with two children"></svg></div>
+  <div>
+   <h2 style="margin-bottom:6px">The roundabout (exam Q14)</h2>
+   <p style="margin:0 0 8px;color:var(--mute)">A roundabout with <span class="v">I</span> = 82 kg m² turns freely at 35 rev min⁻¹ with children of 39 kg at 0.90 m and 28 kg at 0.50 m. Slide them inwards until both stand 0.36 m from the centre; with no torque from the bearing, <span class="v">L</span> stays fixed.</p>
+   <label for="rs">Children walk inwards: <b id="rT" style="color:var(--ink)"></b></label>
+   <input id="rs" type="range" min="0" max="100" value="0">
+   <div class="read">
+    <div><span>Moment of inertia I</span><b id="oI"></b></div>
+    <div><span>Angular speed ω</span><b id="oW"></b></div>
+    <div><span>Angular momentum L = Iω</span><b id="oL"></b></div>
+    <div><span>Kinetic energy ½Iω²</span><b id="oK"></b></div>
+   </div>
+   <label>Angular momentum, compared with the start</label><div class="bar"><i id="bL" style="background:var(--blue)"></i></div>
+   <label>Kinetic energy, compared with the start</label><div class="bar"><i id="bK" style="background:var(--cop)"></i></div>
+   <div class="note" id="rN"></div>
+  </div>
+ </div>
+</div></section>
+
+<section class="band" id="questions" style="padding-top:0"><div class="wrap">
+ <h2>Questions to reveal</h2>
+ <div class="stats"><span>Answers revealed <b id="sR">0</b></span><span>Got it <b id="sG">0</b></span>
+  <button class="btn" id="allOpen">Reveal all answers</button><button class="btn" id="allShut">Hide all</button><button class="btn" id="reset">Clear marks</button></div>
+ <div class="chips seg" id="chips"></div>
+ <div id="list"></div>
+</div></section>
+
+<footer><div class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</div>
+<div>Built from the slide deck “Rigid Body Dynamics” and the exam set “5.C.1 Rotational Dynamics” with its mark scheme. Worked values are carried at full precision, so the last figure can differ slightly from the mark scheme.</div></footer>
+
+<script>
+{
+const S=[
+{id:"kin",t:"Describing rotation",s:"Circular acceleration, radians and the rotational equations of motion"},
+{id:"tq",t:"Torque and moment of inertia",s:"τ = Iα and where the mass sits"},
+{id:"en",t:"Work, power and energy",s:"P = τω and ½Iω²: flywheels, centrifuges and engines"},
+{id:"am",t:"Angular momentum and impulse",s:"τΔt = ΔL and conservation of L"},
+{id:"roll",t:"Rolling",s:"Two kinds of motion at once"}];
+/* [section, question, hint, answer, tag] */
+const Q=[
+["kin","A ball on a light rod moves round a circle at constant speed. Draw its velocity at two nearby moments. Which way does the difference point, and what does that tell you?",
+"Speed is constant, so <b>only the direction</b> of the velocity changes. Place the two arrows tail to tail.",
+`<p>With the two velocity arrows tail to tail, the arrow from the first to the second points towards the centre of the circle. Acceleration is the change of velocity per unit time, so the ball accelerates towards the centre, with <span class=v>a = v²/r = rω²</span>, even though its speed never changes. Something must supply the matching centripetal force, here the tension in the rod.</p>`,"slides"],
+["kin","When a wheel speeds up, the force on a point of its rim is no longer at right angles to the velocity. What two accelerations does that point have?",
+"Split the force into a component <b>along the radius</b> and a component <b>along the motion</b>.",
+`<p>The radial component still provides the centripetal acceleration <span class=v>rω²</span> towards the centre, which changes the direction of motion. The tangential component gives a tangential acceleration <span class=v>a = rα</span> that changes the speed. The total acceleration is the vector sum of the two, so it points somewhere between the centre and the direction of motion.</p>`,"slides"],
+["kin","A grinding wheel turning at 120 rad s⁻¹ comes to rest uniformly in 6.2 s once its motor is switched off. How many rotations does it make while stopping?",
+"Uniform deceleration, so the average angular speed is <b>half the starting value</b>: θ = ½(ω₁ + ω₂)t.",
+`<span class=eq>θ = ½(120 + 0) × 6.2 = 372 rad</span><span class=eq>rotations = 372 / 2π ≈ 59</span>`,"Q1(b)"],
+["kin","A spherical space camera of diameter 0.34 m and moment of inertia 0.17 kg m² spins at 0.92 rad s⁻¹. Two thrusters at opposite ends of a diameter each push tangentially with 0.12 N.<ol><li>Find the torque and show the angular deceleration is 0.24 rad s⁻².</li><li>How long must the thrusters fire, and through what angle in degrees does the camera turn meanwhile?</li></ol>",
+"Two equal and opposite forces form a <b>couple</b>: torque = one force × the distance between them. Then α = τ/I and the rotational equations of motion.",
+`<span class=eq>τ = 0.12 × 0.34 = 4.1 × 10⁻² N m,  α = τ/I = 0.0408/0.17 = 0.24 rad s⁻²</span><span class=eq>t = ω/α = 0.92/0.24 = 3.8 s</span><span class=eq>θ = ω²/2α = 0.92²/(2 × 0.24) = 1.76 rad ≈ 101°</span>`,"Q3"],
+["kin","A centrifuge accelerates uniformly from rest to 1100 rad s⁻¹ in 5.0 s, runs steadily, and is brought uniformly to rest in the last 6.0 s of a one-minute cycle. Through what angle does a tube turn in the whole cycle?",
+"Split the cycle into three parts; for each speeding-up or slowing-down part θ = average ω × time. The steady part lasts 60 − 5 − 6 = 49 s.",
+`<span class=eq>θ₁ = ½ × 1100 × 5.0 = 2750 rad</span><span class=eq>θ₂ = 1100 × 49 = 53 900 rad</span><span class=eq>θ₃ = ½ × 1100 × 6.0 = 3300 rad</span><p>The total is about 6.0 × 10⁴ rad, nearly ten thousand turns. This is the area under the ω–t graph, which is a trapezium.</p>`,"Q11(c)"],
+["tq","A ball is fixed to a light rod that pivots at one end. Which pushes on the ball, by themselves, can start it turning round the pivot, and why is torque not simply another name for force?",
+"Look at the <b>angle</b> between the force and the line from the pivot to the ball.",
+`<p>A push along the rod, towards or away from the pivot, cannot turn it at all; only a force with a component across the rod can. The turning effect is the torque <span class=v>τ = Fr</span> sin θ, where θ is the angle between the force and the line to the pivot.</p><p>Torque depends on where the force acts and on the chosen axis as well as on the force, and its unit is the newton metre. The same force can produce a large torque, a small one or none, depending on its line of action.</p>`,"slides"],
+["tq","Starting from <span class=v>F = ma</span> for a point mass pushed tangentially round a circle, show where the moment of inertia <span class=v>I = mr²</span> comes from.",
+"Use the link between tangential and angular acceleration, <b>a = rα</b>, then multiply both sides by r.",
+`<span class=eq>F = ma = mrα  ⇒  Fr = mr²α  ⇒  τ = Iα  with  I = mr²</span><p>The moment of inertia is the rotational mass. It grows with the square of the distance from the axis, so mass far from the axis resists angular acceleration far more than mass near it, and for many masses the contributions add, <span class=v>I = Σmr²</span>.</p>`,"slides"],
+["tq","A firework wheel has a beam of moment of inertia 0.14 kg m² with four 0.54 kg rockets, two at 0.50 m and two at 0.80 m from the pivot, each giving a thrust of 3.5 N at right angles to the beam.<ol><li>Show that the moment of inertia is 1.10 kg m².</li><li>Find the total torque, the initial angular acceleration and the time for the first complete turn from rest.</li><li>The thrust stays constant, yet the wheel soon turns at a steady rate. Why?</li></ol>",
+"Treat each rocket as a point mass, mr². For the first turn, θ = 2π = ½αt². For the last part, think about what grows as the wheel speeds up.",
+`<span class=eq>I = 2(0.54)(0.80²) + 2(0.54)(0.50²) + 0.14 = 0.96 + 0.14 = 1.10 kg m²</span><span class=eq>τ = 2(3.5)(0.80) + 2(3.5)(0.50) = 9.1 N m,  α = 9.1/1.10 = 8.3 rad s⁻²</span><span class=eq>t = √(2 × 2π / 8.3) ≈ 1.2 s</span><p>Air resistance produces a frictional couple that increases with angular speed. When it equals the driving torque the resultant torque is zero, so there is no angular acceleration and ω stays constant until the fuel runs out.</p>`,"Q9"],
+["tq","A centrifuge's empty carrier (<span class=v>I</span> = 7.6 × 10⁻⁴ kg m²) reaches 1100 rad s⁻¹ from rest in 4.2 s. In use, eight tubes each hold 3.0 × 10⁻³ kg of liquid with its centre of mass 84 mm from the axis. With the same motor torque, show that it now takes about 5 s to reach working speed.",
+"First find the torque from the empty run. Then add eight point masses to I and find the new α.",
+`<span class=eq>α = 1100/4.2 = 262 rad s⁻²,  τ = Iα = 7.6 × 10⁻⁴ × 262 = 0.20 N m</span><span class=eq>I_liquid = 8 × 3.0 × 10⁻³ × 0.084² = 1.7 × 10⁻⁴ kg m²,  I_total = 9.3 × 10⁻⁴ kg m²</span><span class=eq>α = 0.199/9.3 × 10⁻⁴ = 214 rad s⁻²,  t = 1100/214 ≈ 5.1 s</span>`,"Q11(a,b)"],
+["tq","“Low inertia” motors must change speed and direction quickly. Explain why a low moment of inertia helps, and give two design features that produce it.",
+"Pick one relation, τ = Iα, ΔL = IΔω or E = ½Iω², and say what it implies when I is small.",
+`<p>Any one argument earns the marks if it is backed by an equation. From <span class=v>τ = Iα</span>, a large angular acceleration needs a large torque unless <span class=v>I</span> is small; equally, the angular impulse <span class=v>IΔω</span> and the energy <span class=v>½Iω²</span> to be supplied or removed are both proportional to <span class=v>I</span>.</p><p>Since <span class=v>I = Σmr²</span>, use a rotor of low mass (light materials, little metal) and keep it small in diameter, so that the mass it has sits close to the axis.</p>`,"Q10(a)"],
+["en","A chisel presses on a grinding wheel of diameter 0.15 m with a steady tangential force of 7.0 N while the wheel turns at 120 rad s⁻¹. Find the torque on the wheel and the power needed to keep it turning.",
+"The force acts at the rim, so r is the <b>radius</b>. The rotational version of P = Fv is P = τω.",
+`<span class=eq>τ = Fr = 7.0 × 0.075 = 0.53 N m</span><span class=eq>P = τω = 0.525 × 120 ≈ 63 W</span><p>The mark scheme rounds the torque first and quotes 64 W; either is accepted.</p>`,"Q1(a)"],
+["en","A human centrifuge's motor delivers a net 150 kW for 4.4 s, raising the arm from 1.6 to 7.4 rad s⁻¹.<ol><li>Find the energy supplied and estimate the moment of inertia.</li><li>A counterweight on the far side of the shaft would reduce bending stresses. Why would it need a much more powerful motor?</li></ol>",
+"Energy = power × time, and all of it becomes extra rotational kinetic energy, ½I(ω₂² − ω₁²).",
+`<span class=eq>E = 150 × 10³ × 4.4 = 6.6 × 10⁵ J</span><span class=eq>I = 2E/(ω₂² − ω₁²) = 1.32 × 10⁶ / (7.4² − 1.6²) ≈ 2.5 × 10⁴ kg m²</span><p>A counterweight is extra mass far from the axis, so it greatly increases <span class=v>I</span>. Reaching the same ω in the same time would then mean supplying much more kinetic energy in the same time, which means much more power.</p>`,"Q2"],
+["en","Four water jets each push tangentially with 0.60 N at 1.8 m from the axis of a floating flower bed, which turns steadily once every 110 s. When the jets stop, it comes to rest in 12 s.<ol><li>Find the total torque and the power dissipated by friction at steady speed.</li><li>Show that a kinetic energy of 1.5 J is consistent with this, and find the moment of inertia.</li></ol>",
+"At steady speed the frictional torque <b>equals</b> the driving torque. While it slows uniformly, the average power is half the starting power.",
+`<span class=eq>τ = 4 × 0.60 × 1.8 = 4.3 N m,  ω = 2π/110 = 0.057 rad s⁻¹</span><span class=eq>P = τω = 4.32 × 0.0571 ≈ 0.25 W</span><p>While it stops, the average power is about 0.12 W, and over 12 s that removes about 1.5 J, as stated.</p><span class=eq>I = 2E/ω² = 3.0/0.0571² ≈ 9.2 × 10² kg m²</span>`,"Q4"],
+["en","A gas-engine flywheel (<span class=v>I</span> = 150 kg m²) reaches 110 rev min⁻¹ from rest in 15 s.<ol><li>Show its kinetic energy is about 10 kJ, find the average useful power, and find the average torque.</li><li>With the gas cut off it makes 35 more turns before stopping. Find the average retarding torque.</li></ol>",
+"Convert to rad s⁻¹ first. For the torque use P = τ × average ω, or τ = Iα. For stopping, the work done by friction is τθ.",
+`<span class=eq>ω = 110 × 2π/60 = 11.5 rad s⁻¹,  E = ½ × 150 × 11.5² ≈ 9.9 kJ</span><span class=eq>P = 9.9 × 10³ / 15 ≈ 660 W,  τ = P/ω_avg = 660/5.76 ≈ 115 N m</span><span class=eq>θ = 35 × 2π = 220 rad,  τ = E/θ = 9.9 × 10³ / 220 ≈ 45 N m</span>`,"Q6"],
+["en","An energy-storage flywheel has <span class=v>I</span> = 0.60 kg m² and a safe maximum of 22 000 rev min⁻¹.<ol><li>Show that it stores about 1.6 MJ.</li><li>Friction dissipates an average of 8.7 W. How long does it run freely, and what is the average frictional torque?</li><li>Equal masses can be added as discs near the axle or as a tyre on the rim. Which stores more energy at a given speed?</li></ol>",
+"Time = energy ÷ power. Torque = Iω/t, or average P = τ × average ω. For the last part, think about where the mass sits in I = Σmr².",
+`<span class=eq>ω = 22 000 × 2π/60 = 2300 rad s⁻¹,  E = ½ × 0.60 × 2300² ≈ 1.6 MJ</span><span class=eq>t = 1.6 × 10⁶ / 8.7 ≈ 1.8 × 10⁵ s (about 51 hours)</span><span class=eq>τ = Iω/t = 0.60 × 2300 / 1.84 × 10⁵ ≈ 7.5 × 10⁻³ N m</span><p>The tyre puts the added mass at a larger radius, so it adds more to <span class=v>I</span>, and at the same ω the stored energy <span class=v>½Iω²</span> is larger.</p>`,"Q7"],
+["en","A welding flywheel (<span class=v>I</span> = 9.5 kg m²) is driven from rest by a 15 kW motor for 3.0 minutes. Ignoring friction, show that it reaches about 750 rad s⁻¹.",
+"All the motor's work becomes ½Iω².",
+`<span class=eq>E = 15 × 10³ × 180 = 2.7 × 10⁶ J</span><span class=eq>ω = √(2E/I) = √(2 × 2.7 × 10⁶ / 9.5) ≈ 754 rad s⁻¹</span>`,"Q8(a)"],
+["am","Starting from <span class=v>τ = Iα</span>, show that torque is the rate of change of angular momentum, and say when angular momentum is conserved.",
+"Write α as Δω/Δt and assume I is fixed.",
+`<span class=eq>τ = IΔω/Δt = Δ(Iω)/Δt = ΔL/Δt</span><p>This is the rotational form of Newton's second law, and it gives the angular impulse–momentum relation <span class=v>τΔt = ΔL</span>. When the resultant external torque is zero, <span class=v>L = Iω</span> does not change, even if <span class=v>I</span> changes because mass moves in or out.</p>`,"slides"],
+["am","Steel slabs ride on rollers of radius 0.20 m. Each roller system has <span class=v>I</span> = 40 kg m². A slab moving at 3.5 m s⁻¹ is reversed to 3.5 m s⁻¹ the other way in 4.6 s by a uniform torque.<ol><li>Find the roller's angular speed, its angular acceleration and the torque for an unloaded roller.</li><li>Find the angular impulse, and the number of complete turns made before the slab stops momentarily.</li></ol>",
+"No slipping, so v = ωr. Reversal means Δω = 2ω. Stopping takes half of the 4.6 s.",
+`<span class=eq>ω = 3.5/0.20 = 17.5 rad s⁻¹,  α = 35/4.6 = 7.6 rad s⁻²</span><span class=eq>τ = Iα = 40 × 7.6 ≈ 300 N m,  angular impulse = τt = IΔω ≈ 1.4 × 10³ N m s</span><span class=eq>θ = ½ × 17.5 × 2.3 ≈ 20 rad = 3.2 turns, so 3 complete turns</span>`,"Q5"],
+["am","A low-inertia rotor (<span class=v>I</span> = 4.4 × 10⁻⁵ kg m²) reverses from 120 rad s⁻¹ to 120 rad s⁻¹ the other way in 50 ms under a constant torque. Find α, the torque, the angular impulse, and the angle turned before it stops momentarily.",
+"The change in ω is 240 rad s⁻¹, not 120. It comes to rest halfway through, after 25 ms.",
+`<span class=eq>α = 240/0.050 = 4.8 × 10³ rad s⁻²,  τ = Iα = 0.21 N m</span><span class=eq>angular impulse = IΔω = 4.4 × 10⁻⁵ × 240 ≈ 1.1 × 10⁻² N m s</span><span class=eq>θ = ½ × 120 × 0.025 = 1.5 rad</span>`,"Q10(b)"],
+["am","The welding flywheel, now at 750 rad s⁻¹, drives a generator and stops in 4.5 s.<ol><li>Find the angular impulse on it and the average torque.</li><li>The torque is largest at the start and then falls. How would you use a calibrated torque–time graph to find the average torque?</li></ol>",
+"Angular impulse is the change in Iω. On a τ–t graph, what does the area represent?",
+`<span class=eq>angular impulse = IΔω = 9.5 × 754 ≈ 7.2 × 10³ N m s</span><span class=eq>τ_avg = 7.2 × 10³ / 4.5 ≈ 1.6 × 10³ N m</span><p>The area under a torque–time graph is the angular impulse. Find it by counting squares (or by splitting it into strips), then divide by the time taken to stop to get the average torque.</p>`,"Q8(b,c)"],
+["am","A roundabout (<span class=v>I</span> = 82 kg m²) carries children of 39 kg at 0.90 m and 28 kg at 0.50 m and turns freely at 35 rev min⁻¹.<ol><li>Find the total moment of inertia to an appropriate number of significant figures, and the kinetic energy.</li><li>Both children move to 0.36 m, making <span class=v>I</span> = 91 kg m². Why does it speed up? Find the new ω and kinetic energy.</li><li>Where did the extra kinetic energy come from?</li></ol>",
+"With no torque at the bearing, I₁ω₁ = I₂ω₂. Try it on the roundabout above.",
+`<span class=eq>I = 82 + 39(0.90²) + 28(0.50²) ≈ 120 kg m²,  ω = 35 × 2π/60 = 3.7 rad s⁻¹</span><span class=eq>E = ½ × 120 × 3.67² ≈ 8.1 × 10² J</span><p>No external torque acts, so angular momentum is conserved; as <span class=v>I</span> falls, ω must rise.</p><span class=eq>ω₂ = 120 × 3.67 / 91 ≈ 4.9 rad s⁻¹,  E₂ = ½ × 91 × 4.9² ≈ 1.1 × 10³ J</span><p>The children do work as they pull themselves inwards against the outward pull they feel; seen from the ground, they supply the centripetal force while moving inwards along its direction. Their chemical energy becomes the extra kinetic energy.</p>`,"Q14"],
+["am","An electron moves in a horizontal circle of radius 74 mm in a vertical magnetic field of 0.43 mT, travelling clockwise when viewed from above (+<span class=v>z</span> is up).<ol><li>Which way does the field point?</li><li>Why is it accelerating at constant speed?</li><li>Show that its speed is 5.6 × 10⁶ m s⁻¹, then find its angular speed and how many times it goes round in a minute.</li></ol>",
+"Fleming's left-hand rule uses conventional current, which flows opposite to the electron. The magnetic force supplies the centripetal force.",
+`<p>The field points in the −<span class=v>z</span> direction, vertically downwards. The force is always at right angles to the velocity, so it changes the direction of motion, and a change in velocity is an acceleration.</p><span class=eq>Bev = mv²/r  ⇒  v = Ber/m = 0.43 × 10⁻³ × 1.6 × 10⁻¹⁹ × 0.074 / 9.11 × 10⁻³¹ ≈ 5.6 × 10⁶ m s⁻¹</span><span class=eq>ω = v/r ≈ 7.6 × 10⁷ rad s⁻¹,  f = ω/2π ≈ 1.2 × 10⁷ Hz,  so about 7.2 × 10⁸ circuits per minute</span><p>Notice that ω = <span class=v>eB/m</span> does not depend on the speed, the same fact the cyclotron relies on.</p>`,"Q13"],
+["roll","What does “rolling without slipping” mean, and what follows for a wheel of radius <span class=v>r</span>?",
+"In one turn, how far does the centre move compared with the circumference?",
+`<p>The wheel moves forward only because it turns, with no skidding, so in one revolution its centre moves exactly one circumference, giving <span class=v>v = ωr</span> and <span class=v>a = αr</span>. The point touching the ground is momentarily at rest, while the top of the wheel moves at 2<span class=v>v</span>.</p>`,"slides"],
+["roll","A solid sphere, a disc and a hoop of equal mass and radius are released together and roll without slipping down the same slope. Which reaches the bottom first, and why?",
+"Write the kinetic energy at the bottom as ½mv² + ½Iω² with I = kmr² and ω = v/r, and set it equal to mgh.",
+`<span class=eq>mgh = ½mv² + ½(kmr²)(v/r)² = ½mv²(1 + k)  ⇒  v = √(2gh/(1 + k))</span><p>Mass and radius cancel, so only <span class=v>k</span> matters. The sphere (<span class=v>k</span> = 2/5) wins, the disc (½) comes second and the hoop (1) is last, because the more of its mass a body carries far from the axis, the larger the share of its energy that goes into spinning and the less is left for moving forward.</p>`,"extension"]
+];
+const $=id=>document.getElementById(id);
+let store={};try{store=JSON.parse(localStorage.getItem("rd-marks")||"{}")}catch(e){}
+const save=()=>{try{localStorage.setItem("rd-marks",JSON.stringify(store))}catch(e){}};
+$("chips").innerHTML=[{id:"all",t:"All sections"},...S].map(s=>`<button data-f="${s.id}" aria-pressed="${s.id==="all"}">${s.t}</button>`).join("");
+let n=0;
+$("list").innerHTML=S.map(s=>`<div data-sec="${s.id}"><div class="sec">${s.t}<small>${s.s}</small></div>`+
+ Q.filter(q=>q[0]===s.id).map(q=>{n++;const tag=q[4]==="slides"?"from the slides":q[4]==="extension"?"extension":"exam "+q[4];
+ return `<div class="card" data-k="${n}"><div class="q"><span class="num">Q${n}</span><div><p>${q[1]} <span class="tag">${tag}</span></p></div><div class="btns"><button class="btn hb" aria-expanded="false">Hint</button><button class="btn rv" aria-expanded="false">Answer</button></div></div>
+ <div class="drop hint"><div><div class="in">${q[2]}</div></div></div>
+ <div class="drop ans"><div><div class="in">${q[3]}<div class="mark"><button class="btn mk" data-v="got" aria-pressed="false">✓ Got it</button><button class="btn mk" data-v="again" aria-pressed="false">↺ Revisit</button></div></div></div></div></div>`}).join("")+`</div>`).join("");
+const cards=[...document.querySelectorAll(".card")];
+const tally=()=>{$("sR").textContent=cards.filter(c=>c.querySelector(".ans").classList.contains("open")).length+" / "+cards.length;$("sG").textContent=Object.values(store).filter(v=>v==="got").length};
+const tog=(c,sel,btn,o,lab)=>{const d=c.querySelector(sel),b=c.querySelector(btn);if(o===undefined)o=!d.classList.contains("open");d.classList.toggle("open",o);b.setAttribute("aria-expanded",o);b.textContent=o?"Hide "+lab.toLowerCase():lab};
+const paint=c=>{const v=store[c.dataset.k];c.classList.toggle("got",v==="got");c.querySelectorAll(".mk").forEach(b=>b.setAttribute("aria-pressed",b.dataset.v===v))};
+cards.forEach(paint);
+$("list").addEventListener("click",e=>{const c=e.target.closest(".card");if(!c)return;
+ if(e.target.closest(".hb"))tog(c,".hint",".hb",undefined,"Hint");
+ if(e.target.closest(".rv"))tog(c,".ans",".rv",undefined,"Answer");
+ const m=e.target.closest(".mk");if(m){const k=c.dataset.k;if(store[k]===m.dataset.v)delete store[k];else store[k]=m.dataset.v;save();paint(c)}
+ tally()});
+$("allOpen").onclick=()=>{cards.forEach(c=>{if(c.offsetParent)tog(c,".ans",".rv",true,"Answer")});tally()};
+$("allShut").onclick=()=>{cards.forEach(c=>{tog(c,".ans",".rv",false,"Answer");tog(c,".hint",".hb",false,"Hint")});tally()};
+$("reset").onclick=()=>{store={};save();cards.forEach(paint);tally()};
+$("chips").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+ $("chips").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));
+ document.querySelectorAll("[data-sec]").forEach(d=>d.hidden=!(b.dataset.f==="all"||d.dataset.sec===b.dataset.f))});
+tally();
+
+/* theme */
+const root=document.documentElement;
+const markTheme=()=>$("themeSeg").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===root.dataset.theme));
+try{const t=localStorage.getItem("rd-theme");if(t)root.dataset.theme=t}catch(e){}
+markTheme();
+$("gearBtn").onclick=()=>{const m=$("menu");m.hidden=!m.hidden;$("gearBtn").setAttribute("aria-expanded",!m.hidden)};
+$("themeSeg").onclick=e=>{const b=e.target.closest("button");if(!b)return;root.dataset.theme=b.dataset.t;try{localStorage.setItem("rd-theme",b.dataset.t)}catch(e){}markTheme()};
+document.addEventListener("click",e=>{if(!e.target.closest(".gear"))$("menu").hidden=true});
+
+/* roundabout: L conserved */
+const I0=82,m1=39,m2=28,w0=35*2*Math.PI/60;
+const Istart=I0+m1*0.9**2+m2*0.5**2,L0=Istart*w0,K0=0.5*Istart*w0*w0;
+let ang=0,last=0,s=0;
+const sv=$("sv");
+function geom(){const r1=0.90-s*(0.90-0.36),r2=0.50-s*(0.50-0.36),I=I0+m1*r1*r1+m2*r2*r2,w=L0/I;return{r1,r2,I,w,K:0.5*I*w*w}}
+function draw(){const g=geom(),k=100/1.2;
+ const kid=(r,a,rad,lab)=>{const x=r*k*Math.cos(a),y=r*k*Math.sin(a);return `<circle cx="${x}" cy="${y}" r="${rad}" fill="var(--gold)" stroke="var(--bg)" stroke-width="1.5"/><text x="${x}" y="${y+3.5}" text-anchor="middle" font-size="9" font-family="IBM Plex Mono" fill="var(--bg)">${lab}</text>`};
+ let h=`<circle r="100" fill="var(--disc)" stroke="var(--line)" stroke-width="2"/>`;
+ for(let i=0;i<6;i++){const a=ang+i*Math.PI/3;h+=`<line x1="0" y1="0" x2="${100*Math.cos(a)}" y2="${100*Math.sin(a)}" stroke="var(--line)" stroke-width="1.2"/>`}
+ h+=`<circle r="${0.36*k}" fill="none" stroke="var(--mute)" stroke-dasharray="3 3" opacity=".7"/><circle r="5" fill="var(--ink)"/>`;
+ h+=kid(g.r1,ang-Math.PI/2.2,11,"39")+kid(g.r2,ang+0.35,9,"28");
+ h+=`<path d="M 78 -62 A 100 100 0 0 1 96 -26" fill="none" stroke="var(--blue)" stroke-width="2.5"/><path d="M96,-26 l-7,-4 l9,-6 z" fill="var(--blue)"/>`;
+ sv.innerHTML=h}
+function out(){const g=geom();
+ $("rT").textContent=`39 kg at ${g.r1.toFixed(2)} m, 28 kg at ${g.r2.toFixed(2)} m`;
+ $("oI").textContent=g.I.toFixed(1)+" kg m²";$("oW").textContent=g.w.toFixed(2)+" rad s⁻¹";
+ $("oL").textContent=(g.I*g.w).toFixed(0)+" kg m² s⁻¹";$("oK").textContent=g.K.toFixed(0)+" J";
+ $("bL").style.width="66%";$("bK").style.width=(66*g.K/K0).toFixed(1)+"%";
+ $("rN").textContent=s===0?"Move the slider. The blue bar never changes, because no external torque acts; the copper bar grows, because the children do work pulling themselves inwards.":
+  `I has fallen by ${(100*(1-g.I/Istart)).toFixed(0)}%, so ω has risen by ${(100*(g.w/w0-1)).toFixed(0)}% to keep L = Iω fixed. The children have done ${(g.K-K0).toFixed(0)} J of work to raise the kinetic energy from ${K0.toFixed(0)} J.`}
+$("rs").oninput=e=>{s=e.target.value/100;out()};
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+function tick(t){const dt=last?Math.min(.05,(t-last)/1000):0;last=t;if(!reduce)ang+=geom().w*dt*0.5;draw();requestAnimationFrame(tick)}
+out();draw();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>
