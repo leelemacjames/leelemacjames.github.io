@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Counting, Copying and Checking</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F5F7;--panel:#FFFFFF;--panel2:#EBEFF5;--ink:#14213D;--muted:#4A5873;--line:#C9D1DF;
+  --gold:#8A5F00;--goldbg:#F6E9C8;--teal:#0F6B63;--tealbg:#DCEFEB;--red:#B03A28;--redbg:#F6DDD7;
+  --btn:#14213D;--btnink:#F4F5F7;
+  --bA:#8A5F00;--bT:#0F6B63;--bC:#B03A28;--bG:#2D4FA8;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E1424;--panel:#151D33;--panel2:#1C2742;--ink:#ECE9E1;--muted:#A9B2C7;--line:#2B3659;
+  --gold:#E2B659;--goldbg:#2E2A19;--teal:#74C7BB;--tealbg:#14302E;--red:#F28D77;--redbg:#3A2420;
+  --btn:#E2B659;--btnink:#0E1424;--bA:#E2B659;--bT:#74C7BB;--bC:#F28D77;--bG:#93ABF2;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1424;--panel:#151D33;--panel2:#1C2742;--ink:#ECE9E1;--muted:#A9B2C7;--line:#2B3659;
+  --gold:#E2B659;--goldbg:#2E2A19;--teal:#74C7BB;--tealbg:#14302E;--red:#F28D77;--redbg:#3A2420;
+  --btn:#E2B659;--btnink:#0E1424;--bA:#E2B659;--bT:#74C7BB;--bC:#F28D77;--bG:#93ABF2;color-scheme:dark}
+html{font-size:100%;scroll-padding-top:5rem}
+html[data-size="s"]{font-size:93.75%}html[data-size="l"]{font-size:118%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:3px}
+.wrap{max-width:56rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.mast{padding-top:2.6rem;padding-bottom:1.2rem}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.6rem,8vw,4.4rem);line-height:1;margin:0 0 .6rem;letter-spacing:-.01em}
+.sub{font-family:var(--serif);font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.35;color:var(--muted);max-width:42rem;margin:0}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line);border-top:1px solid var(--line);margin-top:1.4rem}
+.bar .wrap{display:flex;align-items:center;gap:.75rem}
+.tabs{display:flex;gap:.25rem;overflow-x:auto;flex:1;scrollbar-width:thin;padding:.55rem 0}
+.tabs a{flex:none;padding:.4rem .85rem;border-radius:6px;text-decoration:none;color:var(--muted);border:1px solid transparent;font-size:.95rem;font-weight:500;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--gold);background:var(--panel)}
+.gear{display:flex;align-items:center;gap:.4rem;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.4rem .7rem;font-size:.9rem}
+.gear:hover{border-color:var(--gold)}.gear svg{width:1rem;height:1rem;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.setwrap{position:relative;flex:none}
+.pop{position:absolute;right:0;top:calc(100% + .5rem);width:17rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;box-shadow:0 12px 32px rgba(0,0,0,.25);z-index:30}
+.pop[hidden]{display:none}.pop fieldset{border:0;margin:0 0 .9rem;padding:0}.pop fieldset:last-child{margin:0}
+.pop legend{font-weight:600;font-size:.9rem;padding:0;margin-bottom:.4rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;background:transparent;border:0;border-right:1px solid var(--line);padding:.4rem .3rem;font-size:.85rem}
+.seg button:last-child{border-right:0}.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);font-weight:600}
+</style>
+<header class="wrap mast">
+  <h1>Counting, Copying and Checking</h1>
+  <p class="sub">Six activities on codes that survive mistakes, from the check digit on a book to the genetic code in a cell, for Year 9 science and mathematics.</p>
+</header>
+<div class="bar"><div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Activities"></nav>
+  <div class="setwrap">
+    <button class="gear" id="gear" aria-haspopup="true" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button>
+    <div class="pop" id="pop" hidden>
+      <fieldset><legend>Appearance</legend><div class="seg" id="seg-theme"><button data-v="auto" aria-pressed="true">Device</button><button data-v="light" aria-pressed="false">Light</button><button data-v="dark" aria-pressed="false">Dark</button></div></fieldset>
+      <fieldset><legend>Text size</legend><div class="seg" id="seg-size"><button data-v="s" aria-pressed="false">Smaller</button><button data-v="m" aria-pressed="true">Default</button><button data-v="l" aria-pressed="false">Larger</button></div></fieldset>
+    </div>
+  </div>
+</div></div>
+<style>
+main{padding-bottom:1rem}
+.panel{display:none;padding:2rem 0 1rem}.panel.on{display:block}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.1;margin:0 0 .6rem}
+h3{font-family:var(--serif);font-weight:600;font-size:1.55rem;line-height:1.2;margin:2rem 0 .5rem}
+.lead{font-family:var(--serif);font-size:1.3rem;line-height:1.42;color:var(--muted);max-width:44rem;margin:0 0 1.2rem}
+p{max-width:44rem;margin:.3rem 0 .9rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:1rem 1.1rem;margin:.8rem 0 1.2rem;max-width:44rem}
+.card.wide{max-width:none}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.42rem .85rem;font-size:.9rem}
+.btn:hover{border-color:var(--gold)}.btn.primary{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:600}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.5rem 0}
+label.f{display:flex;align-items:center;gap:.5rem;font-size:.92rem}
+input[type=text],input[type=number],select{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.35rem .55rem;min-width:0}
+.mono{font-family:var(--mono)}
+.big{font-family:var(--mono);font-size:1.5rem;letter-spacing:.12em}
+.gold{color:var(--gold);font-weight:600}.ok{color:var(--teal);font-weight:600}.bad{color:var(--red);font-weight:600}
+.scroll{overflow-x:auto;max-width:100%}
+table.t{border-collapse:collapse;font-family:var(--mono);font-size:.95rem;margin:.4rem 0}
+table.t th,table.t td{border:1px solid var(--line);padding:.25rem .6rem;text-align:center;min-width:2.4rem}
+table.t th{background:var(--panel2);font-weight:500;font-family:var(--sans);font-size:.8rem;text-align:left;white-space:nowrap}
+table.t td.hl{background:var(--goldbg);color:var(--gold);font-weight:600}
+.dg{width:2.1rem;text-align:center;padding:.4rem 0;font-family:var(--mono);font-size:1.15rem}
+.dg.chg{border-color:var(--gold);background:var(--goldbg)}
+.verdict{display:inline-block;padding:.25rem .8rem;border-radius:999px;font-weight:600;font-size:.95rem;border:1px solid}
+.verdict.v{color:var(--teal);border-color:var(--teal);background:var(--tealbg)}
+.verdict.i{color:var(--red);border-color:var(--red);background:var(--redbg)}
+details.qa{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:.6rem 0;max-width:44rem}
+details.qa summary{cursor:pointer;padding:.7rem 1rem;font-weight:500}
+details.qa[open] summary{border-bottom:1px solid var(--line)}
+details.qa .ans{padding:.7rem 1rem .9rem;background:var(--panel2);border-radius:0 0 8px 8px}
+details.qa .ans p:last-child{margin-bottom:0}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-right:.5rem;font-weight:600}
+.perm{display:flex;flex-wrap:wrap;gap:.35rem}
+.chip{font-family:var(--mono);padding:.2rem .5rem;border-radius:6px;border:2px solid var(--line);background:var(--panel);font-size:.95rem;white-space:nowrap}
+.chip b{font-weight:600;margin-left:.4rem;opacity:.95}
+.sw{display:inline-block;min-width:1.7rem;height:1.9rem;line-height:1.9rem;text-align:center;border:1.5px solid currentColor;border-radius:4px;background:var(--panel);font-family:var(--mono);font-weight:500;margin:1px}
+.A{color:var(--bA)}.T{color:var(--bT)}.C{color:var(--bC)}.G{color:var(--bG)}
+.seq{font-family:var(--mono);font-size:1.05rem;line-height:2.1;word-break:break-all}
+.seq .cod{display:inline-block;margin-right:.35rem;padding:0 .15rem;border-radius:4px}
+.seq .cod.start{background:var(--tealbg);color:var(--teal);font-weight:600;outline:1.5px solid var(--teal)}
+.seq .cod.stop{background:var(--redbg);color:var(--red);font-weight:600;outline:1.5px solid var(--red)}
+.seq .cod.gene{box-shadow:0 2px 0 0 var(--gold)}
+.seq .ix{display:inline-block;width:2.6rem;color:var(--muted);font-size:.8rem}
+.grid{display:grid;gap:.35rem}
+.wd{font-family:var(--mono);text-align:center;padding:.25rem .1rem;border:1.5px solid var(--line);border-radius:6px;font-size:.9rem;background:var(--panel)}
+.wd.one{background:var(--tealbg);border-color:var(--teal);color:var(--teal)}
+.wd.rep{background:var(--redbg);border-color:var(--red);color:var(--red)}
+.nbr{display:grid;grid-template-columns:repeat(3,1fr);gap:.5rem}
+.nb{border:2px solid var(--line);border-radius:8px;padding:.45rem .6rem;background:var(--panel);font-size:.9rem}
+.nb .m{font-family:var(--mono);font-size:1.05rem}
+.nb.silent{border-color:var(--teal);background:var(--tealbg)}.nb.similar{border-color:var(--gold);background:var(--goldbg)}
+.nb.changed{border-color:var(--red);background:var(--redbg)}.nb.nonsense{border-color:var(--red);background:var(--redbg);border-style:dashed}
+.bars{display:grid;grid-template-columns:7rem 1fr;gap:.35rem .6rem;align-items:center;font-size:.9rem;max-width:44rem}
+.bar2{display:flex;height:1.5rem;border-radius:5px;overflow:hidden;border:1px solid var(--line);font-size:.78rem;font-family:var(--mono)}
+.bar2 span{display:flex;align-items:center;justify-content:center;overflow:hidden;white-space:nowrap}
+.s-silent{background:var(--tealbg);color:var(--teal)}.s-mis{background:var(--goldbg);color:var(--gold)}.s-non{background:var(--redbg);color:var(--red)}
+.legend{font-size:.82rem;color:var(--muted);margin:.3rem 0 .8rem}.legend i{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;margin:0 .3rem -.1rem .8rem;border:1px solid var(--line)}
+.legend i:first-child{margin-left:0}
+input[type=range]{accent-color:var(--gold);width:min(18rem,100%)}
+@media (max-width:600px){.nbr{grid-template-columns:repeat(2,1fr)}.bars{grid-template-columns:5rem 1fr}.gear span{display:none}.dg{width:1.75rem}}
+footer{margin-top:3rem;padding:2rem 0 3rem;border-top:1px solid var(--line)}
+.stamp{font-family:var(--serif);font-size:1.15rem;color:var(--gold);margin:0 0 .6rem;font-weight:600}
+.small{font-size:.8rem;color:var(--muted);max-width:44rem;margin:0}
+</style>
+<main class="wrap" id="main">
+<section class="panel" id="p-check" data-title="Check digits">
+  <h2>The check digit on a book</h2>
+  <p class="lead">Every book carries a thirteen-digit number, and the last digit is worked out from the first twelve. When a shop computer is given an ISBN, it repeats the working and compares, so many typing slips are noticed before anyone searches for a book that does not exist.</p>
+  <h3>1. Work out a check digit</h3>
+  <p>Multiply the digits in turn by 1, 3, 1, 3 and so on, add the products, and find the remainder when the total is divided by 10. The check digit is whatever must be added to reach the next multiple of 10, which is 0 when the remainder is already 0.</p>
+  <div class="card">
+    <div class="row"><label class="f">First 12 digits <input type="text" id="isbn12" class="mono" value="978075156301" inputmode="numeric" maxlength="12" style="width:11rem" aria-label="First twelve digits of an ISBN"></label>
+      <button class="btn" id="isbn-rand">Another book</button></div>
+    <div class="scroll" id="isbn-table"></div>
+    <p id="isbn-sum" style="margin-bottom:0"></p>
+  </div>
+  <h3>2. Break it</h3>
+  <p>Change any digit below, as a typing slip would, and watch the shop computer decide. The last box is the check digit.</p>
+  <div class="card">
+    <div class="row" id="isbn-boxes" aria-label="Thirteen digit ISBN"></div>
+    <div class="row"><button class="btn" id="slip">Random slip</button><button class="btn" id="swap">Swap two neighbours</button><button class="btn" id="reset">Put it back</button><span id="verdict" role="status"></span></div>
+  </div>
+  <h3>3. Try every mistake</h3>
+  <p>The computer below tries every possible single wrong digit and every swap of two neighbouring digits on the ISBN from part 1, and counts how many the check digit would notice.</p>
+  <div class="card"><button class="btn primary" id="allmist">Try every mistake</button><div id="allres" style="margin-top:.7rem"></div></div>
+  <h3>Questions</h3>
+  <details class="qa"><summary><span class="tag">Calculate</span>The first twelve digits of an ISBN are <b class="mono">978178754096</b>. What is the check digit?</summary><div class="ans"><p>The products are added to give <b class="cs" data-d="978178754096"></b>. The remainder after dividing by 10 is <b class="cr" data-d="978178754096"></b>, so the check digit is <b class="cd" data-d="978178754096"></b>.</p></div></details>
+  <details class="qa"><summary><span class="tag">Calculate</span>Another book starts <b class="mono">978031640071</b>. What is its check digit, and what are the thirteen digits together?</summary><div class="ans"><p>The total is <b class="cs" data-d="978031640071"></b>, the remainder is <b class="cr" data-d="978031640071"></b>, and the check digit is <b class="cd" data-d="978031640071"></b>. The full number is <b class="cf" data-d="978031640071"></b>.</p></div></details>
+  <details class="qa"><summary><span class="tag">Compression</span>Twelve digits go in and one digit comes out. How many different twelve-digit starts share each check digit?</summary><div class="ans"><p>There are 10<sup>12</sup> possible starts and only 10 check digits, so on average 10<sup>11</sup> starts share each one, which is a hundred billion. The check digit is a very short summary of the other twelve digits. It cannot hold their information, since a hundred billion different books would give it the same value, and it can only vouch that the digits agree with it.</p></div></details>
+  <details class="qa"><summary><span class="tag">Predict</span>Which swaps of neighbouring digits does the check digit miss? Look at the result of part 3 first.</summary><div class="ans"><p>Swapping neighbours <i>a</i> and <i>b</i> changes the total by 2 × (<i>b</i> − <i>a</i>), since one digit is multiplied by 1 and the other by 3. The change is a multiple of 10 only when <i>b</i> − <i>a</i> is 0 or 5 (or −5). A swap of identical digits changes nothing, so the swaps that slip through are those of two digits that differ by exactly 5, such as 0 and 5, 1 and 6 or 4 and 9.</p></div></details>
+  <details class="qa"><summary><span class="tag">Going further</span>The weights are 1 and 3. Why not 1 and 2?</summary><div class="ans"><p>A weight of 2 shares a factor with 10. Changing a digit with weight 2 by 5 then changes the total by 10, which leaves the check digit the same, so a slip of 5 in that position would never be noticed. The weights 1 and 3 share no factor with 10, so any single wrong digit changes the total by something that is not a multiple of 10, and every single-digit slip is caught.</p></div></details>
+</section>
+
+<section class="panel" id="p-hash" data-title="Hash it">
+  <h2>Squeezing words into fingerprints</h2>
+  <p class="lead">A hash function turns something long into a short fingerprint. Many different words must share each fingerprint, so what matters is whether words that look alike, such as the same digits in a different order, get different fingerprints.</p>
+  <h3>1. Rearranged words</h3>
+  <p>Choose four digits and a rule. The page lists every rearrangement of those digits and colours each one by its fingerprint, which is the number printed beside it.</p>
+  <div class="card wide">
+    <div class="row">
+      <label class="f">Word <input type="text" id="hw" class="mono" value="9134" maxlength="4" inputmode="numeric" style="width:6rem" aria-label="Four digit word"></label>
+      <button class="btn" id="hw-rand">Random word</button>
+      <label class="f">Rule <select id="hrule" aria-label="Hash rule">
+        <option value="root">Digital root (add the digits)</option>
+        <option value="claused">Digital root with a clause</option>
+        <option value="isbn">Weights 1, 3, 1, 3 (as on a book)</option>
+        <option value="custom">Design your own</option></select></label>
+    </div>
+    <div class="row" id="custom" hidden>
+      <label class="f">Weights <input type="number" id="w1" min="0" max="9" value="1" style="width:4rem"><input type="number" id="w2" min="0" max="9" value="3" style="width:4rem"><input type="number" id="w3" min="0" max="9" value="7" style="width:4rem"><input type="number" id="w4" min="0" max="9" value="9" style="width:4rem"></label>
+      <label class="f">Remainder after dividing by <input type="number" id="hm" min="2" max="30" value="11" style="width:4.5rem"></label>
+    </div>
+    <p id="hrule-text" class="legend" style="max-width:none"></p>
+    <div class="perm" id="perms" aria-label="Rearrangements and fingerprints"></div>
+    <p id="hsum" style="margin:.8rem 0 0"></p>
+  </div>
+  <h3>2. A check base for a codon</h3>
+  <p>The same idea works for DNA. Give the bases the values A = 0, C = 1, G = 2, T = 3, add three times the middle value to the other two, and choose a fourth base that brings the total to a multiple of 4.</p>
+  <div class="card">
+    <div class="row"><label class="f">Codon <input type="text" id="cb" class="mono" value="ATG" maxlength="3" style="width:5rem" aria-label="Codon of three bases"></label><span id="cb-out" class="big"></span></div>
+    <button class="btn primary" id="cb-run">Try every mutation and swap on all 64 codons</button>
+    <div id="cb-res" style="margin-top:.7rem"></div>
+  </div>
+  <h3>Questions</h3>
+  <details class="qa"><summary><span class="tag">Predict</span>With the digital root rule, how many different fingerprints do the rearrangements of 9134 get?</summary><div class="ans"><p>Just one. Adding digits gives the same total whatever the order, so every rearrangement of 9134 has the digit sum 17 and the digital root 1 + 7 = 8. The rule cannot tell rearranged words apart.</p></div></details>
+  <details class="qa"><summary><span class="tag">Think</span>Rearranging 4 different digits gives 24 words. Why can no rule that ends in a single remainder after dividing by 10 separate all 24?</summary><div class="ans"><p>A remainder after dividing by 10 has only 10 possible values, and 24 words cannot fit into 10 boxes without some boxes holding two or more. This is the pigeonhole principle. The best that any such rule can do is to use all 10 values, and a larger divisor such as 11 or 13 gives more room.</p></div></details>
+  <details class="qa"><summary><span class="tag">Try</span>Choose your own weights and a divisor. What is the largest number of fingerprints you can get for the word 9134?</summary><div class="ans"><p>With a divisor of 10 at most 10, and with 11 at most 11. Try weights that are all different and do not share a factor with the divisor, and then compare the number of groups with the divisor. A divisor of 24 or more could in principle give all 24 words different fingerprints, and choosing the weights well decides whether that happens.</p></div></details>
+  <details class="qa"><summary><span class="tag">Biology</span>Cells do not carry check bases. How do they keep copying errors low?</summary><div class="ans"><p>The enzyme that copies DNA checks each base it has just added and backs up to remove it when it does not pair correctly, which is called proofreading. A second set of enzymes scans the new strand afterwards and repairs the mismatches that remain, which is called mismatch repair. Together they bring the error rate down to around one wrong base in a billion copied.</p></div></details>
+</section>
+<section class="panel" id="p-cover" data-title="Cover every word">
+  <h2>The shortest string that shows every word</h2>
+  <p class="lead">A genome is read in overlapping windows, so each new letter completes a new word. Suppose every word of a given length must appear in one string, and no word may appear twice. How long can that string be?</p>
+  <div class="card wide">
+    <div class="row">
+      <label class="f">Letters <select id="c-alpha" aria-label="Alphabet"><option value="01">0 and 1</option><option value="ACGT">A, C, G, T</option></select></label>
+      <label class="f">Word length <select id="c-k" aria-label="Word length"></select></label>
+      <button class="btn" id="c-undo">Undo</button><button class="btn" id="c-reset">Start again</button><button class="btn" id="c-solve">Show a solution</button>
+    </div>
+    <div class="row" id="c-keys" aria-label="Add a letter"></div>
+    <p class="seq" id="c-str" aria-live="polite" style="margin:.4rem 0"></p>
+    <p id="c-status" role="status"></p>
+    <div class="legend"><i style="background:var(--panel)"></i>not yet seen<i style="background:var(--tealbg)"></i>seen once<i style="background:var(--redbg)"></i>seen again</div>
+    <div class="grid" id="c-grid" aria-label="All possible words"></div>
+  </div>
+  <p>The longest string with no repeated word has <b>n<sup>k</sup> + k − 1</b> letters for an alphabet of <i>n</i> letters and words of <i>k</i> letters. The first word uses <i>k</i> letters and each of the other <i>n</i><sup>k</sup> − 1 words needs one more. This is also the length of the shortest string that contains every word, because every window of <i>k</i> letters must be different from the others, and so any string showing all the words needs at least this many letters.</p>
+  <h3>Questions</h3>
+  <details class="qa"><summary><span class="tag">Predict</span>Using only 0 and 1, how long is the longest string with no repeated 3-letter word?</summary><div class="ans"><p>There are 2<sup>3</sup> = 8 words, so the string has 8 + 3 − 1 = <b>10</b> letters, for example 0001011100. Try to build it in the game above. Choosing letters carelessly can trap you in a dead end after 8 or 9 letters, which is why the page tells you when you are stuck.</p></div></details>
+  <details class="qa"><summary><span class="tag">Predict</span>How long is the longest string with no repeated 4-letter word, and with no repeated 5-letter word?</summary><div class="ans"><p>For 4-letter words it is 2<sup>4</sup> + 3 = <b>19</b>, and for 5-letter words it is 2<sup>5</sup> + 4 = <b>36</b>.</p></div></details>
+  <details class="qa"><summary><span class="tag">Biology</span>How long is the shortest DNA string that contains every one of the 64 codons as three letters in a row?</summary><div class="ans"><p>With 4 letters and words of 3 letters, the formula gives 4<sup>3</sup> + 3 − 1 = <b>66</b> bases. Because the string overlaps itself, 66 bases hold all 64 codons, whereas writing them out one after another would take 192.</p></div></details>
+  <details class="qa"><summary><span class="tag">Think</span>The bacterium <i>E. coli</i> has a genome of about 4.6 million bases. Why must some 11-letter DNA words appear more than once in it?</summary><div class="ans"><p>There are 4<sup>11</sup> = 4 194 304 different 11-letter words, and the genome contains nearly 4.6 million windows of 11 letters. That is more windows than words, so by the pigeonhole principle at least some words repeat. For 12-letter words there are about 16.8 million, which is more than the windows, so repeats are no longer forced and a genome can in principle show each word once.</p></div></details>
+</section>
+
+<section class="panel" id="p-punct" data-title="Punctuation and frames">
+  <h2>Punctuation in a language of four letters</h2>
+  <p class="lead">DNA has no spaces or full stops, so a cell reads it in groups of three and watches for a few special groups. Three codons mean stop, and in bacteria four codons can mean start, which gives seven punctuation marks out of 64 possible codons.</p>
+  <h3>1. Counting codons</h3>
+  <details class="qa"><summary><span class="tag">Count</span>How many different codons are there if each of the three places can hold any of the four bases?</summary><div class="ans"><p>There are 4 choices for the first place, 4 for the second and 4 for the third, so 4 × 4 × 4 = <b>64</b>. The 7 punctuation codons (TAA, TAG, TGA and the starts ATG, GTG, TTG, CTG) are 7 out of 64, which is about 10.9%.</p></div></details>
+  <details class="qa"><summary><span class="tag">Count</span>How many codons are there if no base may be used twice in the same codon?</summary><div class="ans"><p>4 choices for the first place, 3 for the second and 2 for the third gives 4 × 3 × 2 = <b>24</b>. Those are the 24 rearrangements of three of the four bases, and the genetic code needs all 64 because bases are allowed to repeat.</p></div></details>
+  <h3>2. How long can a stretch of DNA run without a stop?</h3>
+  <p>A random codon is a stop with probability 3 in 64, so it is not a stop with probability 61 in 64. For a stretch of <i>n</i> codons, multiply that probability <i>n</i> times.</p>
+  <div class="card">
+    <div class="row"><label class="f">Codons in a row <input type="range" id="p-n" min="1" max="400" value="30"></label><b id="p-nv" class="mono"></b></div>
+    <p id="p-out" style="margin-bottom:0"></p>
+  </div>
+  <h3>3. Hunt for the gene</h3>
+  <p>One stretch of this DNA is a gene. It starts at an ATG, runs in a single reading frame, and ends at a stop codon. Choose frame 1, 2 or 3, which means starting to group the letters from the first, second or third base. ATG is shown in green and the three stops in red.</p>
+  <div class="card wide">
+    <div class="row">
+      <div class="seg" id="frames" role="group" aria-label="Reading frame" style="max-width:21rem"><button data-f="0" aria-pressed="true">Frame 1</button><button data-f="1" aria-pressed="false">Frame 2</button><button data-f="2" aria-pressed="false">Frame 3</button></div>
+      <button class="btn" id="h-new">New puzzle</button><span class="legend" style="margin:0">Puzzle <b id="h-id" class="mono"></b></span>
+    </div>
+    <div class="seq" id="h-seq" aria-label="DNA sequence"></div>
+    <p id="h-counts" class="legend" style="max-width:none"></p>
+    <div class="row"><label class="f">The gene is in frame <select id="h-f"><option value="">choose</option><option value="0">1</option><option value="1">2</option><option value="2">3</option></select></label>
+      <label class="f">It makes a protein of <input type="number" id="h-len" min="1" max="60" style="width:4.5rem"> amino acids</label>
+      <button class="btn primary" id="h-check">Check</button><button class="btn" id="h-show">Show the gene</button></div>
+    <p id="h-res" role="status" style="margin-bottom:0"></p>
+  </div>
+  <p class="legend" style="max-width:44rem">For this puzzle count the first amino acid, methionine, which is made by ATG. Real genes sometimes start at GTG, TTG or CTG, and in rare cases the codon TGA is read as the 21st amino acid, selenocysteine, so the punctuation has exceptions.</p>
+  <details class="qa"><summary><span class="tag">Think</span>Other frames also have long stretches without a red codon. What makes the gene stand out?</summary><div class="ans"><p>A random stretch of 17 codons has no stop about 45% of the time, so a single open stretch proves little. The gene is the frame in which a green ATG opens a run that ends at a red stop and is the longest run of that kind in the whole sequence. Short puzzles like this one are forgiving, and real genomes are searched for runs of several hundred codons, which random DNA almost never produces.</p></div></details>
+  <details class="qa"><summary><span class="tag">Think</span>A stretch of 300 codons in a row with no stop appears in a DNA sequence. Is it probably a gene?</summary><div class="ans"><p>Very probably. For random DNA the chance of 300 codons without a stop is (61/64)<sup>300</sup>, which is about <b id="a300"></b>, so a long open stretch is unlikely to be an accident. Short open stretches of 20 or 30 codons occur by chance all the time, which is why gene finders look for long ones.</p></div></details>
+</section>
+<section class="panel" id="p-robust" data-title="Resilience">
+  <h2>How well does the code survive a mistake?</h2>
+  <p class="lead">Copying DNA sometimes puts the wrong base in a place. Whether that matters depends on what the new codon means, and the genetic code is arranged so that many mistakes make no difference or a small one.</p>
+  <h3>1. Every neighbour of a codon</h3>
+  <p>Each codon has nine neighbours, three for each place where one base can change. Choose a codon to see what each mistake would do.</p>
+  <div class="card wide">
+    <div class="row"><label class="f">Codon <select id="r1" aria-label="First base"></select><select id="r2" aria-label="Second base"></select><select id="r3" aria-label="Third base"></select></label><b id="r-self" class="mono"></b></div>
+    <div class="legend"><i style="background:var(--tealbg);border-color:var(--teal)"></i>same amino acid<i style="background:var(--goldbg);border-color:var(--gold)"></i>similar amino acid<i style="background:var(--redbg);border-color:var(--red)"></i>different amino acid<i style="background:var(--redbg);border-color:var(--red);border-style:dashed"></i>stop appears</div>
+    <div class="nbr" id="r-nbrs"></div>
+  </div>
+  <h3>2. Which place in the codon can change most safely?</h3>
+  <details class="qa"><summary><span class="tag">Predict</span>Which of the three places in a codon do you expect to tolerate a change best?</summary><div class="ans"><p>The third. The chart below counts all 549 single-base changes of the 61 codons that make amino acids.</p></div></details>
+  <div class="card"><div class="bars" id="r-bars"></div>
+    <p class="legend" style="margin:.7rem 0 0"><span class="s-silent" style="padding:0 .4rem">silent</span> same amino acid &nbsp; <span class="s-mis" style="padding:0 .4rem">changed</span> a different amino acid &nbsp; <span class="s-non" style="padding:0 .4rem">stop</span> a stop codon appears</p></div>
+  <h3>3. Is the real code better than a shuffled one?</h3>
+  <p>There are about 2.4 × 10<sup>18</sup> (that is 20!) ways to hand the 20 amino acids to the 20 groups of codons while the stops stay put. The button below builds 2000 of those shuffled codes. For each code it counts the share of single-base changes that are harmless, which means the amino acid stays the same or changes to one of the same kind, using these kinds: water-avoiding (G A V L I M F W P), water-loving (S T C Y N Q), positive (K R H) and negative (D E).</p>
+  <div class="card wide"><button class="btn primary" id="r-shuf">Shuffle 2000 codes</button><div id="r-shres" style="margin-top:.7rem"></div><div id="r-hist" class="scroll"></div></div>
+  <details class="qa"><summary><span class="tag">Think</span>What do you conclude when the real code beats most, but not all, of the shuffled codes?</summary><div class="ans"><p>The real code is arranged so that mistakes tend to be harmless, but it does not have to be the best possible arrangement. A few shuffled codes do better on this measure, which fits with the code having been shaped by a long history in addition to any benefit from error resistance. Studies that measure similarity more carefully, with chemical properties of each amino acid, find the real code to be better than all but a tiny fraction of random ones.</p></div></details>
+  <h3>4. A missing letter</h3>
+  <p>A single letter lost from a sentence made of three-letter words changes every word after it: <span class="mono">THE CAT SAW THE DOG</span> with the H removed reads as <span class="mono">TEC ATS AWT HED OG</span>. The same happens in a gene, because the cell groups bases in threes from the start.</p>
+  <div class="card wide">
+    <div class="row">
+      <label class="f">Mistake <select id="f-type"><option value="sub">Change one base</option><option value="ins">Add one base</option><option value="del">Lose one base</option><option value="ins3">Add three bases</option></select></label>
+      <label class="f">After base number <select id="f-pos"></select></label>
+      <label class="f">Base <select id="f-base"><option>A</option><option>C</option><option>G</option><option>T</option></select></label>
+    </div>
+    <p class="legend" style="margin:.3rem 0">Original gene</p><div class="seq" id="f-a"></div><div class="seq" id="f-ap"></div>
+    <p class="legend" style="margin:.3rem 0">Copy with the mistake</p><div class="seq" id="f-b"></div><div class="seq" id="f-bp"></div>
+    <p id="f-res" role="status" style="margin:.6rem 0 0"></p>
+  </div>
+  <details class="qa"><summary><span class="tag">Predict</span>Which does more damage to a protein, changing one base or losing one base? And what about adding three bases?</summary><div class="ans"><p>Losing or adding one base shifts the reading frame, so every codon after that point is regrouped and the rest of the protein is usually wrong, often ending early at an accidental stop. Changing one base alters at most one amino acid, and often none. Adding three bases keeps the frame, so the protein gains one amino acid, or changes at most two next to the insertion, and the rest stays as it was.</p></div></details>
+</section>
+
+<section class="panel" id="p-maps" data-title="Counting and maps">
+  <h2>Counting choices and sorting maps</h2>
+  <p class="lead">Two ideas finish the set. Choosing a few from many can be done in an astonishing number of ways, and a map from one set to another may send different inputs to different outputs or squeeze several into one.</p>
+  <h3>1. Choosing without order</h3>
+  <p>To choose <i>r</i> things from <i>n</i> when order does not matter, divide the number of ordered choices by the number of ways to order the <i>r</i> things you picked. That number is written C(<i>n</i>, <i>r</i>) and said "n choose r".</p>
+  <div class="card">
+    <div class="row"><label class="f">Choose <input type="number" id="m-r" min="1" value="2" style="width:6rem"> from <input type="number" id="m-n" min="1" max="100000" value="5" style="width:6rem"></label>
+      <button class="btn" id="m-p1">2 from 5</button><button class="btn" id="m-p2">3 from 64</button><button class="btn" id="m-p3">100 from 20 000</button><button class="btn" id="m-p4">100 from 30 000</button></div>
+    <p id="m-out" style="margin-bottom:0"></p><div class="perm" id="m-list" style="margin-top:.6rem"></div>
+  </div>
+  <p>A heart rhythm depends on about 100 proteins working together. If a person has 30 000 genes (a round figure, since current counts are nearer 20 000), the number of different sets of 100 proteins that could be picked is C(30 000, 100), which has 290 digits. The number of atoms in the observable universe has only about 80 digits, so the number of possible functions is far larger than the number of things that could ever be tried.</p>
+  <h3>2. Sort the maps</h3>
+  <p>A map is <b>one-to-one</b> when different inputs always give different outputs, and <b>many-to-one</b> when two or more inputs can give the same output. Decide for each map below.</p>
+  <div class="card wide"><div id="maps"></div><div class="row"><button class="btn primary" id="maps-check">Check</button><span id="maps-res" role="status"></span></div></div>
+</section>
+</main>
+<footer class="wrap">
+  <p class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</p>
+  <p class="small">The activities follow the themes of the Codons and Combinatorics slides on information, check digits, permutations, reading frames and robust encoding. Numbers in the resilience activity are computed on the page from the standard genetic code. The shuffle test uses a simple four-kind classification of amino acids, so its percentages are indicative and will vary a little each time.</p>
+</footer>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n);
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+
+/* ---------- settings and routing ---------- */
+const settings={theme:'auto',size:'m'};
+try{Object.assign(settings,JSON.parse(localStorage.getItem('cck-settings')||'{}'))}catch(e){}
+const saveSettings=()=>{try{localStorage.setItem('cck-settings',JSON.stringify(settings))}catch(e){}};
+function applySettings(){const r=document.documentElement;
+  if(settings.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',settings.theme);
+  r.setAttribute('data-size',settings.size);
+  $$('#seg-theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===settings.theme));
+  $$('#seg-size button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===settings.size))}
+const pop=$('#pop'),gear=$('#gear');
+const togglePop=on=>{pop.hidden=!on;gear.setAttribute('aria-expanded',on)};
+gear.onclick=()=>togglePop(pop.hidden);
+document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.setwrap'))togglePop(false)});
+$('#seg-theme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.theme=b.dataset.v;applySettings();saveSettings()});
+$('#seg-size').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.size=b.dataset.v;applySettings();saveSettings()});
+applySettings();
+const PANELS=$$('.panel');
+$('#tabs').innerHTML=PANELS.map(p=>`<a href="#${p.id.slice(2)}" data-id="${p.id}">${p.dataset.title}</a>`).join('');
+function route(){let id='p-'+location.hash.slice(1);if(!document.getElementById(id)||location.hash.length<2)id=PANELS[0].id;
+  PANELS.forEach(p=>p.classList.toggle('on',p.id===id));
+  $$('#tabs a').forEach(a=>a.dataset.id===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+window.addEventListener('hashchange',route);route();
+
+/* ---------- 1. check digits ---------- */
+const w13=i=>i%2===0?1:3;
+const sum12=d=>[...d].slice(0,12).reduce((s,c,i)=>s+ +c*w13(i),0);
+const chk=d=>(10-sum12(d)%10)%10;
+const valid13=s=>s.length===13&&chk(s)===+s[12];
+let B12='978075156301',FULL='';
+function drawIsbn(){
+  FULL=B12+chk(B12);const s=sum12(B12),rem=s%10;
+  const row=(h,f,cls)=>`<tr><th>${h}</th>${[...B12].map((c,i)=>`<td${cls?' class="'+cls+'"':''}>${f(+c,i)}</td>`).join('')}</tr>`;
+  $('#isbn-table').innerHTML=`<table class="t"><tr><th>place</th>${[...B12].map((c,i)=>`<td>${i+1}</td>`).join('')}</tr>${row('digit',c=>c)}${row('× weight',(c,i)=>w13(i))}${row('product',(c,i)=>c*w13(i),'hl')}</table>`;
+  $('#isbn-sum').innerHTML=`Total of the products: <b>${s}</b>. Dividing by 10 leaves remainder <b>${rem}</b>, so the check digit is <b class="gold">${chk(B12)}</b>${rem?` (10 − ${rem})`:''}. The full number is <b class="mono">${B12}<span class="gold">${chk(B12)}</span></b>.`;
+  drawBoxes();
+}
+function drawBoxes(){
+  $('#isbn-boxes').innerHTML=[...FULL].map((c,i)=>`<input class="dg" type="text" inputmode="numeric" maxlength="1" value="${c}" data-i="${i}" aria-label="Digit ${i+1}${i===12?', the check digit':''}">`).join('');
+  $$('#isbn-boxes .dg').forEach(b=>{b.addEventListener('input',()=>{b.value=b.value.replace(/\D/g,'');verdict()});b.addEventListener('focus',()=>b.select())});verdict();
+}
+function cur(){return $$('#isbn-boxes .dg').map(b=>b.value||'?').join('')}
+function verdict(){
+  const c=cur(),bs=$$('#isbn-boxes .dg');bs.forEach((b,i)=>b.classList.toggle('chg',b.value!==FULL[i]));
+  const v=$('#verdict');
+  if(c.includes('?')){v.className='verdict';v.textContent='Fill every box';return}
+  const ok=valid13(c);v.className='verdict '+(ok?'v':'i');
+  v.textContent=ok?'✓ The computer accepts this number':`✗ Rejected: the check digit should be ${chk(c)}`;
+}
+function setBoxes(s){$$('#isbn-boxes .dg').forEach((b,i)=>b.value=s[i]);verdict()}
+$('#isbn12').addEventListener('input',e=>{const v=e.target.value.replace(/\D/g,'');e.target.value=v;if(v.length===12){B12=v;drawIsbn()}else{$('#isbn-sum').textContent='Enter exactly twelve digits.'}});
+$('#isbn-rand').onclick=()=>{let s='97'+(rnd(2)?'8':'9');for(let i=0;i<9;i++)s+=rnd(10);B12=s;$('#isbn12').value=s;drawIsbn()};
+$('#slip').onclick=()=>{const a=[...FULL],i=rnd(13);let d;do{d=String(rnd(10))}while(d===a[i]);a[i]=d;setBoxes(a.join(''))};
+$('#swap').onclick=()=>{const a=[...FULL],opts=[];for(let i=0;i<12;i++)if(a[i]!==a[i+1])opts.push(i);const i=opts[rnd(opts.length)];[a[i],a[i+1]]=[a[i+1],a[i]];setBoxes(a.join(''))};
+$('#reset').onclick=()=>setBoxes(FULL);
+$('#allmist').onclick=()=>{
+  let tot=0,caught=0;for(let i=0;i<13;i++)for(let d=0;d<10;d++){if(String(d)===FULL[i])continue;tot++;const a=[...FULL];a[i]=d;if(!valid13(a.join('')))caught++}
+  let st=0,sc=0;const miss=[];for(let i=0;i<12;i++){if(FULL[i]===FULL[i+1])continue;st++;const a=[...FULL];[a[i],a[i+1]]=[a[i+1],a[i]];if(!valid13(a.join('')))sc++;else miss.push(`${FULL[i]} and ${FULL[i+1]} (places ${i+1} and ${i+2})`)}
+  $('#allres').innerHTML=`<p>Single wrong digits: <b class="${caught===tot?'ok':'bad'}">${caught} of ${tot}</b> noticed.</p><p>Swapped neighbours (different digits): <b>${sc} of ${st}</b> noticed.${miss.length?` <span class="bad">Missed: ${miss.join('; ')}.</span> These digits differ by 5.`:' No swap slipped through on this number, because no neighbouring digits differ by exactly 5.'}</p>`};
+$$('.cs').forEach(e=>e.textContent=sum12(e.dataset.d));
+$$('.cr').forEach(e=>e.textContent=sum12(e.dataset.d)%10);
+$$('.cd').forEach(e=>e.textContent=chk(e.dataset.d));
+$$('.cf').forEach(e=>e.textContent=e.dataset.d+chk(e.dataset.d));
+drawIsbn();
+
+/* ---------- 2. hash it ---------- */
+function perms(s){const out=new Set();(function p(a,r){if(!r.length){out.add(a);return}for(let i=0;i<r.length;i++)p(a+r[i],r.slice(0,i)+r.slice(i+1))})('',s);return [...out]}
+const droot=n=>n===0?0:1+(n-1)%9;
+const RULES={
+ root:{f:w=>droot([...w].reduce((s,c)=>s+ +c,0)),t:'Add the four digits, then keep adding the digits of the answer until one digit is left.'},
+ claused:{f:w=>{const [a,b,c,d]=[...w].map(Number);return a>b&&b<c&&c>d?droot((a+b)*c+d):droot(a+b+c+d)},t:'If the digits go down, up, down (a > b, b < c, c > d), work out (a + b) × c + d, otherwise add the digits. Then take the digital root.'},
+ isbn:{f:w=>[...w].reduce((s,c,i)=>s+ +c*w13(i),0)%10,t:'Multiply the digits by 1, 3, 1, 3 and add. The fingerprint is the remainder after dividing by 10.'},
+ custom:{f:w=>{const ws=[1,2,3,4].map(i=>+$('#w'+i).value||0),m=Math.max(2,+$('#hm').value||10);return [...w].reduce((s,c,i)=>s+ +c*ws[i],0)%m},t:'Multiply each digit by its weight, add, and keep the remainder after dividing by your number.'}};
+function drawHash(){
+  let w=$('#hw').value.replace(/\D/g,'').slice(0,4);$('#hw').value=w;
+  const rule=$('#hrule').value;$('#custom').hidden=rule!=='custom';$('#hrule-text').textContent=RULES[rule].t;
+  if(w.length<4){$('#perms').innerHTML='';$('#hsum').textContent='Enter four digits.';return}
+  const ps=perms(w),vals=ps.map(RULES[rule].f),groups={};vals.forEach(v=>groups[v]=(groups[v]||0)+1);
+  const keys=Object.keys(groups).map(Number).sort((a,b)=>a-b);
+  $('#perms').innerHTML=ps.map((p,i)=>{const h=(keys.indexOf(vals[i])*53)%360;return `<span class="chip" style="border-color:hsl(${h} 62% 52%)">${p}<b style="color:hsl(${h} 62% 52%)">${vals[i]}</b></span>`}).join('');
+  const big=Math.max(...Object.values(groups));
+  $('#hsum').innerHTML=`<b>${ps.length}</b> different rearrangements share <b class="${keys.length===ps.length?'ok':'gold'}">${keys.length}</b> fingerprint${keys.length===1?'':'s'}. The largest group holds <b>${big}</b> word${big===1?'':'s'}.${keys.length===ps.length?' Every rearrangement is told apart.':''}`;
+}
+['hw','hrule','w1','w2','w3','w4','hm'].forEach(id=>$('#'+id).addEventListener('input',drawHash));
+$('#hw-rand').onclick=()=>{const d=[0,1,2,3,4,5,6,7,8,9].sort(()=>Math.random()-.5).slice(0,4).join('');$('#hw').value=d;drawHash()};
+drawHash();
+const BV={A:0,C:1,G:2,T:3},BL='ACGT';
+const cbase=c=>BL[(4-(BV[c[0]]+3*BV[c[1]]+BV[c[2]])%4)%4];
+function drawCb(){const c=$('#cb').value.toUpperCase().replace(/[^ACGT]/g,'').slice(0,3);$('#cb').value=c;
+  $('#cb-out').innerHTML=c.length===3?`${[...c].map(x=>`<span class="sw ${x}">${x}</span>`).join('')} + <span class="sw gold">${cbase(c)}</span>`:'';}
+$('#cb').addEventListener('input',drawCb);drawCb();
+$('#cb-run').onclick=()=>{
+  const all=[];for(const a of BL)for(const b of BL)for(const c of BL)all.push(a+b+c);
+  let tot=0,got=0;const swp={};let st=0,sc=0;
+  for(const c of all){const k=cbase(c);
+    for(let p=0;p<3;p++)for(const b of BL){if(b===c[p])continue;tot++;const n=c.slice(0,p)+b+c.slice(p+1);if(cbase(n)!==k)got++}
+    for(const b of BL){if(b===k)continue;tot++;got++}
+    for(let p=0;p<2;p++){if(c[p]===c[p+1])continue;st++;const a=[...c];[a[p],a[p+1]]=[a[p+1],a[p]];if(cbase(a.join(''))!==k)sc++;else{const key=[c[p],c[p+1]].sort().join(' and ');swp[key]=(swp[key]||0)+1}}}
+  $('#cb-res').innerHTML=`<p>Single wrong letters (including a wrong check base): <b class="${got===tot?'ok':'bad'}">${got} of ${tot}</b> noticed.</p><p>Swapped neighbours in the codon: <b>${sc} of ${st}</b> noticed. Missed swaps involve only <b class="bad">${Object.keys(swp).join(' or ')}</b>, whose values differ by 2.</p>`};
+
+/* ---------- 3. cover every word ---------- */
+const C={alpha:'01',k:3,s:''},KOPT={'01':[2,3,4,5],'ACGT':[1,2,3]};
+const allWords=()=>{let w=[''];for(let i=0;i<C.k;i++)w=w.flatMap(x=>[...C.alpha].map(a=>x+a));return w};
+function deBruijn(n,k){const A=new Array(n*k).fill(0),s=[];(function db(t,p){if(t>k){if(k%p===0)for(let i=1;i<=p;i++)s.push(A[i])}else{A[t]=A[t-p];db(t+1,p);for(let j=A[t-p]+1;j<n;j++){A[t]=j;db(t+1,t)}}})(1,1);const l=s.concat(s.slice(0,k-1));return l.map(i=>C.alpha[i]).join('')}
+function initK(){$('#c-k').innerHTML=KOPT[C.alpha].map(k=>`<option ${k===C.k?'selected':''}>${k}</option>`).join('');
+  $('#c-keys').innerHTML=[...C.alpha].map(a=>`<button class="btn" data-a="${a}" aria-label="Add ${a}">+ ${a}</button>`).join('')}
+function drawCover(){
+  const W=allWords(),m={};for(let i=0;i+C.k<=C.s.length;i++){const w=C.s.slice(i,i+C.k);m[w]=(m[w]||0)+1}
+  const seen=W.filter(w=>m[w]).length,reps=Object.values(m).reduce((s,c)=>s+c-1,0),target=W.length+C.k-1;
+  $('#c-str').innerHTML=[...C.s].map(c=>C.alpha==='ACGT'?`<span class="sw ${c}">${c}</span>`:c).join(C.alpha==='ACGT'?'':' ')||'<span class="legend">Add your first letters.</span>';
+  const cols=W.length<=4?W.length:8;$('#c-grid').style.gridTemplateColumns=`repeat(${cols},minmax(0,1fr))`;
+  $('#c-grid').innerHTML=W.map(w=>`<div class="wd ${m[w]>1?'rep':m[w]?'one':''}">${w}${m[w]>1?' ×'+m[w]:''}</div>`).join('');
+  let msg;
+  if(C.s.length<C.k)msg=`The first word appears after ${C.k} letters. There are <b>${W.length}</b> words to find.`;
+  else if(!reps&&seen===W.length)msg=`<span class="ok">✓ Every word appears exactly once.</span> The string has <b>${C.s.length}</b> letters, which equals ${C.alpha.length}<sup>${C.k}</sup> + ${C.k} − 1 and is the longest possible.`;
+  else if(reps)msg=`<span class="bad">A word has appeared twice.</span> Undo to go back, or keep going to see how many words you can still reach. Seen so far: <b>${seen}</b> of ${W.length}.`;
+  else{const tail=C.s.slice(C.s.length-(C.k-1)),stuck=[...C.alpha].every(a=>m[tail+a]);
+    msg=stuck?`<span class="bad">Stuck.</span> Every next letter repeats a word, with <b>${seen}</b> of ${W.length} words seen. Undo and choose differently. The goal is ${target} letters.`:`Words seen: <b>${seen}</b> of ${W.length}. The goal is <b>${target}</b> letters and you have <b>${C.s.length}</b>.`}
+  $('#c-status').innerHTML=msg;
+}
+$('#c-alpha').onchange=e=>{C.alpha=e.target.value;C.k=KOPT[C.alpha].includes(C.k)?C.k:KOPT[C.alpha][Math.min(1,KOPT[C.alpha].length-1)];C.s='';initK();drawCover()};
+$('#c-k').onchange=e=>{C.k=+e.target.value;C.s='';drawCover()};
+$('#c-keys').onclick=e=>{const b=e.target.closest('button');if(!b)return;C.s+=b.dataset.a;drawCover()};
+$('#c-undo').onclick=()=>{C.s=C.s.slice(0,-1);drawCover()};
+$('#c-reset').onclick=()=>{C.s='';drawCover()};
+$('#c-solve').onclick=()=>{C.s=deBruijn(C.alpha.length,C.k);drawCover()};
+initK();drawCover();
+
+/* ---------- genetic code ---------- */
+const AAS='FFLLSSSSYY**CC*WLLLLPPPPHHQQRRRRIIIMTTTTNNKKSSRRVVVVAAAADDEEGGGG',TB='TCAG';
+const CODONS=[];for(const a of TB)for(const b of TB)for(const c of TB)CODONS.push(a+b+c);
+const GC={};CODONS.forEach((c,i)=>GC[c]=AAS[i]);
+const NM={F:'Phe',L:'Leu',S:'Ser',Y:'Tyr','*':'Stop',C:'Cys',W:'Trp',P:'Pro',H:'His',Q:'Gln',R:'Arg',I:'Ile',M:'Met',T:'Thr',N:'Asn',K:'Lys',V:'Val',A:'Ala',D:'Asp',E:'Glu',G:'Gly'};
+const CLS={};'GAVLIMFWP'.split('').forEach(x=>CLS[x]='n');'STCYNQ'.split('').forEach(x=>CLS[x]='p');'KRH'.split('').forEach(x=>CLS[x]='+');'DE'.split('').forEach(x=>CLS[x]='-');
+const SENSE=CODONS.filter(c=>GC[c]!=='*');
+const mut=(c,p,b)=>c.slice(0,p)+b+c.slice(p+1);
+function classify(map,from,to){const a=map[from],b=map[to];
+  if(a==='*')return b==='*'?'silent':'changed';
+  if(b==='*')return 'nonsense';if(a===b)return 'silent';return CLS[a]===CLS[b]?'similar':'changed'}
+const STOPS=['TAA','TAG','TGA'];
+
+/* ---------- 4. punctuation and frames ---------- */
+function drawP(){const n=+$('#p-n').value,p=Math.pow(61/64,n);$('#p-nv').textContent=n;
+  $('#p-out').innerHTML=`Chance of no stop in ${n} codon${n===1?'':'s'}: (61/64)<sup>${n}</sup> = <b class="gold">${p>=0.0001?(p*100).toFixed(p<0.01?2:1)+'%':p.toExponential(1)}</b>${p<0.5?`, about 1 chance in <b>${Math.round(1/p).toLocaleString('en-GB')}</b>`:''}. On average a stop turns up after about ${(64/3).toFixed(0)} codons.`}
+$('#p-n').addEventListener('input',drawP);drawP();
+{const p=Math.pow(61/64,300),e=Math.floor(Math.log10(p));$('#a300').innerHTML=`${(p/Math.pow(10,e)).toFixed(1)} × 10<sup>${String(e).replace('-','−')}</sup> (about 1 in ${Math.round(1/p).toLocaleString('en-GB')})`}
+const H={f:0,show:false,pz:null,id:0};
+function findOrfs(s){const out=[];for(let f=0;f<3;f++)for(let i=f;i+3<=s.length;i+=3)if(s.substr(i,3)==='ATG'){for(let j=i;j+3<=s.length;j+=3)if(STOPS.includes(s.substr(j,3))){out.push({f,start:i,len:(j-i)/3});break}}return out}
+function genPuzzle(id){const R=mulberry32(id*7919+13),pick=a=>a[Math.floor(R()*a.length)],B='ACGT';
+  const sense=SENSE.filter(c=>c!=='ATG');
+  for(let t=0;t<2000;t++){
+    const n=10+Math.floor(R()*9),glen=3*(n+2),total=108,f1=Math.floor(R()*(total-glen+1));
+    let s='';for(let i=0;i<f1;i++)s+=pick(B);
+    s+='ATG'+Array.from({length:n},()=>pick(sense)).join('')+pick(STOPS);
+    while(s.length<total)s+=pick(B);
+    const orfs=findOrfs(s),own=orfs.filter(o=>o.start===f1);
+    if(!own.length||own[0].len!==n+1)continue;
+    const others=orfs.filter(o=>o.start!==f1&&!(o.f===f1%3&&o.start>f1&&o.start<f1+glen));
+    if(others.some(o=>o.len>n-2))continue;
+    if(orfs.some(o=>o.f===f1%3&&o.start<f1&&o.len>n+1))continue;
+    return {s,f:f1%3,start:f1,glen,len:n+1}}
+  return null}
+function drawSeq(){
+  const s=H.pz.s,f=H.f;let h='';
+  if(f)h+=`<span class="cod">${s.slice(0,f)}</span>`;
+  for(let i=f;i<s.length;i+=3){const c=s.substr(i,3);let cl='cod';if(c==='ATG')cl+=' start';else if(STOPS.includes(c))cl+=' stop';
+    if(H.show&&f===H.pz.f&&i>=H.pz.start&&i<H.pz.start+H.pz.glen)cl+=' gene';h+=`<span class="${cl}">${c}</span>`}
+  $('#h-seq').innerHTML=h;
+  const cnt=[0,1,2].map(fr=>{let n=0;for(let i=fr;i+3<=s.length;i+=3)if(STOPS.includes(s.substr(i,3)))n++;return n});
+  $('#h-counts').textContent=`Stop codons in frame 1: ${cnt[0]}, frame 2: ${cnt[1]}, frame 3: ${cnt[2]}.`;
+  $$('#frames button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.f===f))}
+function newPuzzle(){let p=null;while(!p){H.id=1+rnd(9998);p=genPuzzle(H.id)}H.pz=p;H.show=false;H.f=0;$('#h-id').textContent=H.id;$('#h-res').textContent='';$('#h-f').value='';$('#h-len').value='';drawSeq()}
+$('#frames').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;H.f=+b.dataset.f;drawSeq()});
+$('#h-new').onclick=newPuzzle;
+$('#h-show').onclick=()=>{H.show=true;H.f=H.pz.f;drawSeq();$('#h-res').innerHTML=`The gene starts at base <b>${H.pz.start+1}</b>, lies in frame <b>${H.pz.f+1}</b> and makes a protein of <b>${H.pz.len}</b> amino acids. The gold line marks it.`};
+$('#h-check').onclick=()=>{const f=$('#h-f').value,l=+$('#h-len').value;
+  if(f===''||!l){$('#h-res').textContent='Choose a frame and enter a length.';return}
+  const fr=+f===H.pz.f,ln=l===H.pz.len;
+  $('#h-res').innerHTML=fr&&ln?'<span class="ok">✓ Correct.</span> The open stretch runs from the green ATG to the red stop without a stop in between.':fr?'<span class="gold">The frame is right.</span> Count the codons from the green ATG up to the red stop, leaving the stop out.':'<span class="bad">Not that frame.</span> Look for the frame with a long run between a green codon and a red one.'};
+newPuzzle();
+
+/* ---------- 5. resilience ---------- */
+['r1','r2','r3'].forEach((id,i)=>{$('#'+id).innerHTML=[...TB].map(b=>`<option>${b}</option>`).join('');$('#'+id).value='ATG'[i];$('#'+id).addEventListener('change',drawNbr)});
+function drawNbr(){const c=$('#r1').value+$('#r2').value+$('#r3').value;
+  $('#r-self').textContent=`${c} = ${NM[GC[c]]}`;
+  const lab={silent:GC[c]==='*'?'still a stop':'same amino acid',similar:'similar amino acid',changed:GC[c]==='*'?'stop lost':'different amino acid',nonsense:'stop appears'};
+  let h='';for(let p=0;p<3;p++)for(const b of TB){if(b===c[p])continue;const n=mut(c,p,b),k=classify(GC,c,n);
+    h+=`<div class="nb ${k}"><div class="m">${n.slice(0,p)}<b class="gold">${b}</b>${n.slice(p+1)}</div><div>${NM[GC[n]]}</div><div class="legend" style="margin:0">place ${p+1}: ${lab[k]}</div></div>`}
+  $('#r-nbrs').innerHTML=h}
+drawNbr();
+(function bars(){const rows=[0,1,2].map(p=>{const r=[0,0,0];for(const c of SENSE)for(const b of TB){if(b===c[p])continue;const n=mut(c,p,b);const a=GC[c],x=GC[n];if(x==='*')r[2]++;else if(x===a)r[0]++;else r[1]++}return r});
+  const names=['First place','Second place','Third place'];let h='';
+  rows.forEach((r,i)=>{const t=r[0]+r[1]+r[2];h+=`<div>${names[i]}</div><div><div class="bar2" role="img" aria-label="${names[i]}: ${r[0]} silent, ${r[1]} change the amino acid, ${r[2]} give a stop">${r.map((v,j)=>v?`<span class="${['s-silent','s-mis','s-non'][j]}" style="flex:${v}">${v}</span>`:'').join('')}</div></div>`});
+  const tot=rows.reduce((a,r)=>a.map((v,i)=>v+r[i]),[0,0,0]),T=tot[0]+tot[1]+tot[2];
+  h+=`<div>All places</div><div><div class="bar2">${tot.map((v,j)=>`<span class="${['s-silent','s-mis','s-non'][j]}" style="flex:${v}">${v}</span>`).join('')}</div><p class="legend" style="margin:.3rem 0 0">${T} possible single-base changes: ${(100*tot[0]/T).toFixed(1)}% silent, ${(100*tot[1]/T).toFixed(1)}% change the amino acid, ${(100*tot[2]/T).toFixed(1)}% make a stop.</p></div>`;
+  $('#r-bars').innerHTML=h})();
+function harmless(map){let h=0,n=0;for(const c of SENSE)for(let p=0;p<3;p++)for(const b of TB){if(b===c[p])continue;n++;const x=map[mut(c,p,b)],a=map[c];if(x!=='*'&&(x===a||CLS[x]===CLS[a]))h++}return h/n}
+$('#r-shuf').onclick=()=>{
+  $('#r-shres').textContent='Shuffling…';
+  setTimeout(()=>{
+    const real=harmless(GC),aas=[...new Set(SENSE.map(c=>GC[c]))],res=[];
+    for(let t=0;t<2000;t++){const p=aas.slice();for(let i=p.length-1;i>0;i--){const j=rnd(i+1);[p[i],p[j]]=[p[j],p[i]]}
+      const m={};aas.forEach((a,i)=>m[a]=p[i]);m['*']='*';const map={};CODONS.forEach(c=>map[c]=m[GC[c]]);res.push(harmless(map))}
+    const mean=res.reduce((a,b)=>a+b,0)/res.length,best=Math.max(...res),ge=res.filter(x=>x>=real).length;
+    $('#r-shres').innerHTML=`<p>Real code: <b class="ok">${(100*real).toFixed(1)}%</b> of single-base changes are harmless. Shuffled codes: average <b>${(100*mean).toFixed(1)}%</b>, best <b>${(100*best).toFixed(1)}%</b>. <b class="gold">${(100*ge/res.length).toFixed(1)}%</b> of the shuffled codes did as well as the real one or better.</p>`;
+    const lo=0.34,hi=0.62,bw=0.01,nb=Math.round((hi-lo)/bw),bins=new Array(nb).fill(0);res.forEach(x=>{bins[Math.max(0,Math.min(nb-1,Math.floor((x-lo)/bw)))]++});
+    const mx=Math.max(...bins),W=560,Hh=150,bwp=(W-20)/nb;
+    $('#r-hist').innerHTML=`<svg viewBox="0 0 ${W} ${Hh+34}" style="width:min(36rem,100%)" role="img" aria-label="Histogram of the share of harmless changes in 2000 shuffled codes, with the real code marked"><g>${bins.map((v,i)=>`<rect x="${10+i*bwp}" y="${Hh-v/mx*Hh}" width="${bwp-1}" height="${v/mx*Hh}" style="fill:var(--gold);opacity:.55"/>`).join('')}</g>
+      <line x1="${10+(real-lo)/(hi-lo)*(W-20)}" x2="${10+(real-lo)/(hi-lo)*(W-20)}" y1="0" y2="${Hh}" style="stroke:var(--teal);stroke-width:3"/>
+      <text x="${10+(real-lo)/(hi-lo)*(W-20)+6}" y="14" style="fill:var(--teal);font:600 12px var(--sans)">real code</text>
+      <line x1="10" x2="${W-10}" y1="${Hh}" y2="${Hh}" style="stroke:var(--muted)"/>
+      ${[0.35,0.40,0.45,0.50,0.55,0.60].map(v=>`<text x="${10+(v-lo)/(hi-lo)*(W-20)}" y="${Hh+16}" text-anchor="middle" style="fill:var(--muted);font:11px var(--sans)">${Math.round(v*100)}%</text>`).join('')}
+      <text x="${W/2}" y="${Hh+31}" text-anchor="middle" style="fill:var(--muted);font:11px var(--sans)">share of single-base changes that are harmless</text></svg>`},30)};
+const GENE='ATGGCTGAAAAACTTGGCTCAGTTCATTAA';
+function transl(s){const a=[];let stop=false;for(let i=0;i+3<=s.length;i+=3){const x=GC[s.substr(i,3)];if(x==='*'){stop=true;break}a.push(x)}return {a,stop}}
+function codSpans(s){let h='';for(let i=0;i<s.length;i+=3){const c=s.substr(i,3);h+=`<span class="cod${STOPS.includes(c)?' stop':''}">${c}</span>`}return h}
+$('#f-pos').innerHTML=[...GENE].map((c,i)=>`<option value="${i}" ${i===5?'selected':''}>${i+1}</option>`).join('');$('#f-base').value='G';
+function drawF(){
+  const t=$('#f-type').value,p=+$('#f-pos').value,b=$('#f-base').value;let g=GENE;
+  if(t==='sub')g=GENE.slice(0,p)+b+GENE.slice(p+1);else if(t==='ins')g=GENE.slice(0,p)+b+GENE.slice(p);else if(t==='del')g=GENE.slice(0,p)+GENE.slice(p+1);else g=GENE.slice(0,p)+b+b+b+GENE.slice(p);
+  $('#f-base').disabled=t==='del';
+  const A=transl(GENE),Bt=transl(g),la=A.a.length,lb=Bt.a.length,n=Math.max(la,lb);
+  let pre=0;while(pre<Math.min(la,lb)&&A.a[pre]===Bt.a[pre])pre++;
+  let suf=0;while(suf<Math.min(la,lb)-pre&&A.a[la-1-suf]===Bt.a[lb-1-suf])suf++;
+  const diff=Math.max(la,lb)-pre-suf;
+  const row=(r,mark)=>r.a.map((x,i)=>{const hit=mark&&i>=pre&&i<r.a.length-suf;return `<span class="cod${hit?' stop':''}" style="${hit?'':'background:var(--panel2)'}">${NM[x]}</span>`}).join('')+(r.stop?'<span class="cod" style="background:var(--panel2)">Stop</span>':'<span class="legend"> … no stop reached</span>');
+  $('#f-a').innerHTML=codSpans(GENE);$('#f-ap').innerHTML=row(A,false);
+  $('#f-b').innerHTML=codSpans(g);$('#f-bp').innerHTML=row(Bt,true);
+  let m;
+  if(g===GENE)m='<b>No change</b>: the new base is the same as the old one.';
+  else if(A.stop&&!Bt.stop)m='<span class="bad">The stop signal is lost.</span> The cell would carry on reading past the end of the gene and add extra amino acids to the protein.';
+  else if(t==='sub'){if(Bt.stop&&lb<la)m=`<span class="bad">A stop appeared early.</span> The protein is cut off after ${lb} amino acids instead of ${la}.`;else if(!diff)m='<span class="ok">Silent.</span> The new codon has the same meaning, so the protein is unchanged.';else m=`<span class="gold">One amino acid changed.</span> The rest of the protein is as before.`}
+  else if(t==='ins3'){m=diff<=2&&lb>=la?`<span class="gold">The frame survives.</span> ${diff} amino acid${diff===1?' is':'s are'} added or changed beside the insertion, and the rest of the protein follows as before.`:`<span class="bad">The protein changed a lot: ${diff} amino acid positions differ.</span>`}
+  else m=Bt.stop&&lb<la?`<span class="bad">Frameshift, and an early stop.</span> The protein ends after ${lb} amino acids instead of ${la}.`:`<span class="bad">Frameshift.</span> Every codon after the change is regrouped, and ${diff} of ${n} amino acid positions are different.`;
+  $('#f-res').innerHTML=m}
+['f-type','f-pos','f-base'].forEach(id=>$('#'+id).addEventListener('input',drawF));drawF();
+
+/* ---------- 6. counting and maps ---------- */
+function log10C(n,r){r=Math.min(r,n-r);let s=0;for(let i=1;i<=r;i++)s+=Math.log10((n-r+i)/i);return s}
+function bigC(n,r){r=Math.min(r,n-r);let x=1n;for(let i=1;i<=r;i++)x=x*BigInt(n-r+i)/BigInt(i);return x}
+function drawM(){const n=Math.max(1,Math.floor(+$('#m-n').value||1)),r=Math.max(1,Math.floor(+$('#m-r').value||1));
+  const o=$('#m-out'),list=$('#m-list');list.innerHTML='';
+  if(r>n){o.innerHTML='You cannot choose more than there are.';return}
+  const l=log10C(n,r);let txt;
+  if(l<30){const c=bigC(n,r);txt=`C(${n}, ${r}) = <b class="gold">${c.toLocaleString('en-GB')}</b>`;
+    if(n<=12){let perm=1n;for(let i=0;i<r;i++)perm*=BigInt(n-i);let f=1n;for(let i=2;i<=r;i++)f*=BigInt(i);txt+=`. There are ${perm.toLocaleString('en-GB')} ordered choices, and each set of ${r} can be put in order in ${f.toLocaleString('en-GB')} ways, so ${perm.toLocaleString('en-GB')} ÷ ${f.toLocaleString('en-GB')} = ${c.toLocaleString('en-GB')}.`}}
+  else{const e=Math.floor(l),m=Math.pow(10,l-e);txt=`C(${n}, ${r}) ≈ <b class="gold">${m.toFixed(2)} × 10<sup>${e}</sup></b>, a number with <b>${e+1}</b> digits.${e+1>80?' That is more than the number of atoms in the observable universe, which has about 80 digits.':''}`}
+  o.innerHTML=txt;
+  if(n<=8){const L='ABCDEFGH'.slice(0,n).split('');const out=[];(function go(s,a){if(a.length===r){out.push(a.join(''));return}for(let i=s;i<L.length;i++)go(i+1,a.concat(L[i]))})(0,[]);list.innerHTML=out.map(x=>`<span class="chip">${x}</span>`).join('')}}
+$('#m-n').addEventListener('input',drawM);$('#m-r').addEventListener('input',drawM);
+[[2,5],[3,64],[100,20000],[100,30000]].forEach(([r,n],i)=>$('#m-p'+(i+1)).onclick=()=>{$('#m-r').value=r;$('#m-n').value=n;drawM()});drawM();
+const MAPS=[
+ ['Each codon → the amino acid it makes (or stop)','many','There are 64 codons and only 20 amino acids plus stop, so several codons make the same amino acid. Every amino acid is made by at least one codon.'],
+ ['Each book → its ISBN-13','one','No two books share an ISBN. Most thirteen-digit numbers are not yet used by any book.'],
+ ['The first 12 digits of an ISBN → its check digit','many','Only 10 check digits are available for a hundred billion different starts.'],
+ ['Each student → their school ID number','one','Two students never share an ID, which is the whole purpose of the number.'],
+ ['Each four-digit word → its digital root','many','The digital root has only 9 or 10 values and rearranged words share one.'],
+ ['Each DNA base → its pairing partner (A→T, T→A, C→G, G→C)','one','Four different bases give four different partners, so no two share an answer.'],
+ ['Each protein → the gene it is made from','many','Each protein comes from one gene, but a single gene can give rise to several proteins, for example by cutting and joining the copied message in different ways.']];
+$('#maps').innerHTML=MAPS.map((m,i)=>`<div class="row" style="align-items:flex-start"><span style="flex:1 1 18rem">${m[0]}</span><select data-i="${i}" aria-label="Type of map ${i+1}"><option value="">choose</option><option value="one">one-to-one</option><option value="many">many-to-one</option></select><span class="why legend" style="flex:1 1 100%;margin:0"></span></div>`).join('');
+$('#maps-check').onclick=()=>{let ok=0,n=0;$$('#maps select').forEach(s=>{const m=MAPS[+s.dataset.i],w=s.parentNode.querySelector('.why');if(!s.value){w.textContent='';return}n++;const good=s.value===m[1];if(good)ok++;w.innerHTML=`<b class="${good?'ok':'bad'}">${good?'✓':'✗'}</b> ${m[2]}`});
+  $('#maps-res').innerHTML=n<MAPS.length?`<span class="legend">${n} of ${MAPS.length} answered.</span> <b>${ok}</b> correct so far.`:`<b class="${ok===n?'ok':'gold'}">${ok} of ${n} correct.</b>`};
+</script>
+</body>
+</html>
