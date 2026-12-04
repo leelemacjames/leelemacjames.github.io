@@ -44,7 +44,7 @@ header.band{background:var(--panel);border-bottom:1px solid var(--line);padding-
   <div>
    <div class="kick">McMurmerings · interactive companion</div>
    <h1>Rational points on the figure eight</h1>
-   <p class="lede mute">Choose a slope through (−1, 0). One line finds a Pythagorean triple on the circle and a rational point on the hyperbola; inversion carries that point onto the lemniscate, whose denominator lands at hour 1 on the eight-hour clock while Euler's numbers sit at hour 3.</p>
+   <p class="lede mute">An interactive companion to <a href="https://leelemacjames.github.io/rationalLaminscate.pdf"><em>Rational Points on the Figure Eight</em></a>. Choose a slope through (−1, 0). One line finds a Pythagorean triple on the circle and a rational point on the hyperbola; inversion carries that point onto the lemniscate, whose denominator lands at hour 1 on the eight-hour clock while Euler's numbers sit at hour 3.</p>
   </div>
   <div class="gear">
    <button id="gearBtn" aria-label="Settings" aria-expanded="false">⚙</button>
@@ -57,6 +57,40 @@ header.band{background:var(--panel);border-bottom:1px solid var(--line);padding-
   </div>
  </div>
 </header>
+
+<style>
+.pre{display:grid;grid-template-columns:minmax(0,240px) minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+#mini{width:100%;height:auto;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.steps{margin:0;padding-left:1.2em}.steps li{margin-bottom:8px}
+.live{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 14px;margin-top:10px;font-size:15px}
+@media(max-width:900px){.pre{grid-template-columns:minmax(0,1fr)}#mini{max-width:260px}}
+</style>
+<section class="band" style="background:var(--soft);padding-bottom:28px">
+ <div class="wrap">
+  <h2>Start with the circle</h2>
+  <div class="pre">
+   <svg id="mini" viewBox="0 0 240 240" role="img" aria-label="Unit circle with the line of slope m through (−1, 0)"></svg>
+   <div>
+    <p style="margin-top:0">Draw the line of slope m through the rational point (−1, 0) of the unit circle x² + y² = 1, as in Section 1 of the <a href="https://leelemacjames.github.io/rationalLaminscate.pdf">paper</a> and the <a href="https://leelemacjames.github.io/pythagoreanTriples/">unit-circle app</a>.</p>
+    <ol class="steps">
+     <li>Substitute y = m(x + 1) to get x² − 1 + m²(x + 1)² = 0.</li>
+     <li>Factor out the known point: (x + 1)[(x − 1) + m²(x + 1)] = 0.</li>
+     <li>Solve the bracket: C = ((1 − m²)/(1 + m²), 2m/(1 + m²)).</li>
+    </ol>
+    <p>With m = p/q, clearing denominators gives (q² − p²)² + (2pq)² = (q² + p²)², and every rational slope gives a Pythagorean triple.</p>
+    <div class="live" id="miniTxt"></div>
+   </div>
+   <div>
+    <p style="margin-top:0">The same line then carries the construction to the figure eight in three moves.</p>
+    <ol class="steps">
+     <li><b>Hyperbola.</b> On X² − Y² = 1 the identical factorisation gives H = ((1 + m²)/(1 − m²), 2m/(1 − m²)), the circle's formulas with a sign changed (Section 2).</li>
+     <li><b>Inversion.</b> Sending each point to distance 1/ρ along its own ray, (x, y) = (X, Y)/(X² + Y²), turns X² − Y² = 1 into (x² + y²)² = x² − y² (Section 3).</li>
+     <li><b>The figure eight.</b> Inversion keeps fractions as fractions, so every rational slope gives a rational point L of the lemniscate, and the rest of this page follows its denominator (Sections 4 to 8).</li>
+    </ol>
+   </div>
+  </div>
+ </div>
+</section>
 
 <style>
 .plate{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
@@ -198,7 +232,7 @@ table.fm th,table.fm td{padding:7px 6px;border-bottom:1px solid var(--line);text
 footer{border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mute);padding:22px 16px}
 </style>
 <footer>
- Companion to <em>Rational Points on the Figure Eight</em> and <a href="https://leelemacjames.github.io/gamma_andpartitions.pdf">From the Lemniscate to Gamma, and Back</a>; see also <a href="https://leelemacjames.github.io/euler_8n3_spirals.html">the Euler spirals</a> and <a href="https://leelemacjames.github.io/pythagoreanTriples/">triples from the unit circle</a>.<br>
+ Companion to <a href="https://leelemacjames.github.io/rationalLaminscate.pdf"><em>Rational Points on the Figure Eight</em></a> and <a href="https://leelemacjames.github.io/gamma_andpartitions.pdf">From the Lemniscate to Gamma, and Back</a>; see also <a href="https://leelemacjames.github.io/euler_8n3_spirals.html">the Euler spirals</a> and <a href="https://leelemacjames.github.io/pythagoreanTriples/">triples from the unit circle</a>.<br>
  Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames
 </footer>
 
@@ -252,6 +286,22 @@ function drawPlate(){
  ${dot(cx,cy,col('--mute'),'C',-18,-8)}
  ${inView?dot(hx,hyv,col('--orange'),'H',9,-8):`<text x="${X(rayEnd[0])-8}" y="${Y(rayEnd[1])+18}" fill="${col('--orange')}" font-size="14" text-anchor="end">H beyond the plate →</text>`}
  ${dot(lx,ly,col('--teal'),'L',-6,22)}`;
+}
+
+// ---- mini circle
+function drawMini(){
+ const cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim();
+ const b=build(cur.p,cur.q),m=b.p/b.q,R=88,cx=128,cy=128,X=x=>cx+x*R,Y=y=>cy-y*R;
+ const [px,py]=b.Cpt,xe=1.25,ye=m*(xe+1);
+ $('mini').innerHTML=`<line x1="10" y1="${cy}" x2="232" y2="${cy}" stroke="${col('--line')}"/><line x1="${cx}" y1="12" x2="${cx}" y2="230" stroke="${col('--line')}"/>
+ <circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="${col('--teal')}" stroke-width="2.4"/>
+ <line x1="${X(-1)}" y1="${Y(0)}" x2="${X(xe)}" y2="${Y(ye)}" stroke="${col('--violet')}" stroke-width="2"/>
+ <circle cx="${X(-1)}" cy="${Y(0)}" r="4.5" fill="${col('--ink')}"/><circle cx="${X(px)}" cy="${Y(py)}" r="5" fill="${col('--violet')}"/>
+ <text x="${X(px)+8}" y="${Y(py)-8}" font-size="15" font-weight="600" fill="${col('--violet')}">C</text>
+ <text x="${X(-1)+4}" y="${Y(0)+20}" font-size="13" fill="${col('--mute')}">(−1, 0)</text>
+ <text x="12" y="24" font-size="13" fill="${col('--mute')}">slope ${b.p}/${b.q}</text>`;
+ const raw=[b.A,b.B,b.C];
+ $('miniTxt').innerHTML=`For m = ${b.p}/${b.q}: C = (${fr(b.A,b.C)}, ${fr(b.B,b.C)}), so ${raw[0]}² + ${raw[1]}² = ${raw[2]}²${b.g>1?`, which is ${b.g} × (${b.tri.join(', ')})`:''}.`;
 }
 
 // ---- readouts
@@ -342,9 +392,9 @@ function set(p,q){
  p=Math.round(p);q=Math.round(q);if(!(p>=1&&q>=2&&p<q&&q<=99))return;
  const g=gcd(p,q);p/=g;q/=g;cur={p,q};$('pIn').value=p;$('qIn').value=q;
  try{localStorage.setItem('fe-slope',p+'/'+q)}catch(e){}
- readouts();drawPlate();tree();
+ readouts();drawPlate();tree();drawMini();
 }
-function all(){readouts();drawPlate();tree();strip()}
+function all(){readouts();drawPlate();tree();strip();drawMini()}
 
 // events
 $('pIn').addEventListener('change',()=>set(+$('pIn').value,+$('qIn').value));
