@@ -132,6 +132,41 @@ table.rd td:first-child{color:var(--mute);width:42%}
 </section>
 
 <style>
+.fam{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:start}
+.fam svg{width:100%;height:auto;display:block;background:var(--bg);border:1px solid var(--line);border-radius:10px}
+.fam input[type=range]{width:100%;height:44px;accent-color:var(--gold)}
+.rowb{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.rowb .btn[aria-pressed=true],#hBtns .btn[aria-pressed=true]{background:var(--gold);color:var(--bg);border-color:var(--gold)}
+.chk{display:flex;gap:8px;align-items:center;min-height:44px}
+@media(max-width:860px){.fam{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>Where π and ϖ come from</h2>
+  <p class="mute" style="max-width:74ch">Two pictures from Sections 12 and 13 of the <a href="https://leelemacjames.github.io/rationalLaminscate.pdf">paper</a>. The first turns the circle into the hyperbola by sending y to iy; the second sets the lemniscate in its family of curves, where the arc out to r = 1 gives π/2 for the circle and ϖ/2 for the figure eight.</p>
+  <div class="fam">
+   <div class="card">
+    <h3 style="margin:0 0 4px;font-size:18px">The Wick picture: x² + s·y² = 1</h3>
+    <svg id="wick" viewBox="0 0 360 300" role="img" aria-label="Curve x squared plus s y squared equals 1 with the pencil line"></svg>
+    <label for="sIn" class="mute" style="font-size:14px">s = <b id="sVal">1.00</b>, from circle (1) through two lines (0) to hyperbola (−1)</label>
+    <input type="range" id="sIn" min="-1" max="1" step="0.01" value="1">
+    <div class="rowb"><button class="btn" id="sC">Circle, s = 1</button><button class="btn" id="sH">Hyperbola, s = −1</button><button class="btn" id="sPlay">Play y → iy</button></div>
+    <div id="wickTxt" class="note"></div>
+   </div>
+   <div class="card">
+    <h3 style="margin:0 0 4px;font-size:18px">One family: rⁿ = cos nθ</h3>
+    <svg id="spiral" viewBox="0 0 360 300" role="img" aria-label="Sinusoidal spiral with its node lines"></svg>
+    <div class="rowb" id="nBtns"><button class="btn" data-n="0.5">n = ½</button><button class="btn" data-n="1">n = 1</button><button class="btn" data-n="1.5">n = 3/2</button><button class="btn" data-n="2" aria-pressed="true">n = 2</button><button class="btn" data-n="3">n = 3</button><button class="btn" data-n="4">n = 4</button></div>
+    <div class="rowb"><label class="chk"><input type="checkbox" id="invChk"> show the inverse, n → −n</label>
+     <label class="chk"><input type="checkbox" id="ratChk"> rational points up to height</label>
+     <span id="hBtns"><button class="btn" data-h="100">100</button> <button class="btn" data-h="400" aria-pressed="true">400</button> <button class="btn" data-h="1600">1600</button> <button class="btn" data-h="6400">6400</button></span></div>
+    <div id="spTxt"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
 .tree{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
 .tree svg{display:block;width:100%;min-width:760px;height:auto}
 .tree text{cursor:pointer}
@@ -304,6 +339,81 @@ function drawMini(){
  $('miniTxt').innerHTML=`For m = ${b.p}/${b.q}: C = (${fr(b.A,b.C)}, ${fr(b.B,b.C)}), so ${raw[0]}² + ${raw[1]}² = ${raw[2]}²${b.g>1?`, which is ${b.g} × (${b.tri.join(', ')})`:''}.`;
 }
 
+// ---- Wick picture
+let sW=1,playing=false;
+function drawWick(){
+ const cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim();
+ const m=cur.p/cur.q,s=sW,sc=72,ox=118,oy=170,X=x=>ox+x*sc,Y=y=>oy-y*sc,yl=1.75;
+ let curve='';const path=pts=>'M'+pts.filter(([x,y])=>Math.abs(y)<=yl&&x>-1.7&&x<3.4).map(([x,y])=>X(x).toFixed(1)+','+Y(y).toFixed(1)).join('L');
+ if(s>0.001){const b=1/Math.sqrt(s),pts=[];for(let i=0;i<=200;i++){const t=i/200*2*Math.PI;pts.push([Math.cos(t),b*Math.sin(t)])}
+  if(b<=yl)curve=`<path d="${path(pts)}Z" fill="none" stroke="${col('--teal')}" stroke-width="2.4"/>`;
+  else{for(const sg of[1,-1]){const q=[];for(let i=0;i<=200;i++){const y=-yl+i*2*yl/200,x2=1-s*y*y;if(x2>=0)q.push([sg*Math.sqrt(x2),y])}curve+=`<path d="${path(q)}" fill="none" stroke="${col('--teal')}" stroke-width="2.4"/>`}}}
+ else if(s>=-0.001){curve=`<line x1="${X(1)}" y1="${Y(yl)}" x2="${X(1)}" y2="${Y(-yl)}" stroke="${col('--mute')}" stroke-width="2.4"/><line x1="${X(-1)}" y1="${Y(yl)}" x2="${X(-1)}" y2="${Y(-yl)}" stroke="${col('--mute')}" stroke-width="2.4"/>`}
+ else{const a=1/Math.sqrt(-s);for(const sg of[1,-1]){const q=[];for(let i=0;i<=200;i++){const u=-3+6*i/200;q.push([sg*Math.cosh(u),a*Math.sinh(u)])}curve+=`<path d="${path(q)}" fill="none" stroke="${col('--orange')}" stroke-width="2.4"/>`}}
+ const den=1+s*m*m,px=(1-s*m*m)/den,py=2*m/den,ok=Math.abs(den)>1e-6&&px<3.3&&Math.abs(py)<yl;
+ const xe=3.3,ye=m*(xe+1);
+ $('wick').innerHTML=`<line x1="0" y1="${oy}" x2="360" y2="${oy}" stroke="${col('--line')}"/><line x1="${ox}" y1="0" x2="${ox}" y2="300" stroke="${col('--line')}"/>${curve}
+ <line x1="${X(-1)}" y1="${Y(0)}" x2="${X(xe)}" y2="${Y(ye)}" stroke="${col('--violet')}" stroke-width="2"/>
+ <circle cx="${X(-1)}" cy="${Y(0)}" r="4.5" fill="${col('--ink')}"/>
+ ${ok?`<circle cx="${X(px)}" cy="${Y(py)}" r="5.5" fill="${col('--violet')}"/><text x="${X(px)+8}" y="${Y(py)+18}" font-size="14" font-weight="600" fill="${col('--violet')}">${s>0.995?'C':s<-0.995?'H':'P'}</text>`:''}
+ <text x="10" y="20" font-size="13" fill="${col('--mute')}">slope ${cur.p}/${cur.q}</text>`;
+ $('sVal').textContent=s.toFixed(2);
+ const b=build(cur.p,cur.q);
+ $('wickTxt').innerHTML=`The point on the line is ((1 − s·m²)/(1 + s·m²), 2m/(1 + s·m²)). At s = 1 it is the circle's C = (${fr(b.A,b.C)}, ${fr(b.B,b.C)}); at s = −1 it is the hyperbola's H = (${fr(b.C,b.A)}, ${fr(b.B,b.A)}). Sending y to iy is s going from 1 to −1, the Euclidean angle becoming a Lorentzian rapidity.`;
+}
+function playWick(){
+ if(matchMedia('(prefers-reduced-motion: reduce)').matches){sW=sW>0?-1:1;$('sIn').value=sW;drawWick();return}
+ if(playing)return;playing=true;const from=sW>0?1:-1,to=-from,t0=performance.now(),dur=2600;
+ const tick=t=>{const u=Math.min(1,(t-t0)/dur),e=u<.5?2*u*u:1-2*(1-u)*(1-u);sW=from+(to-from)*e;$('sIn').value=sW;drawWick();if(u<1)requestAnimationFrame(tick);else playing=false};
+ requestAnimationFrame(tick);
+}
+
+// ---- sinusoidal spirals
+let nS=2;
+function halfPetal(n){let S=0;const N=6000;for(let i=0;i<N;i++){const t=(i+.5)/N,r=1-t*t;S+=2*t/Math.sqrt(1-r**(2*n))/N}return S}
+function ratPts(n,H){
+ const red=(a,d)=>{const g=gcd(a,d)||1;return[a/g,Math.abs(d/g)]};
+ const out=[],seen=new Set(),N=n===1?125:20;
+ for(let q=1;q<=N;q++)for(let p=-N;p<=N;p++){if(gcd(p,q)!==1)continue;let X,Y;
+  if(n===1){const d=q*q+p*p;X=red(q*q,d);Y=red(p*q,d)}
+  else if(n===0.5){const d=(q*q+p*p)**2;X=red(q*q*(q*q-p*p),d);Y=red(2*p*q**3,d)}
+  else{const d=q**4+6*p*p*q*q+p**4;X=red(q**4-p**4,d);Y=red(2*p*q*(q*q-p*p),d)}
+  if(Math.max(X[1],Y[1])>H)continue;const k=X.join('/')+','+Y.join('/');if(seen.has(k))continue;seen.add(k);out.push([X[0]/X[1],Y[0]/Y[1]])}
+ return out;
+}
+let hS=400;
+function drawSpiral(){
+ const cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim();
+ const n=nS,inv=$('invChk').checked,rat=$('ratChk').checked,sc=118,ox=n===0.5?150:180,oy=150,X=x=>ox+x*sc,Y=y=>oy-y*sc,R=1.45;
+ const per=Number.isInteger(n)?1:2;
+ const angs=new Set();let lines='';
+ for(let k=0;k<8*n*per;k++){let a=((2*k+1)*Math.PI/(2*n))%(2*Math.PI);const key=a.toFixed(4);if(angs.has(key))continue;angs.add(key);
+  const c=Math.cos(a),si=Math.sin(a);lines+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(R*c)}" y2="${Y(R*si)}" stroke="${col('--violet')}" stroke-dasharray="5 5" stroke-width="1.4"/>`}
+ let curve='',invc='';
+ for(let j=0;2*Math.PI*j/n<2*Math.PI*per-1e-9;j++){const c0=2*Math.PI*j/n;let d='',d2='',pen=false;
+  for(let i=0;i<=360;i++){const th=c0-Math.PI/(2*n)+i*(Math.PI/n)/360,cv=Math.max(0,Math.cos(n*th));const r=cv**(1/n);d+=(i?'L':'M')+X(r*Math.cos(th)).toFixed(1)+','+Y(r*Math.sin(th)).toFixed(1);
+   if(inv&&cv>1e-4){const ri=cv**(-1/n);if(ri<R*1.1){d2+=(pen?'L':'M')+X(ri*Math.cos(th)).toFixed(1)+','+Y(ri*Math.sin(th)).toFixed(1);pen=true}else pen=false}else pen=false}
+  curve+=`<path d="${d}" fill="none" stroke="${col('--teal')}" stroke-width="2.4"/>`;
+  if(inv)invc+=`<path d="${d2}" fill="none" stroke="${col('--orange')}" stroke-width="2"/>`}
+ const fed=[0.5,1,2].includes(n);let dots='',cnt=null;
+ if(rat&&fed){const P=ratPts(n,hS);cnt=P.length;dots=`<path d="${P.map(([x,y])=>`M${X(x).toFixed(1)} ${Y(y).toFixed(1)}h0`).join('')}" stroke="${col('--gold')}" stroke-width="4.5" stroke-linecap="round"/>`}
+ const sup=t=>`<tspan baseline-shift="super" font-size="10">${t}</tspan>`;const lab={0.5:`r${sup('1/2')} = cos (θ/2)`,1:'r = cos θ',1.5:`r${sup('3/2')} = cos (3θ/2)`,2:'r² = cos 2θ',3:'r³ = cos 3θ',4:'r⁴ = cos 4θ'}[n];
+ $('spiral').innerHTML=`<line x1="0" y1="${oy}" x2="360" y2="${oy}" stroke="${col('--line')}"/><line x1="${ox}" y1="0" x2="${ox}" y2="300" stroke="${col('--line')}"/>
+ <circle cx="${ox}" cy="${oy}" r="${sc}" fill="none" stroke="${col('--line')}" stroke-dasharray="2 4"/>${lines}${curve}${invc}${dots}
+ <text x="10" y="20" font-size="13" fill="${col('--mute')}">${lab}</text>`;
+ const v=halfPetal(n);
+ const name={0.5:'the cardioid, the small circle squared, with its cusp at the origin',1:'the circle of diameter 1 through the origin, x² + y² = x',1.5:'three loops, each spanning 120°',2:'the lemniscate, the small circle’s square root, (x² + y²)² = x² − y²',3:'three loops; its inverse x³ − 3xy² = 1 has genus 1',4:'four loops'}[n];
+ const eq={0.5:', half the length of the cardioid',1:' = π/2',1.5:', the equianharmonic period built from Γ(1/3)',2:' = ϖ/2'}[n]||'';
+ const roots={0.5:'the direction −1, the cusp',1:'the directions ±i, fourth roots of unity',1.5:'−1 and e<sup>±iπ/3</sup>, sixth roots of unity and the hexagonal Eisenstein directions',2:'the four primitive eighth roots of unity, ζ₈ and its companions, behind the primes 8k + 1',3:'six of the twelfth roots of unity',4:'eight of the sixteenth roots of unity'}[n];
+ const invName={0.5:'the parabola y² = 4 − 4x',1:'the line x = 1',1.5:'the curve r<sup>3/2</sup> cos(3θ/2) = 1',2:'the hyperbola x² − y² = 1',3:'the cubic x³ − 3xy² = 1',4:'the curve r⁴cos 4θ = 1'}[n];
+ let ratTxt='';
+ if(rat){ratTxt=fed?`<p style="margin:6px 0"><b>${cnt}</b> rational points with both denominators at most ${hS}, shown in gold. ${n===1?'The count grows like H.':'The count grows only like √H, because the denominator has degree 4 in the slope.'}</p>`
+  :`<p class="note" style="margin:6px 0">${n===3?'No overlay: the inverse x³ − 3xy² = 1 is a curve of genus 1, and a search to height 400 finds only the tip (1, 0).':'Rational points are plotted only for the members fed by a single slope, n = ½, 1 and 2.'}</p>`}
+ $('spTxt').innerHTML=`<p style="margin:6px 0">n = ${n===0.5?'½':n===1.5?'3/2':n} gives ${name}.</p>
+ <p style="margin:6px 0">Arc from the origin out to r = 1: ∫₀¹ dr/√(1 − r<sup>${2*n}</sup>) = <b>${v.toFixed(6)}</b>${eq}</p>${ratTxt}
+ <p class="note" style="margin:6px 0">The dashed rays mark where the curve reaches the origin, along ${roots}.${inv?` Inversion sends n to −n, giving ${invName} in orange.`:''}</p>`;
+}
+
 // ---- readouts
 function readouts(){
  const b=build(cur.p,cur.q);
@@ -392,9 +502,9 @@ function set(p,q){
  p=Math.round(p);q=Math.round(q);if(!(p>=1&&q>=2&&p<q&&q<=99))return;
  const g=gcd(p,q);p/=g;q/=g;cur={p,q};$('pIn').value=p;$('qIn').value=q;
  try{localStorage.setItem('fe-slope',p+'/'+q)}catch(e){}
- readouts();drawPlate();tree();drawMini();
+ readouts();drawPlate();tree();drawMini();drawWick();
 }
-function all(){readouts();drawPlate();tree();strip();drawMini()}
+function all(){readouts();drawPlate();tree();strip();drawMini();drawWick();drawSpiral()}
 
 // events
 $('pIn').addEventListener('change',()=>set(+$('pIn').value,+$('qIn').value));
@@ -405,6 +515,13 @@ $('strip').addEventListener('click',e=>{const c=e.target.closest('[data-q]');if(
 $('modeL').addEventListener('click',()=>{mode='L';$('modeL').setAttribute('aria-pressed','true');$('modeE').setAttribute('aria-pressed','false');$('eulerBox').hidden=true;clock()});
 $('modeE').addEventListener('click',()=>{mode='E';$('modeE').setAttribute('aria-pressed','true');$('modeL').setAttribute('aria-pressed','false');$('eulerBox').hidden=false;clock()});
 $('nIn').addEventListener('input',clock);
+$('sIn').addEventListener('input',()=>{sW=+$('sIn').value;drawWick()});
+$('sC').addEventListener('click',()=>{sW=1;$('sIn').value=1;drawWick()});
+$('sH').addEventListener('click',()=>{sW=-1;$('sIn').value=-1;drawWick()});
+$('sPlay').addEventListener('click',playWick);
+$('nBtns').addEventListener('click',e=>{const b=e.target.closest('[data-n]');if(!b)return;nS=+b.dataset.n;document.querySelectorAll('#nBtns [data-n]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));drawSpiral()});
+$('invChk').addEventListener('change',drawSpiral);$('ratChk').addEventListener('change',drawSpiral);
+$('hBtns').addEventListener('click',e=>{const b=e.target.closest('[data-h]');if(!b)return;hS=+b.dataset.h;document.querySelectorAll('#hBtns [data-h]').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));if(!$('ratChk').checked)$('ratChk').checked=true;drawSpiral()});
 $('gearBtn').addEventListener('click',()=>{const m=$('menu');m.hidden=!m.hidden;$('gearBtn').setAttribute('aria-expanded',String(!m.hidden))});
 document.addEventListener('click',e=>{if(!e.target.closest('.gear'))$('menu').hidden=true});
 const applyTheme=t=>{if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('fe-theme',t)}catch(e){};all()};
