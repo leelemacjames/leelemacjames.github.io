@@ -1,0 +1,503 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Alleles to Features: Cloze</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F5F7;--panel:#FFFFFF;--panel2:#EBEFF5;--ink:#14213D;--muted:#4A5873;--line:#C9D1DF;
+  --gold:#8A5F00;--goldbg:#F6E9C8;--teal:#0F6B63;--tealbg:#DCEFEB;
+  --btn:#14213D;--btnink:#F4F5F7;
+  --cellfill:#E6F1EE;--nucfill:#CFE3DE;
+  --bA:#8A5F00;--bT:#0F6B63;--bC:#B03A28;--bG:#2D4FA8;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0E1424;--panel:#151D33;--panel2:#1C2742;--ink:#ECE9E1;--muted:#A9B2C7;--line:#2B3659;
+    --gold:#E2B659;--goldbg:#2E2A19;--teal:#74C7BB;--tealbg:#14302E;
+    --btn:#E2B659;--btnink:#0E1424;
+    --cellfill:#1B2A44;--nucfill:#26395C;
+    --bA:#E2B659;--bT:#74C7BB;--bC:#F28D77;--bG:#93ABF2;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0E1424;--panel:#151D33;--panel2:#1C2742;--ink:#ECE9E1;--muted:#A9B2C7;--line:#2B3659;
+  --gold:#E2B659;--goldbg:#2E2A19;--teal:#74C7BB;--tealbg:#14302E;
+  --btn:#E2B659;--btnink:#0E1424;
+  --cellfill:#1B2A44;--nucfill:#26395C;
+  --bA:#E2B659;--bT:#74C7BB;--bC:#F28D77;--bG:#93ABF2;
+  color-scheme:dark;
+}
+html{height:100%;scroll-padding-top:calc(env(safe-area-inset-top,0px) + 4.5rem);font-size:100%}
+html[data-size="s"]{font-size:93.75%}
+html[data-size="l"]{font-size:118%}
+html.lock{overflow:hidden}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:3px}
+.wrap{max-width:54rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+/* masthead */
+.mast{padding-top:2.6rem;padding-bottom:1.2rem}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.7rem,8vw,4.6rem);line-height:1;margin:0 0 .6rem;letter-spacing:-.01em}
+.sub{font-family:var(--serif);font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.35;color:var(--muted);max-width:40rem;margin:0}
+.frieze{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin-top:1.8rem;padding:.9rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.frieze svg{width:100%;max-width:92px;height:auto;justify-self:center}
+
+/* sticky bar */
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:.75rem}
+.tabs{display:flex;gap:.25rem;overflow-x:auto;flex:1;scrollbar-width:thin;padding:.55rem 0}
+.tabs a{flex:none;display:flex;flex-direction:column;padding:.35rem .8rem;border-radius:6px;text-decoration:none;color:var(--muted);border:1px solid transparent;line-height:1.2}
+.tabs a b{font-weight:500;font-size:.95rem}
+.tabs a small{font-size:.75rem}
+.tabs a:hover{color:var(--ink);background:var(--panel2)}
+.tabs a[aria-current="page"]{color:var(--ink);background:var(--panel);border-color:var(--gold)}
+.tabs a[aria-current="page"] b{font-weight:600}
+.gear{flex:none;display:flex;align-items:center;gap:.4rem;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.4rem .7rem;font-size:.9rem}
+.gear:hover{border-color:var(--gold)}
+.gear svg{width:1rem;height:1rem;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.setwrap{position:relative;flex:none}
+.pop{position:absolute;right:0;top:calc(100% + .5rem);width:17.5rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;box-shadow:0 12px 32px rgba(0,0,0,.25);z-index:30}
+.pop[hidden]{display:none}
+.pop fieldset{border:0;margin:0 0 .9rem;padding:0}
+.pop legend{font-weight:600;font-size:.9rem;padding:0;margin-bottom:.4rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;background:transparent;border:0;border-right:1px solid var(--line);padding:.4rem .3rem;font-size:.85rem}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);font-weight:600}
+.chk{display:flex;gap:.55rem;align-items:center;font-size:.9rem}
+.chk input{width:1.1rem;height:1.1rem;accent-color:var(--gold)}
+
+/* lesson */
+.lesson-head{padding:2rem 0 .6rem}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,5vw,2.7rem);line-height:1.1;margin:0 0 .5rem}
+.intro{font-family:var(--serif);font-size:1.3rem;line-height:1.4;color:var(--muted);margin:0 0 1rem;max-width:42rem}
+details.kws{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin-bottom:1.2rem}
+details.kws summary{cursor:pointer;padding:.65rem 1rem;font-weight:500}
+details.kws dl{margin:0;padding:0 1rem 1rem;display:grid;grid-template-columns:max-content 1fr;gap:.35rem 1.2rem}
+details.kws dt{font-weight:600;color:var(--gold)}
+details.kws dd{margin:0}
+.tools{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.9rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.tools .seg{flex:none}
+.tools .seg button{padding:.4rem .8rem}
+.sp{flex:1}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.42rem .85rem;font-size:.9rem}
+.btn:hover{border-color:var(--gold)}
+.btn.primary,.rev{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:600}
+.btn.primary:hover{border-color:var(--gold)}
+
+/* questions */
+.q{display:grid;grid-template-columns:2.4rem 1fr;gap:0 .6rem;padding:1.7rem 0;border-bottom:1px solid var(--line)}
+.qn{font-family:var(--serif);font-size:1.7rem;line-height:1.1;color:var(--gold);font-weight:600;text-align:right;padding-top:.1rem}
+.qt{font-family:var(--serif);font-weight:600;font-size:1.65rem;line-height:1.25;margin:0 0 .6rem;max-width:44rem}
+.ctx{max-width:44rem;margin:.2rem 0 .8rem;padding:.8rem 1rem .8rem 1rem;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+.ctx ol,.ctx ul{margin:0;padding-left:1.3rem}
+.qmeta{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:0 0 .9rem;font-size:.82rem}
+html[data-tags="off"] .qmeta{display:none}
+.tag{padding:.1rem .6rem;border-radius:999px;border:1px solid}
+.tag.slides{color:var(--gold);border-color:var(--gold);background:var(--goldbg)}
+.tag.extra{color:var(--teal);border-color:var(--teal);background:var(--tealbg)}
+.ref{color:var(--muted)}
+.rev{border-radius:6px;padding:.5rem 1.1rem;border:1px solid var(--btn)}
+.rev[aria-expanded="true"]{background:transparent;color:var(--ink);border-color:var(--line);font-weight:500}
+.ans{display:grid;grid-template-rows:0fr;transition:grid-template-rows .28s ease}
+.q.open .ans{grid-template-rows:1fr}
+.ans-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility .28s}
+.q.open .ans-in{visibility:visible}
+.ans-box{margin-top:1rem;padding:1rem 1.2rem;background:var(--panel2);border-top:3px solid var(--gold);border-radius:0 0 8px 8px;max-width:44rem}
+.ans-box p{margin:0 0 .75rem}
+.ans-box p:last-child,.ans-box ol:last-child,.ans-box ul:last-child{margin-bottom:0}
+.ans-box ol,.ans-box ul{margin:0 0 .75rem;padding-left:1.3rem}
+.ans-box li{margin-bottom:.25rem}
+.empty{padding:2rem 0;color:var(--muted)}
+
+/* figures */
+.fig{margin:.4rem 0 .9rem;max-width:44rem}
+.fig.one svg{width:min(15rem,70%);height:auto;display:block}
+.strip{display:grid;grid-template-columns:repeat(6,1fr);gap:.4rem;margin:0;padding:0;list-style:none}
+.strip li{display:flex;flex-direction:column;align-items:center;font-size:.8rem;text-align:center;line-height:1.2;gap:.2rem}
+.strip svg{width:100%;max-width:84px;height:auto}
+.duo{display:flex;gap:1.5rem;flex-wrap:wrap}
+.duo figure{margin:0;text-align:center;font-size:.9rem}
+.duo svg{width:9.5rem;height:auto}
+svg .cell{fill:var(--cellfill);stroke:var(--ink);stroke-width:2}
+svg .nuc{fill:var(--nucfill);stroke:var(--muted);stroke-width:1.5}
+svg .dash{stroke-dasharray:3 3}
+svg .chr{fill:none;stroke:var(--gold);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg .thin{fill:none;stroke:var(--gold);stroke-width:1.6;stroke-linecap:round}
+svg .org{fill:var(--teal);opacity:.65}
+svg .spin{stroke:var(--muted);stroke-width:.9;opacity:.55}
+.frieze svg .cell{stroke:var(--muted)}
+
+/* base pairs */
+.strand{overflow-x:auto;padding:.3rem 0 .5rem;margin:.3rem 0 .6rem}
+.strand .row{display:flex;gap:.25rem;width:max-content}
+.b{display:inline-grid;place-items:center;width:1.9rem;height:2rem;font-weight:600;border:1.5px solid currentColor;border-radius:4px;background:var(--panel)}
+.bA{color:var(--bA)}.bT{color:var(--bT)}.bC{color:var(--bC)}.bG{color:var(--bG)}
+.tie{display:inline-block;width:1.9rem;height:.8rem;position:relative}
+.tie::after{content:"";position:absolute;left:50%;top:0;bottom:0;border-left:2px dotted var(--muted)}
+.pairs2{display:flex;gap:2rem;flex-wrap:wrap}
+.pairs2 .strand{margin:0}
+table.sa{border-collapse:collapse;margin:.4rem 0 .8rem;font-size:.95rem}
+table.sa th,table.sa td{border:1px solid var(--line);padding:.3rem .8rem;text-align:right}
+table.sa th{background:var(--panel);font-weight:600}
+
+/* footer */
+footer{margin-top:3rem;padding:2rem 0 3rem;border-top:1px solid var(--line)}
+.stamp{font-family:var(--serif);font-size:1.15rem;color:var(--gold);margin:0 0 .6rem;font-weight:600}
+.small{font-size:.8rem;color:var(--muted);max-width:44rem;margin:0}
+
+.frieze .fig,.frieze .fig.one{margin:0 auto;max-width:none}
+.frieze .fig.one svg{width:100%;max-width:130px;margin:0 auto}
+.fig.one.wide svg{width:min(20rem,100%)}
+.p-in .fig.wide svg{width:min(32rem,90%)}
+svg .liq{fill:var(--teal);opacity:.35}
+svg .glass{fill:none;stroke:var(--ink);stroke-width:2}
+svg .pipe{fill:none;stroke:var(--muted);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+svg .elec{stroke:var(--muted);stroke-width:2}
+svg .spark{fill:none;stroke:var(--gold);stroke-width:2;stroke-linejoin:round}
+svg .flame{fill:var(--bC)}
+svg .lbl{fill:var(--ink);font:500 9px var(--sans)}
+svg .lbl.big{font:600 14px var(--sans)}
+svg .lbl.w{fill:#fff}
+svg .tail{stroke:var(--muted);stroke-width:1.6}
+svg .head{fill:var(--gold)}
+svg .arr{fill:none;stroke:var(--gold);stroke-width:2;marker-end:url(#ah)}
+svg .dA{fill:#8A5F00}svg .dT{fill:#0F6B63}svg .dC{fill:#B03A28}svg .dG{fill:#2D4FA8}
+table.sa.tx{display:block;overflow-x:auto;max-width:100%}
+table.sa.tx th,table.sa.tx td{text-align:left;vertical-align:top;min-width:7rem}
+.stages{display:flex;flex-wrap:wrap;gap:.6rem .5rem;margin:.4rem 0 .5rem}
+.stages figure{margin:0;flex:1 1 6.2rem;max-width:10.5rem;text-align:center;font-size:.82rem;line-height:1.35}
+.stages svg{width:100%;height:auto;display:block}
+.stages figcaption b{display:block;font-size:.9rem;margin-bottom:.1rem}
+.stages.single figure{flex:0 1 11rem;max-width:11rem}
+.fig.one .stages.single svg{width:100%}
+.key{font-size:.82rem;color:var(--muted);margin:.2rem 0 .9rem;line-height:1.8}
+.sw{display:inline-block;width:.8rem;height:.8rem;border-radius:2px;margin:0 .3rem -.1rem 0}
+.key .sw:not(:first-child){margin-left:.8rem}
+.read .fig{max-width:none}
+@media print{.stages figure{break-inside:avoid}}
+.tools .seg{flex:0 1 auto;max-width:100%}.tools .seg button{min-width:0}.qb{min-width:0}.ctx{overflow-x:auto}.tools{flex-wrap:wrap}.tools .seg{flex-wrap:wrap}
+@media (max-width:600px){.tools .seg button{padding:.4rem .35rem;font-size:.8rem}
+  .q{grid-template-columns:1.6rem 1fr;gap:0 .4rem}
+  .qn{font-size:1.3rem}
+  .qt{font-size:1.4rem}
+  .tools .sp{display:none}
+  .gear span{display:none}
+  details.kws dl{grid-template-columns:1fr;gap:.1rem}
+  details.kws dd{margin-bottom:.5rem}
+}
+@media (prefers-reduced-motion:reduce){.ans,.ans-in{transition:none}}
+
+.printid{display:none}
+.mast{padding-bottom:.4rem}
+.actions{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;padding:.9rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin-top:1.2rem}
+.vtag{font-size:.9rem;color:var(--muted)}.vtag b{font-family:var(--serif);font-size:1.4rem;color:var(--gold);letter-spacing:.08em;margin-left:.3rem}
+#vform{display:flex;gap:.4rem}#vin{font:inherit;font-size:.9rem;width:6.2rem;padding:.4rem .6rem;border:1px solid var(--line);border-radius:6px;background:var(--panel);color:var(--ink);text-transform:uppercase}
+.scoreb{flex:1;font-weight:600;font-size:1rem;padding:.55rem 0}
+.bar .btn.primary{flex:none}
+.sec{padding:1.6rem 0;border-bottom:1px solid var(--line)}
+.sec h2{font-size:clamp(1.6rem,4.5vw,2.1rem);display:flex;align-items:baseline;gap:.7rem}
+.sn{font-size:.95em;color:var(--gold)}
+.sec p,.sec li{max-width:44rem;font-size:1.05rem;line-height:2.25}
+.sec p{margin:.2rem 0 .7rem}
+.intro{font-size:1.15rem!important;line-height:1.5!important}
+ol.clz{margin:.4rem 0;padding-left:1.4rem}ol.clz li{margin:0 0 .35rem;padding-left:.2rem}
+ol.clz.plain{list-style:none;padding-left:0}
+.hint{color:var(--muted);font-size:.85rem}
+.gp{display:inline-block;position:relative;white-space:nowrap;line-height:1.2}
+.gp input{font:inherit;font-size:.95em;color:var(--ink);background:var(--panel);border:0;border-bottom:2px solid var(--muted);border-radius:3px 3px 0 0;padding:.12rem .3rem;text-align:center;max-width:100%}
+.gp input:focus{outline:none;border-bottom-color:var(--gold);background:var(--goldbg)}
+.gp[data-s=ok] input{border-bottom-color:var(--teal);background:var(--tealbg)}
+.gp[data-s=bad] input{border-bottom:2px dashed var(--bC);background:transparent}
+.gp[data-s=rev] input{border-bottom:2px dotted var(--gold);background:var(--goldbg)}
+.mk{font-style:normal;font-weight:700;margin-left:.15rem}
+.gp[data-s=ok] .mk::after{content:"✓";color:var(--teal)}
+.gp[data-s=bad] .mk::after{content:"✗";color:var(--bC)}
+.bank{display:flex;flex-wrap:wrap;gap:.4rem;margin:.5rem 0 1rem;padding:.7rem;border:1px dashed var(--line);border-radius:8px;background:var(--panel);max-width:44rem}
+.chip{background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:.2rem .8rem;font-size:.92rem}
+.chip:hover{border-color:var(--gold)}.chip.used{opacity:.4;text-decoration:line-through}
+.pairblock{display:flex;gap:1rem;align-items:center;margin:.4rem 0 1rem;flex-wrap:wrap}
+.mini svg{width:8rem;height:auto;display:block}
+.fig.tree{max-width:none;margin:.4rem 0 .2rem}.fig.tree svg{width:min(28rem,100%);height:auto;display:block}
+table.sq{display:table;margin:.4rem 0 .8rem}
+table.sq th,table.sq td{text-align:center;min-width:4.2rem;padding:.35rem .6rem}
+table.sq th small{font-weight:400;color:var(--muted)}
+table.sq .gp input{width:3.6rem!important}
+.sqblock{margin:.2rem 0 1.4rem}
+@media (max-width:600px){.gear span{display:none}.sec p,.sec li{font-size:1rem}}
+@media print{
+ :root,:root[data-theme="dark"]{--bg:#fff;--panel:#fff;--panel2:#fff;--ink:#000;--muted:#333;--line:#999;--gold:#000;--goldbg:#fff;--tealbg:#fff}
+ body{background:#fff}.bar,.actions,.setwrap,footer .small{display:none}
+ .printid{display:block;padding:.4rem 0;border-bottom:1px solid #000;font-size:.95rem}
+ .gp input{border:0;border-bottom:1.5px solid #000;background:#fff}.sec{break-inside:avoid}
+ .chip{border:1px solid #000;background:#fff}
+}
+</style>
+</head><body>
+<header class="wrap mast">
+  <h1>Alleles to Features: Cloze</h1>
+  <p class="sub">A fresh gap-fill sheet every time, covering alleles, genotype and phenotype for Year 9 science.</p>
+  <p class="printid">Name: ______________________ &nbsp; Class: ________ &nbsp; Version <b id="pcode"></b></p>
+  <div class="actions">
+    <span class="vtag">Version<b id="vcode"></b></span>
+    <button class="btn" id="newv">New version</button>
+    <form id="vform"><input id="vin" placeholder="Code" maxlength="8" aria-label="Open a version code"><button class="btn" type="submit">Open</button></form>
+    <span class="sp"></span>
+    <button class="btn" id="show">Show answers</button>
+    <button class="btn" id="clear">Clear</button>
+    <button class="btn" id="print">Print</button>
+  </div>
+</header>
+<div class="bar"><div class="wrap">
+  <div class="scoreb" id="score" role="status" aria-live="polite"></div>
+  <button class="btn primary" id="check">Check answers</button>
+  <div class="setwrap">
+    <button class="gear" id="gear" aria-haspopup="true" aria-expanded="false" aria-controls="pop">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button>
+    <div class="pop" id="pop" hidden>
+      <fieldset><legend>Appearance</legend><div class="seg" id="seg-theme"><button data-v="auto" aria-pressed="true">Device</button><button data-v="light" aria-pressed="false">Light</button><button data-v="dark" aria-pressed="false">Dark</button></div></fieldset>
+      <fieldset><legend>Text size</legend><div class="seg" id="seg-size"><button data-v="s" aria-pressed="false">Smaller</button><button data-v="m" aria-pressed="true">Default</button><button data-v="l" aria-pressed="false">Larger</button></div></fieldset>
+    </div>
+  </div>
+</div></div>
+<main class="wrap"><noscript><p>This page needs JavaScript.</p></noscript><div id="sheet"></div></main>
+<footer class="wrap">
+  <p class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</p>
+  <p class="small">Based on the Oak National Academy unit Alleles, genotype and phenotype (© Oak National Academy 2024, produced in partnership with the University of York Science Education Group, licensed under the Open Government Licence v3.0). Each version code builds a different sheet from the same seed, so a code can be shared to give a class matching copies or kept to reopen the same sheet later. Companion to the Alleles, genotype and phenotype question-and-answer page.</p>
+</footer>
+<script>
+/* ---------- helpers and diagrams ---------- */
+const MK=`<defs><marker id="ah" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" style="fill:var(--gold)"/></marker></defs>`;
+const svg=(vb,label,inner)=>`<svg viewBox="${vb}" role="img" aria-label="${label}">${MK}${inner}</svg>`;
+const wide=s=>`<div class="fig one wide">${s}</div>`;
+const tbl=(head,rows)=>`<table class="sa tx"><tr>${head.map(h=>`<th>${h}</th>`).join('')}</tr>${rows.map(r=>`<tr>${r.map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`;
+const R='var(--bC)', B='var(--bG)';
+
+/* a pair of chromosomes with one gene: letters are the two alleles */
+const pairSvg=(a,b,lab,cap)=>`<svg viewBox="0 0 130 ${cap?140:128}" role="img" aria-label="A pair of chromosomes. The gene has the alleles ${a} and ${b}. ${cap||''}">
+<rect x="35" y="16" width="12" height="94" rx="6" style="fill:${R};opacity:.9"/><rect x="83" y="16" width="12" height="94" rx="6" style="fill:${B};opacity:.9"/>
+<rect x="33" y="52" width="16" height="10" rx="2" style="fill:var(--ink);opacity:.8"/><rect x="81" y="52" width="16" height="10" rx="2" style="fill:var(--ink);opacity:.8"/>
+<line class="spin dash" x1="49" y1="57" x2="81" y2="57"/>
+<text class="lbl big" x="24" y="62" text-anchor="end">${a}</text><text class="lbl big" x="106" y="62">${b}</text>
+${lab?`<text class="lbl" x="41" y="10" text-anchor="middle">chromosome</text><text class="lbl" x="89" y="10" text-anchor="middle">chromosome</text><text class="lbl" x="65" y="48" text-anchor="middle">gene</text><text class="lbl" x="22" y="42" text-anchor="end">allele</text><text class="lbl" x="108" y="42">allele</text>`:''}
+${cap?`<text class="lbl" x="65" y="128" text-anchor="middle">${cap}</text>`:''}</svg>`;
+const trio=(lab)=>`<div class="duo">${[['b','b','same alleles'],['B','B','same alleles'],['B','b','different alleles']].map(([a,b,c])=>`<figure>${pairSvg(a,b,lab,lab?c:'')}</figure>`).join('')}</div><p class="key"><span class="sw" style="background:var(--bC)"></span>chromosome inherited from the mother <span class="sw" style="background:var(--bG)"></span>chromosome inherited from the father</p>`;
+const pairOne=(a,b)=>`<div class="fig one"><div class="stages single"><figure>${pairSvg(a,b,false,'')}</figure></div></div>`;
+
+/* size order: nucleotide, gene, chromosome, nucleus */
+const sizes=()=>wide(svg('0 0 250 90','Four things in order of size: a nucleotide, a gene, a chromosome and a nucleus',
+`<circle cx="18" cy="42" r="5" style="fill:var(--bA)"/><text class="lbl" x="18" y="68" text-anchor="middle">nucleotide</text>
+<path class="arr" d="M30 42H48"/>
+<g>${[0,1,2,3,4,5].map(i=>`<circle cx="${60+i*7}" cy="42" r="3" style="fill:${['var(--bA)','var(--bT)','var(--bC)','var(--bG)','var(--bA)','var(--bT)'][i]}"/>`).join('')}</g><text class="lbl" x="81" y="68" text-anchor="middle">gene</text>
+<path class="arr" d="M108 42H126"/>
+<path class="chr" d="M142 24L158 60M158 24L142 60"/><text class="lbl" x="150" y="76" text-anchor="middle">chromosome</text>
+<path class="arr" d="M172 42H188"/>
+<circle class="cell" cx="220" cy="42" r="26"/><circle class="nuc" cx="220" cy="42" r="14"/><text class="lbl" x="220" y="86" text-anchor="middle">nucleus</text>`));
+
+/* PKU picture: gene pair, misfolded protein, child */
+const pku=()=>wide(svg('0 0 300 110','A child with two recessive p alleles, whose gene makes a protein with the wrong shape, so the child has the condition PKU',
+`<rect x="26" y="14" width="10" height="70" rx="5" style="fill:${R}"/><rect x="58" y="14" width="10" height="70" rx="5" style="fill:${B}"/>
+<rect x="24" y="42" width="14" height="9" rx="2" style="fill:var(--ink)"/><rect x="56" y="42" width="14" height="9" rx="2" style="fill:var(--ink)"/>
+<text class="lbl big" x="16" y="51" text-anchor="end">p</text><text class="lbl big" x="78" y="51">p</text><text class="lbl" x="47" y="102" text-anchor="middle">gene</text>
+<path class="arr" d="M92 50H118"/>
+<path d="M140 62q8-34 22-14t18-22q10 30 -6 44q-18 14 -34 -8z" style="fill:var(--goldbg);stroke:var(--gold);stroke-width:2"/><text class="lbl" x="158" y="102" text-anchor="middle">PKU protein</text>
+<path class="arr" d="M196 50H222"/>
+<circle class="cell" cx="258" cy="30" r="12"/><path class="cell" d="M258 44V76M258 54L242 68M258 54L274 68M258 76L246 98M258 76L270 98" style="fill:none;stroke:var(--ink);stroke-width:3;stroke-linecap:round"/><text class="lbl" x="258" y="108" text-anchor="middle">child with PKU</text>`));
+
+/* Punnett square for two parent genotypes such as 'Pp' and 'pp' */
+const geno=(x,y)=>[x,y].sort((a,b)=>(a===a.toUpperCase()?0:1)-(b===b.toUpperCase()?0:1)).join('');
+const punn=(p1,p2)=>{const A=[...p1],Bb=[...p2];const cells=A.map(a=>Bb.map(b=>geno(a,b)));
+ return `<table class="sa tx"><tr><th>Parent 1 gametes ↓<br>Parent 2 gametes →</th>${Bb.map(b=>`<th>${b}</th>`).join('')}</tr>${A.map((a,i)=>`<tr><th>${a}</th>${cells[i].map(c=>`<td>${c}</td>`).join('')}</tr>`).join('')}</table>`};
+
+
+/* ---------- pedigree generator ---------- */
+const HAT=`<pattern id="hat" width="5" height="5" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><rect width="5" height="5" style="fill:var(--bg,transparent)"/><line x1="0" y1="0" x2="0" y2="5" style="stroke:var(--gold);stroke-width:2.4"/></pattern>`;
+const FILL=['var(--card,transparent)','var(--gold)','url(#hat)'];
+const node=(x,y,sex,n,g,f)=>{
+ const st=`style="fill:${FILL[f||0]};stroke:var(--ink);stroke-width:1.6"`;
+ const sh=sex==='m'?`<rect x="${x-10}" y="${y-10}" width="20" height="20" ${st}/>`:sex==='f'?`<circle cx="${x}" cy="${y}" r="10" ${st}/>`:`<path d="M${x} ${y-12}L${x+12} ${y}L${x} ${y+12}L${x-12} ${y}z" ${st}/>`;
+ return sh+`<text class="lbl" x="${x-12}" y="${y-12}" text-anchor="end" style="font-weight:700">${n}</text>`+(g?`<text class="lbl" x="${x}" y="${y+25}" text-anchor="middle">${g}</text>`:'');
+};
+const fam=(a,b,y,kids)=>{const m=(a+b)/2,lo=Math.min(m,...kids),hi=Math.max(m,...kids),yb=y+30;
+ return `<path d="M${Math.min(a,b)+10} ${y}H${Math.max(a,b)-10}M${m} ${y}V${yb}M${lo} ${yb}H${hi}${kids.map(k=>`M${k} ${yb}V${y+52}`).join('')}" style="fill:none;stroke:var(--ink);stroke-width:1.6"/>`};
+/* people: [id,x,y,sex,genotype,fill] */
+const ped=(label,vb,people,fams)=>wide(svg(vb,label,`<defs>${HAT}</defs>`+fams.map(f=>fam(...f)).join('')+people.map(p=>node(p[1],p[2],p[3],p[0],p[4],p[5])).join('')));
+
+const pedS=(label,vb,people,fams)=>svg(vb,label,`<defs>${HAT}</defs>`+fams.map(f=>fam(...f)).join('')+people.map(p=>node(p[1],p[2],p[3],p[0],p[4],p[5])).join(''));
+
+
+const LETTERS=['B','D','F','G','H','K','N','P','Q','R','T','Y'];
+const TRAITS=[
+ {org:'pea plant',orgs:'pea plants',gene:'seed shape',dom:'round',rec:'wrinkled',p:w=>`with ${w} seeds`},
+ {org:'pea plant',orgs:'pea plants',gene:'seed colour',dom:'yellow',rec:'green',p:w=>`with ${w} seeds`},
+ {org:'pea plant',orgs:'pea plants',gene:'flower colour',dom:'purple',rec:'white',p:w=>`with ${w} flowers`},
+ {org:'pea plant',orgs:'pea plants',gene:'pod colour',dom:'green',rec:'yellow',p:w=>`with ${w} pods`},
+ {org:'pea plant',orgs:'pea plants',gene:'height',dom:'tall',rec:'dwarf',p:w=>`with ${w} stems`},
+ {org:'person',orgs:'people',gene:'earwax',dom:'wet',rec:'dry',p:w=>`with ${w} earwax`},
+ {org:'guinea pig',orgs:'guinea pigs',gene:'coat texture',dom:'rough',rec:'smooth',p:w=>`with a ${w} coat`},
+ {org:'guinea pig',orgs:'guinea pigs',gene:'coat colour',dom:'black',rec:'white',p:w=>`with a ${w} coat`}];
+const art=w=>/^[aeiou]/i.test(w)?'an':'a';
+const gt=(L,d)=>d===2?L+L:d===1?L+L.toLowerCase():L.toLowerCase()+L.toLowerCase();
+const GENS=L=>({LL:L+L,Ll:L+L.toLowerCase(),ll:L.toLowerCase()+L.toLowerCase()});
+/* a Punnett table whose four cells are gaps */
+function sqTable(p1,p2){
+  const a=[...p1],b=[...p2],g=(x,y)=>[x,y].sort((u,v)=>(u===u.toUpperCase()?0:1)-(v===v.toUpperCase()?0:1)).join('');
+  const cells=a.map(x=>b.map(y=>g(x,y)));
+  return {cells,html:`<table class="sa tx sq"><tr><th><small>gametes</small></th>${b.map(y=>`<th>${y}</th>`).join('')}</tr>${a.map((x,i)=>`<tr><th>${x}</th>${cells[i].map(c=>`<td>{{~${c}}}</td>`).join('')}</tr>`).join('')}</table>`};
+}
+const hasDom=c=>c!==c.toLowerCase();
+
+
+const ACT={key:'alleles',gen:R=>{
+ const secs=[];
+ /* 1 key words */
+ const POOL=[
+ 'The observable characteristics of an organism are its {{phenotype}}.',
+ 'The combination of alleles an organism has for a gene is its {{genotype}}.',
+ 'A {{gene}} is a section of DNA that codes for a protein.',
+ 'Different versions of the same gene are called {{alleles}}.',
+ 'An organism with two identical alleles of a gene is {{homozygous}}.',
+ 'An organism with two different alleles of a gene is {{heterozygous}}.',
+ 'A {{dominant}} allele shows its characteristic when at least one copy is present.',
+ 'A {{recessive}} allele shows its characteristic only when two copies are present.',
+ 'The {{genome}} is all the DNA in a cell.',
+ 'The genetic code is the sequence of {{bases|nucleotide bases}} in DNA.',
+ 'A {{chromosome}} is a long coiled molecule of DNA that carries many genes.',
+ 'Each {{codon}} of three bases codes for one amino acid.',
+ 'The order of the amino acids decides the {{structure|shape}} of a protein.',
+ 'An {{enzyme}} is a protein that speeds up a chemical reaction.',
+ 'A {{polymer}} is a long molecule made of many repeating units.',
+ 'Both the genes and the {{environment}} can affect the phenotype of an organism.',
+ 'A {{nucleotide}} is the unit from which DNA is built.',
+ 'A {{carrier}} has one copy of a recessive allele and does not show the condition.'];
+ const ch=R.sample(POOL,8);
+ secs.push({h:'Key words',intro:'Use the word bank to complete each sentence. There are more words than gaps.',bank:[...primaryWords(ch),...R.sample(['mutation','gamete','zygote','monomer','nucleus','ribosome','species'],3)],body:'<ol class="clz">'+ch.map(s=>`<li>${s}</li>`).join('')+'</ol>'});
+ /* 2 chromosome pairs */
+ const ts=R.sample(TRAITS,2),ls=R.sample(LETTERS,2);
+ const kinds=R.shuffle(['Ll',R.pick(['LL','ll'])]);
+ const body2=ts.map((t,i)=>{const L=ls[i],l=L.toLowerCase(),k=kinds[i],g=GENS(L)[k],a=g[0],b=g[1];
+   const het=k==='Ll',recs=k==='ll',w=recs?t.rec:t.dom;
+   return `<div class="pairblock"><div class="mini">${pairSvg(a,b,false,'')}</div><div><p>These chromosomes carry the gene for ${t.gene} in ${t.orgs}. The allele ${L} codes for ${t.dom} and ${l} codes for ${t.rec}.</p><p>The two alleles are {{${het?'different':'same|identical'}}}, so the organism is {{${het?'heterozygous':'homozygous'}}}. It can make {{${het?'two|2':'one|1'}}} kind of gamete. Its ${t.gene} is {{${w}}}.</p></div></div>`}).join('');
+ secs.push({h:'Reading a chromosome pair',intro:'Each picture shows one gene on a pair of chromosomes, with one chromosome from each parent. The letters are the alleles.',body:body2});
+ /* 3 disorder */
+ const D=R.pick([{n:'cystic fibrosis',L:'F'},{n:'PKU',L:'P'},{n:'albinism',L:'A'}]),dl=D.L.toLowerCase();
+ secs.push({h:'From a gene to a feature',intro:'Complete the explanation of how a recessive allele leads to a condition.',bank:['alleles','base sequence','amino acids','protein structure','phenotype','carrier',...R.sample(['genome','gamete','mutation','nucleus'],2)],
+  body:`<p>${D.n[0].toUpperCase()+D.n.slice(1)} is a recessive condition. A child with the condition has the genotype {{~${dl+dl}}}, which means that both {{alleles}} of the gene are the recessive version. The recessive allele has a different {{base sequence}} from the working allele, so its codons call for different {{amino acids}}. The chain folds into a different {{protein structure}}, so the protein no longer works, and the child’s {{phenotype}} is ${D.n}.</p><p>A parent with the genotype {{~${D.L+dl}}} has one working allele and does not have ${D.n}. This parent is a {{carrier}}.</p>`});
+ /* 4 order */
+ const SC=R.pick([
+  {t:'a red pigment in a petal',s:['The genetic code in a gene is copied.','Amino acids are joined in sequence to make a polypeptide chain.','The chain folds up to make an enzyme.','The enzyme speeds up a chemical reaction.','A red pigment is produced.']},
+  {t:'red flowers on a plant with the R allele',s:['The petal cells contain a colourless chemical.','The R allele codes for an enzyme.','The enzyme catalyses a chemical reaction.','The colourless chemical is converted to a red pigment.','The plant has red flowers.']}]);
+ const ord=R.shuffle(SC.s.map((x,i)=>[x,i+1]));
+ secs.push({h:'Put the steps in order',intro:`Write 1 to 5 in the gaps to show the order in which these steps lead to ${SC.t}.`,body:'<ol class="clz plain">'+ord.map(([x,n])=>`<li>{{${n}}} ${x}</li>`).join('')+'</ol>'});
+ /* 5 genotype rules */
+ const t=R.pick(TRAITS),L=R.pick(LETTERS),l=L.toLowerCase();
+ secs.push({h:'Writing genotypes',intro:`In ${t.orgs}, the allele ${L} codes for ${t.dom} ${t.gene} and ${l} codes for ${t.rec}.`,
+  body:`<p>A capital letter is used for the {{dominant}} allele and a small letter for the {{recessive}} allele. The same letter is used for both because they are versions of the same {{gene}}.</p><p>${art(t.org)[0].toUpperCase()+art(t.org).slice(1)} ${t.org} ${t.p(t.rec)} must have the genotype {{~${l+l}}}, because the recessive characteristic needs {{two|2}} copies of the recessive allele. ${art(t.org)[0].toUpperCase()+art(t.org).slice(1)} ${t.org} ${t.p(t.dom)} could have the genotype {{=${L+L}}} or {{=${L+l}}}.</p>`});
+ return secs}};
+
+
+/* ---------- seeded randomness ---------- */
+function xmur3(str){let h=1779033703^str.length;for(let i=0;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return(h^=h>>>16)>>>0}}
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function makeRng(code){const f=mulberry32(xmur3(code)());
+  const shuffle=a=>{const b=a.slice();for(let i=b.length-1;i>0;i--){const j=Math.floor(f()*(i+1));[b[i],b[j]]=[b[j],b[i]]}return b};
+  return {f,shuffle,int:(a,b)=>a+Math.floor(f()*(b-a+1)),pick:a=>a[Math.floor(f()*a.length)],sample:(a,k)=>shuffle(a).slice(0,k)}}
+const CODECH='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const newCode=()=>Array.from({length:4},()=>CODECH[Math.floor(Math.random()*CODECH.length)]).join('');
+
+/* ---------- gaps ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;');
+let GN=0;
+function gapify(html){
+  return html.replace(/\{\{(.+?)\}\}/g,(m,spec)=>{
+    let mode='t';
+    if(spec[0]==='~'){mode='g';spec=spec.slice(1)}else if(spec[0]==='='){mode='x';spec=spec.slice(1)}
+    const alts=spec.split('|'),n=Math.max(...alts.map(a=>a.length)),id=++GN;
+    return `<span class="gp" data-s=""><input type="text" data-m="${mode}" data-a="${esc(JSON.stringify(alts))}" style="width:calc(${Math.max(n,2)}ch + 1.6rem)" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Gap ${id}"><i class="mk" aria-hidden="true"></i></span>`});
+}
+function norm(m,s){
+  s=String(s).trim().replace(/[’']/g,'');
+  if(m==='g')return s.replace(/\s/g,'').split('').sort((x,y)=>(x===x.toUpperCase()?0:1)-(y===y.toUpperCase()?0:1)).join('');
+  if(m==='x')return s;
+  return s.toLowerCase().replace(/\.$/,'').replace(/\s+/g,'');
+}
+const alts=i=>JSON.parse(i.dataset.a);
+const isOk=i=>i.value.trim()!==''&&alts(i).some(a=>norm(i.dataset.m,a)===norm(i.dataset.m,i.value));
+const primaryWords=sents=>sents.map(s=>s.match(/\{\{(.+?)\}\}/)[1].split('|')[0]).filter(w=>/^[A-Za-z][A-Za-z ]*$/.test(w));
+const frac=k=>['0|0%|zero|none','1/4|0.25|25%|¼|one quarter|a quarter','1/2|2/4|0.5|50%|½|one half|half','3/4|0.75|75%|¾|three quarters','1|4/4|100%|all'][k];
+const gcd=(a,b)=>b?gcd(b,a%b):a;
+const ratio=(a,b)=>{const g=gcd(a,b)||1;return `${a/g}:${b/g}`};
+
+/* ---------- settings ---------- */
+const settings={theme:'auto',size:'m'};
+try{Object.assign(settings,JSON.parse(localStorage.getItem(ACT.key+'-cloze-settings')||'{}'))}catch(e){}
+const saveSettings=()=>{try{localStorage.setItem(ACT.key+'-cloze-settings',JSON.stringify(settings))}catch(e){}};
+function applySettings(){const r=document.documentElement;
+  if(settings.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',settings.theme);
+  r.setAttribute('data-size',settings.size);
+  document.querySelectorAll('#seg-theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===settings.theme));
+  document.querySelectorAll('#seg-size button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===settings.size))}
+const pop=$('#pop'),gear=$('#gear');
+const togglePop=on=>{pop.hidden=!on;gear.setAttribute('aria-expanded',on)};
+gear.onclick=()=>togglePop(pop.hidden);
+document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.setwrap'))togglePop(false)});
+$('#seg-theme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.theme=b.dataset.v;applySettings();saveSettings()});
+$('#seg-size').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.size=b.dataset.v;applySettings();saveSettings()});
+applySettings();
+
+/* ---------- render ---------- */
+let CODE='',MODE='';
+const inputs=()=>[...document.querySelectorAll('#sheet .gp input')];
+function score(){
+  const all=inputs(),total=all.length;
+  if(MODE==='check'){$('#score').textContent=`${all.filter(isOk).length} / ${total} correct`}
+  else if(MODE==='rev'){$('#score').textContent='Answers shown'}
+  else $('#score').textContent=`${all.filter(i=>i.value.trim()).length} / ${total} filled`;
+}
+function chips(sec){
+  const vals=new Set([...sec.querySelectorAll('.gp input')].map(i=>norm('t',i.value)));
+  sec.querySelectorAll('.chip').forEach(c=>c.classList.toggle('used',vals.has(norm('t',c.dataset.w))));
+}
+function render(code){
+  CODE=code;MODE='';GN=0;
+  const R=makeRng(ACT.key+':'+code);
+  const secs=ACT.gen(R);
+  $('#vcode').textContent=code;$('#pcode').textContent=code;
+  $('#sheet').innerHTML=secs.map((s,n)=>`<section class="sec"><h2><span class="sn">${n+1}</span>${s.h}</h2>${s.intro?`<p class="intro">${s.intro}</p>`:''}${s.bank?`<div class="bank" aria-label="Word bank">${R.shuffle(s.bank).map(w=>`<button type="button" class="chip" data-w="${esc(w)}">${w}</button>`).join('')}</div>`:''}<div class="body">${gapify(s.body)}</div></section>`).join('');
+  try{history.replaceState(null,'','#v='+code)}catch(e){}
+  score();
+}
+const sheet=$('#sheet');
+sheet.addEventListener('input',e=>{const g=e.target.closest('.gp');if(!g)return;g.dataset.s='';MODE=MODE==='rev'?'':MODE;if(MODE==='check')MODE='';
+  document.querySelectorAll('#sheet .gp[data-s]').forEach(x=>{if(MODE==='')x.dataset.s=x.dataset.s==='ok'||x.dataset.s==='bad'||x.dataset.s==='rev'?'':x.dataset.s});
+  chips(e.target.closest('.sec'));score()});
+sheet.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches('.gp input')){e.preventDefault();const a=inputs(),i=a.indexOf(e.target);(a[i+1]||a[0]).focus()}});
+sheet.addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;
+  const sec=c.closest('.sec'),ins=[...sec.querySelectorAll('.gp input')];
+  let t=ins.includes(document.activeElement)?document.activeElement:ins.find(i=>!i.value.trim());
+  if(!t)return;t.value=c.dataset.w;t.dispatchEvent(new Event('input',{bubbles:true}));
+  const nx=ins.find(i=>!i.value.trim());if(nx)nx.focus()});
+function setState(fn){inputs().forEach(i=>{const g=i.closest('.gp');fn(i,g)})}
+$('#check').onclick=()=>{MODE='check';setState((i,g)=>{g.dataset.s=isOk(i)?'ok':'bad'});score()};
+$('#show').onclick=()=>{MODE='rev';setState((i,g)=>{i.value=alts(i)[0];g.dataset.s='rev'});document.querySelectorAll('.sec').forEach(chips);score()};
+$('#clear').onclick=()=>{MODE='';setState((i,g)=>{i.value='';g.dataset.s=''});document.querySelectorAll('.sec').forEach(chips);score()};
+$('#newv').onclick=()=>{render(newCode());window.scrollTo({top:0})};
+$('#print').onclick=()=>window.print();
+$('#vform').onsubmit=e=>{e.preventDefault();const v=$('#vin').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');if(v){render(v);$('#vin').value=''}};
+const m=location.hash.match(/v=([A-Za-z0-9]+)/);
+render(m?m[1].toUpperCase():newCode());
+
+</script>
+</body></html>
+
+</body></html>
