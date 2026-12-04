@@ -1,0 +1,517 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Twenty-Four Blocks</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F4F5F7;--panel:#FFFFFF;--panel2:#EBEFF5;--ink:#14213D;--muted:#4A5873;--line:#C9D1DF;
+  --gold:#8A5F00;--goldbg:#F6E9C8;--teal:#0F6B63;--tealbg:#DCEFEB;--red:#B03A28;--redbg:#F6DDD7;
+  --btn:#14213D;--btnink:#F4F5F7;
+  --bA:#B8860B;--bC:#2D6BB5;--bG:#2E8B57;--bT:#C0392B;
+  --serif:'Cormorant Garamond',Georgia,'Times New Roman',serif;
+  --sans:'IBM Plex Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0E1424;--panel:#151D33;--panel2:#1C2742;--ink:#ECE9E1;--muted:#A9B2C7;--line:#2B3659;
+  --gold:#E2B659;--goldbg:#2E2A19;--teal:#74C7BB;--tealbg:#14302E;--red:#F28D77;--redbg:#3A2420;
+  --btn:#E2B659;--btnink:#0E1424;--bA:#D9A227;--bC:#4D86D4;--bG:#43A76E;--bT:#D4553F;color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E1424;--panel:#151D33;--panel2:#1C2742;--ink:#ECE9E1;--muted:#A9B2C7;--line:#2B3659;
+  --gold:#E2B659;--goldbg:#2E2A19;--teal:#74C7BB;--tealbg:#14302E;--red:#F28D77;--redbg:#3A2420;
+  --btn:#E2B659;--btnink:#0E1424;--bA:#D9A227;--bC:#4D86D4;--bG:#43A76E;--bT:#D4553F;color-scheme:dark}
+html{font-size:100%;scroll-padding-top:5rem}
+html[data-size="s"]{font-size:93.75%}html[data-size="l"]{font-size:118%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+button,select,input{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px;border-radius:4px}
+.wrap{max-width:58rem;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+svg{display:block}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg class="defs" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden">
+<defs>
+<radialGradient id="gA" cx=".5" cy=".5" r=".65" fx=".33" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--bA)"/></radialGradient>
+<radialGradient id="gC" cx=".5" cy=".5" r=".65" fx=".33" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--bC)"/></radialGradient>
+<radialGradient id="gG" cx=".5" cy=".5" r=".65" fx=".33" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--bG)"/></radialGradient>
+<radialGradient id="gT" cx=".5" cy=".5" r=".65" fx=".33" fy=".3"><stop offset="0" stop-color="#fff" stop-opacity=".6"/><stop offset="1" style="stop-color:var(--bT)"/></radialGradient>
+</defs>
+</svg>
+<style>
+.mast{padding-top:2.6rem;padding-bottom:1rem}
+h1{font-family:var(--serif);font-weight:600;font-size:clamp(2.6rem,8vw,4.4rem);line-height:1;margin:0 0 .6rem;letter-spacing:-.01em}
+.sub{font-family:var(--serif);font-size:clamp(1.15rem,3vw,1.5rem);line-height:1.35;color:var(--muted);max-width:42rem;margin:0}
+.frieze{margin-top:1.6rem;padding:.9rem 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);overflow:hidden}
+.frieze svg{width:100%;height:auto}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;align-items:center;gap:.75rem}
+.tabs{display:flex;gap:.25rem;overflow-x:auto;flex:1;scrollbar-width:thin;padding:.55rem 0}
+.tabs a{flex:none;padding:.4rem .85rem;border-radius:6px;text-decoration:none;color:var(--muted);border:1px solid transparent;font-size:.95rem;font-weight:500;white-space:nowrap}
+.tabs a:hover{color:var(--ink)}
+.tabs a[aria-current="page"]{color:var(--ink);border-color:var(--gold);background:var(--panel)}
+.gear{display:flex;align-items:center;gap:.4rem;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.4rem .7rem;font-size:.9rem}
+.gear:hover{border-color:var(--gold)}.gear svg{width:1rem;height:1rem;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round}
+.setwrap{position:relative;flex:none}
+.pop{position:absolute;right:0;top:calc(100% + .5rem);width:17rem;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:1rem;box-shadow:0 12px 32px rgba(0,0,0,.25);z-index:30}
+.pop[hidden]{display:none}.pop fieldset{border:0;margin:0 0 .9rem;padding:0}.pop fieldset:last-child{margin:0}
+.pop legend{font-weight:600;font-size:.9rem;padding:0;margin-bottom:.4rem}
+.seg{display:flex;border:1px solid var(--line);border-radius:6px;overflow:hidden}
+.seg button{flex:1;background:transparent;border:0;border-right:1px solid var(--line);padding:.4rem .3rem;font-size:.85rem}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--btn);color:var(--btnink);font-weight:600}
+</style>
+<header class="wrap mast">
+  <h1>Twenty-Four Blocks</h1>
+  <p class="sub">Four beads can be put in order in twenty-four ways. A biochemist once thought that was all the variety DNA had, and the arithmetic of that mistake is worth doing yourself.</p>
+  <div class="frieze"><div id="frieze"></div></div>
+</header>
+<div class="bar"><div class="wrap">
+  <nav class="tabs" id="tabs" aria-label="Activities"></nav>
+  <div class="setwrap">
+    <button class="gear" id="gear" aria-haspopup="true" aria-expanded="false" aria-controls="pop"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg><span>Settings</span></button>
+    <div class="pop" id="pop" hidden>
+      <fieldset><legend>Appearance</legend><div class="seg" id="seg-theme"><button data-v="auto" aria-pressed="true">Device</button><button data-v="light" aria-pressed="false">Light</button><button data-v="dark" aria-pressed="false">Dark</button></div></fieldset>
+      <fieldset><legend>Text size</legend><div class="seg" id="seg-size"><button data-v="s" aria-pressed="false">Smaller</button><button data-v="m" aria-pressed="true">Default</button><button data-v="l" aria-pressed="false">Larger</button></div></fieldset>
+    </div>
+  </div>
+</div></div>
+<style>
+.panel{display:none;padding:1.8rem 0 1rem}.panel.on{display:block}
+h2{font-family:var(--serif);font-weight:600;font-size:clamp(1.9rem,5vw,2.6rem);line-height:1.1;margin:0 0 .5rem}
+h3{font-family:var(--serif);font-weight:600;font-size:1.5rem;line-height:1.2;margin:2rem 0 .5rem}
+.lead{font-family:var(--serif);font-size:1.3rem;line-height:1.42;color:var(--muted);max-width:44rem;margin:0 0 1.2rem}
+p{max-width:44rem;margin:.3rem 0 .9rem}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1rem 1.1rem;margin:.8rem 0 1.2rem}
+.row{display:flex;flex-wrap:wrap;gap:.6rem;align-items:center;margin:.5rem 0}
+.row.mid{justify-content:center}
+label.f{display:flex;align-items:center;gap:.5rem;font-size:.92rem}
+select,input[type=number]{background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:.35rem .55rem}
+input[type=range]{accent-color:var(--gold);width:min(16rem,100%)}
+.btn{background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:.45rem .9rem;font-size:.9rem}
+.btn:hover{border-color:var(--gold)}
+.btn.primary{background:var(--btn);color:var(--btnink);border-color:var(--btn);font-weight:600}
+.btn[disabled]{opacity:.45;cursor:default}
+.mono{font-family:var(--mono)}.gold{color:var(--gold);font-weight:600}.ok{color:var(--teal);font-weight:600}.bad{color:var(--red);font-weight:600}
+.legend{font-size:.84rem;color:var(--muted);margin:.3rem 0 .8rem;max-width:44rem}
+.scroll{overflow-x:auto;max-width:100%}
+details.qa{border:1px solid var(--line);border-radius:8px;background:var(--panel);margin:.6rem 0;max-width:44rem}
+details.qa summary{cursor:pointer;padding:.7rem 1rem;font-weight:500}
+details.qa[open] summary{border-bottom:1px solid var(--line)}
+details.qa .ans{padding:.7rem 1rem .9rem;background:var(--panel2);border-radius:0 0 8px 8px}
+details.qa .ans p:last-child{margin-bottom:0}
+.tag{display:inline-block;font-size:.72rem;letter-spacing:.06em;text-transform:uppercase;color:var(--gold);margin-right:.5rem;font-weight:600}
+/* beads and strips */
+.strip{display:inline-block;vertical-align:middle}
+.strip svg{height:auto}
+.big-strip svg{width:min(22rem,100%)}
+.gal{display:flex;flex-wrap:wrap;gap:.4rem}
+.gal .it{border:1.5px solid var(--line);border-radius:7px;padding:.2rem;background:var(--panel);line-height:0}
+.gal .it.dim{opacity:.26}
+.gal .it.hit{border-color:var(--gold);background:var(--goldbg)}
+.gal .it svg{width:4.2rem}
+.gal.sm .it svg{width:3.1rem}
+.gal.tiny .it svg{width:2.5rem}
+/* braid */
+.braid{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:.5rem}
+.braid svg{width:100%;min-width:20rem}
+.stage{display:flex;flex-direction:column;align-items:center;gap:.4rem;padding:.4rem 0 .2rem}
+.count{font-family:var(--serif);font-size:1.5rem;font-weight:600}
+.count b{color:var(--gold)}
+/* quiz */
+.quiz{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:1.1rem 1.2rem;margin:1rem 0 1.4rem}
+.qhead{font-family:var(--serif);font-size:1.4rem;line-height:1.3;font-weight:600;margin:0 0 .8rem;max-width:40rem}
+.qbody{display:grid;grid-template-columns:1fr minmax(10rem,14rem);gap:1.2rem;align-items:start}
+.opts{display:flex;flex-direction:column;gap:.45rem}
+.opt{display:flex;align-items:center;gap:.6rem;background:transparent;border:1px solid var(--line);border-radius:8px;padding:.45rem .7rem;text-align:left;font-size:1rem}
+.opt:hover{border-color:var(--gold)}
+.opt .dot{flex:none;width:.85rem;height:.85rem;border-radius:50%;background:var(--ink);opacity:.75}
+.opt.right{border-color:var(--teal);background:var(--tealbg);color:var(--teal);font-weight:600}
+.opt.right .dot{background:var(--teal);opacity:1}
+.opt.wrong{border-color:var(--red);background:var(--redbg);color:var(--red);text-decoration:line-through}
+.opt.wrong .dot{background:var(--red)}
+.opt[disabled]{cursor:default}
+.verdict{margin:.9rem 0 0;font-weight:600}
+.reveal{margin-top:.9rem;padding-top:.9rem;border-top:2px solid var(--gold)}
+.reveal[hidden]{display:none}
+.slots{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center;margin:.6rem 0}
+.slot{text-align:center}
+.slot svg{height:2.2rem;width:auto}
+.slot .n{font-family:var(--mono);font-size:1.1rem;margin-top:.2rem;color:var(--gold);font-weight:600}
+.times{font-size:1.3rem;color:var(--muted);padding:0 .1rem}
+.eq{font-family:var(--serif);font-size:1.75rem;font-weight:600}
+/* rule cards */
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.7rem;margin:.8rem 0}
+.rule{border:2px solid var(--line);border-radius:10px;padding:.7rem .8rem;background:var(--panel);text-align:left;display:flex;flex-direction:column;gap:.25rem}
+.rule:hover{border-color:var(--gold)}
+.rule[aria-pressed="true"]{border-color:var(--gold);background:var(--goldbg)}
+.rule .nm{font-weight:600;font-size:.95rem}
+.rule .fo{font-family:var(--mono);font-size:.85rem;color:var(--muted)}
+.rule .vl{font-family:var(--serif);font-size:1.7rem;font-weight:600;color:var(--gold);line-height:1.1}
+/* bars */
+.cmp{display:grid;grid-template-columns:8.5rem 1fr;gap:.4rem .7rem;align-items:center;margin:.6rem 0;font-size:.9rem}
+.cbar{height:1.7rem;border-radius:5px;display:flex;align-items:center;padding:0 .5rem;overflow:hidden;min-width:0;font-family:var(--mono);font-size:.82rem;white-space:nowrap;color:var(--btnink)}
+footer{margin-top:3rem;padding:2rem 0 3rem;border-top:1px solid var(--line)}
+.stamp{font-family:var(--serif);font-size:1.15rem;color:var(--gold);margin:0 0 .6rem;font-weight:600}
+.small{font-size:.8rem;color:var(--muted);max-width:44rem;margin:0}
+@media (max-width:620px){.qbody{grid-template-columns:1fr}.rules{grid-template-columns:1fr}.gear span{display:none}.cmp{grid-template-columns:6rem 1fr}}
+</style>
+<main class="wrap" id="main">
+<section class="panel" id="p-swap" data-title="Swap and count">
+  <h2>Swapping neighbours</h2>
+  <p class="lead">Four beads in a row can be arranged in twenty-four orders, and every one of those orders can be reached by swapping a single pair of neighbours each time. The trail the beads leave as they cross is a braid.</p>
+  <div class="card">
+    <div class="row">
+      <label class="f">Objects <select id="objset" aria-label="Which objects to arrange"><option value="base">DNA bases</option><option value="card">Playing cards</option><option value="disc">Numbered discs</option></select></label>
+      <label class="f">How many <select id="nsel" aria-label="How many objects"><option>2</option><option>3</option><option selected>4</option></select></label>
+      <div class="seg" id="mode" role="group" aria-label="Mode" style="flex:0 1 16rem"><button data-m="tour" aria-pressed="true">Guided tour</button><button data-m="play" aria-pressed="false">Your turn</button></div>
+    </div>
+    <div class="stage">
+      <div class="big-strip" id="strip" aria-live="polite"></div>
+      <p class="count" id="counter"></p>
+    </div>
+    <p class="legend" id="hint" style="text-align:center;margin-left:auto;margin-right:auto"></p>
+    <div class="row mid" id="controls"></div>
+    <div class="braid"><div id="braid"></div></div>
+    <p class="legend">Each line follows one object. Time runs from left to right, and the four heights are the four places in the row. Where two lines cross, those two objects changed places.</p>
+  </div>
+  <h3>Every arrangement</h3>
+  <p class="legend" id="found"></p>
+  <div class="gal sm" id="grid"></div>
+  <h3>Why twenty-four?</h3>
+  <div class="card"><div id="tree"></div>
+    <p class="legend" style="margin-bottom:0">Four beads can go in the first place. Whichever one goes there, three are left for the second place, then two for the third, and the last bead has nowhere else to go. That gives 4 × 3 × 2 × 1 = 24, which is written 4! and said "four factorial".</p></div>
+  <details class="qa"><summary><span class="tag">Predict</span>How many arrangements would five beads have, and six?</summary><div class="ans"><p>Five beads give 5 × 4 × 3 × 2 × 1 = <b>120</b>, and six give <b>720</b>. Each extra bead multiplies the count by the new number of places, so the totals climb very steeply. Ten beads already give 3 628 800.</p></div></details>
+  <details class="qa"><summary><span class="tag">Think</span>In the guided tour, is any arrangement visited twice?</summary><div class="ans"><p>No. The tour passes through all twenty-four arrangements and visits each one exactly once, using twenty-three swaps. In "Your turn" you can easily revisit an arrangement, and the braid then doubles back on itself, which is what makes finding all twenty-four by hand a puzzle rather than a routine.</p></div></details>
+  <details class="qa"><summary><span class="tag">Think</span>Why is swapping only neighbours enough to reach every arrangement?</summary><div class="ans"><p>Any bead can be walked to any place by a series of neighbour swaps, in the way that a single bubble rises through a column one step at a time. Once you can move any bead anywhere, you can build any arrangement. The surprise is not that it can be done, but that the twenty-four arrangements can be strung into a single chain with one swap between each and the next, with no arrangement repeated.</p></div></details>
+</section>
+<section class="panel" id="p-levene" data-title="Levene's blocks">
+  <h2>The blocks that held biology back</h2>
+  <p class="lead">Phoebus Levene worked out what DNA is made of, and then made a reasonable guess about how the pieces are arranged. The guess was wrong, and for about thirty years it persuaded biologists that DNA was too dull a molecule to carry inheritance.</p>
+  <div class="card">
+    <p><b>His picture.</b> DNA contains the four bases in roughly equal amounts, so Levene suggested that they come in blocks of four, one of each base, repeating along the whole molecule. A block holding one of each base can be arranged in twenty-four ways, and those twenty-four blocks were taken to be the alphabet of DNA.</p>
+    <div class="scroll"><div class="gal tiny" id="blocks24" aria-label="The twenty-four blocks, each holding one of each base"></div></div>
+    <p class="legend" style="margin-bottom:0">The twenty-four blocks. These are the same twenty-four arrangements you walked through in the first activity.</p>
+  </div>
+  <p>The questions below follow those asked in the <i>DNA from the Beginning</i> animation for this idea. Work each one out before choosing.</p>
+  <div id="quiz"></div>
+  <h3>What was wrong with it</h3>
+  <div class="card">
+    <p>Erwin Chargaff measured the bases in DNA from many species in 1950 and found that the amounts are <b>not</b> equal. The amount of adenine matches thymine and the amount of guanine matches cytosine, which is a different rule and the first clue to base pairing, yet the four bases together are in no fixed ratio, and the ratio differs from one species to another.</p>
+    <div class="scroll" id="chargaff"></div>
+    <p class="legend" style="margin-bottom:0">Percentages of each base in DNA. Equal amounts of all four would give four bars of 25% in every species.</p>
+  </div>
+  <details class="qa"><summary><span class="tag">Reflect</span>Could scientific history have been different if Levene had not proposed his theory?</summary><div class="ans"><p>His hypothesis was built on the best measurements available, and those measurements were not accurate enough to show that the four bases differ in amount. The hypothesis sent attention towards proteins, which delayed the acceptance of Avery, MacLeod and McCarty's 1944 result that DNA carries inherited information. It also gave Chargaff something precise to test, and his answer became one of the clues that led to the double helix in 1953. A wrong idea that can be checked is still useful, which is not the same as saying that it does no harm.</p></div></details>
+</section>
+<section class="panel" id="p-count" data-title="The counting machine">
+  <h2>Four rules for counting</h2>
+  <p class="lead">Two questions decide how many ways there are to fill a row: may a thing be used more than once, and does the order of the row matter? The four answers are four different pieces of arithmetic.</p>
+  <div class="card">
+    <div class="row">
+      <label class="f">Choose from <select id="pool" aria-label="What to choose from"><option value="base">4 DNA bases</option><option value="block">24 Levene blocks</option><option value="amino">20 amino acids</option></select></label>
+      <label class="f">Places in the row <input type="range" id="rr" min="1" max="5" value="3"> <b id="rrv" class="mono"></b></label>
+    </div>
+    <div class="row"><span class="legend" style="margin:0">Try these:</span>
+      <button class="btn" data-pre="base,3">A codon</button>
+      <button class="btn" data-pre="base,4">A Levene block</button>
+      <button class="btn" data-pre="block,4">Levene's four-letter word</button>
+      <button class="btn" data-pre="amino,5">Five amino acids</button></div>
+    <div class="rules" id="rules"></div>
+    <div id="pic"></div>
+    <p class="legend" id="galnote"></p>
+    <div class="gal tiny" id="gal"></div>
+  </div>
+  <details class="qa"><summary><span class="tag">Check</span>Why is a codon 64 and not 24?</summary><div class="ans"><p>A codon is three bases and a base may be used more than once, so TTT and GGG are both real codons. That gives 4 × 4 × 4 = 64. The figure 24 counts the arrangements of four <i>different</i> bases, where nothing repeats, which is a different question entirely.</p></div></details>
+  <details class="qa"><summary><span class="tag">Check</span>With four bases and four places, why does allowing repeats give 256 rather than 24?</summary><div class="ans"><p>Without repeats each choice uses up a base, so the counts fall away: 4 × 3 × 2 × 1 = 24. With repeats every place still has all four bases available, so the count is 4 × 4 × 4 × 4 = 256. The 24 arrangements are among the 256, which leaves 232 blocks that Levene's picture had no room for.</p></div></details>
+  <details class="qa"><summary><span class="tag">Think</span>When does order stop mattering?</summary><div class="ans"><p>Order matters whenever the row is read, as a codon is read by a ribosome in one direction. Order stops mattering when you are only collecting things, as when a biologist asks which three amino acids are present in a sample without asking in what sequence. Ignoring order always gives a smaller number, because the arrangements of the same collection are counted once instead of many times.</p></div></details>
+</section>
+<section class="panel" id="p-info" data-title="How much can it say?">
+  <h2>A repeating chain says nothing</h2>
+  <p class="lead">The strength of Levene's objection was not about chemistry. If the blocks really do repeat in a fixed order, there is only one possible molecule, and a molecule that can only be one thing cannot carry a message.</p>
+  <div class="card">
+    <div class="row"><label class="f">Length of the chain <input type="range" id="clen" min="8" max="60" step="4" value="24"> <b id="clenv" class="mono"></b> bases</label>
+      <button class="btn" id="reroll">Shuffle the free chain</button></div>
+    <p class="legend" style="margin:.6rem 0 .2rem">Levene's chain, one block after another in a fixed order</p>
+    <div class="scroll"><div id="chain-fixed"></div></div>
+    <p id="n-fixed" style="margin:.3rem 0 1rem"></p>
+    <p class="legend" style="margin:.6rem 0 .2rem">A free chain, where any base may follow any other</p>
+    <div class="scroll"><div id="chain-free"></div></div>
+    <p id="n-free" style="margin:.3rem 0 0"></p>
+  </div>
+  <h3>Proteins looked richer</h3>
+  <p>With twenty amino acids to choose from, a protein chain seemed to have far more to say than a chain of four bases, and that was the second reason for thinking proteins carried inheritance. The answer is that a gene is longer than the protein it describes, because three bases are spent on each amino acid.</p>
+  <div class="card">
+    <div class="row"><label class="f">Protein of <input type="range" id="plen" min="10" max="300" step="10" value="100"> <b id="plenv" class="mono"></b> amino acids</label></div>
+    <div class="cmp" id="cmp"></div>
+    <p id="cmp-note" class="legend" style="margin-bottom:0"></p>
+  </div>
+  <details class="qa"><summary><span class="tag">Key idea</span>Why does 4<sup>3</sup> = 64 settle the argument?</summary><div class="ans"><p>Three bases make 64 different codons, and 64 is comfortably more than the 20 amino acids that have to be named. So a stretch of three bases can say everything that one amino acid can say, with room to spare. A gene of 3L bases can therefore describe any protein of L amino acids, and the apparent poverty of a four-letter alphabet disappears as soon as the letters are read in groups.</p></div></details>
+  <details class="qa"><summary><span class="tag">Think</span>The 64 codons name only 20 amino acids and a stop. Is the spare room wasted?</summary><div class="ans"><p>It is spent on safety. Several codons name the same amino acid, and they are arranged so that codons differing in one base usually name the same amino acid or a similar one. A copying mistake then often makes no difference to the protein. The spare room buys resistance to error rather than extra vocabulary.</p></div></details>
+  <details class="qa"><summary><span class="tag">Compare</span>Where else does a repeating pattern carry little information?</summary><div class="ans"><p>A crystal repeats one arrangement of atoms over and over, and a few numbers describe the whole thing however large it grows. A printed page of the single letter A repeated has the same property. Schrödinger made this point in 1944 when he argued that the hereditary material must be an <i>aperiodic</i> crystal, regular enough to be stable and irregular enough to hold a message, and DNA turned out to be exactly that.</p></div></details>
+</section>
+</main>
+<footer class="wrap">
+  <p class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</p>
+  <p class="small">The quiz follows the questions in the <i>DNA from the Beginning</i> animation for Concept 15, "DNA and proteins are key molecules of the cell nucleus", which appear in the Codons and Combinatorics slides. The braid of single-transposition permutations follows the Steinhaus–Johnson–Trotter order. Chargaff's figures are rounded percentages from his 1950 and 1952 measurements, and bases that are chemically modified are left out, so each set falls a little short of 100.</p>
+</footer>
+<script>
+const $=(s,r=document)=>r.querySelector(s),$$=(s,r=document)=>[...r.querySelectorAll(s)];
+const rnd=n=>Math.floor(Math.random()*n);
+
+/* ---------- settings and routing ---------- */
+const settings={theme:'auto',size:'m'};
+try{Object.assign(settings,JSON.parse(localStorage.getItem('blocks24-settings')||'{}'))}catch(e){}
+const saveSettings=()=>{try{localStorage.setItem('blocks24-settings',JSON.stringify(settings))}catch(e){}};
+function applySettings(){const r=document.documentElement;
+  if(settings.theme==='auto')r.removeAttribute('data-theme');else r.setAttribute('data-theme',settings.theme);
+  r.setAttribute('data-size',settings.size);
+  $$('#seg-theme button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===settings.theme));
+  $$('#seg-size button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===settings.size))}
+const pop=$('#pop'),gear=$('#gear');
+const togglePop=on=>{pop.hidden=!on;gear.setAttribute('aria-expanded',on)};
+gear.onclick=()=>togglePop(pop.hidden);
+document.addEventListener('click',e=>{if(!pop.hidden&&!e.target.closest('.setwrap'))togglePop(false)});
+$('#seg-theme').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.theme=b.dataset.v;applySettings();saveSettings()});
+$('#seg-size').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;settings.size=b.dataset.v;applySettings();saveSettings()});
+applySettings();
+const PANELS=$$('.panel');
+$('#tabs').innerHTML=PANELS.map(p=>`<a href="#${p.id.slice(2)}" data-id="${p.id}">${p.dataset.title}</a>`).join('');
+function route(){let id='p-'+location.hash.slice(1);if(!document.getElementById(id)||location.hash.length<2)id=PANELS[0].id;
+  PANELS.forEach(p=>p.classList.toggle('on',p.id===id));
+  $$('#tabs a').forEach(a=>a.dataset.id===id?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'))}
+window.addEventListener('hashchange',route);route();
+
+/* ---------- drawing objects ---------- */
+const GRAD=['gA','gC','gG','gT'],BASE=['A','C','G','T'],BCOL=['var(--bA)','var(--bC)','var(--bG)','var(--bT)'];
+const CARD=[['A','♠',0],['K','♥',1],['Q','♦',1],['J','♣',0]];
+const SETS={
+ base:{n:4,label:'base',draw:(i,x,y,r)=>bead(i,BASE[i],x,y,r),col:i=>BCOL[i]},
+ card:{n:4,label:'card',draw:(i,x,y,r)=>cardy(i,x,y,r),col:i=>CARD[i][2]?'var(--red)':'var(--ink)'},
+ disc:{n:4,label:'disc',draw:(i,x,y,r)=>bead(i,String(i+1),x,y,r),col:i=>BCOL[i]}
+};
+function bead(i,t,x,y,r){return `<circle cx="${x}" cy="${y}" r="${r}" fill="url(#${GRAD[i%4]})" stroke="rgba(0,0,0,.28)" stroke-width="${r*.07}"/>`+
+  `<text x="${x}" y="${y}" text-anchor="middle" dominant-baseline="central" style="font:600 ${r*1.05}px var(--sans);fill:#fff;stroke:rgba(0,0,0,.4);stroke-width:${r*.09}px;paint-order:stroke">${t}</text>`}
+function cardy(i,x,y,r){const [rk,su,red]=CARD[i],c=red?'var(--red)':'var(--ink)';
+  return `<rect x="${x-r*.72}" y="${y-r}" width="${r*1.44}" height="${r*2}" rx="${r*.2}" style="fill:var(--panel);stroke:var(--ink);stroke-width:${r*.09}"/>`+
+   `<text x="${x-r*.48}" y="${y-r*.58}" text-anchor="middle" dominant-baseline="central" style="font:600 ${r*.62}px var(--sans);fill:${c}">${rk}</text>`+
+   `<text x="${x}" y="${y+r*.12}" text-anchor="middle" dominant-baseline="central" style="font:${r*1.15}px var(--sans);fill:${c}">${su}</text>`}
+function strip(set,perm,o={}){
+  const S=SETS[set],r=o.r||20,gap=o.gap||8,cell=2*r+gap,pad=o.pad||6;
+  const arc=o.swap?r*.95:0,gaps=o.gaps?r*1.5:0;
+  const W=perm.length*cell+gap,H=2*r+2*pad+arc+gaps;
+  const y=pad+arc+r;let s='';
+  if(o.swap){const [i,j]=o.swap,x1=gap+i*cell+cell/2-gap/2,x2=gap+j*cell+cell/2-gap/2,top=pad+2;
+    s+=`<path d="M${x1} ${y-r-3} C${x1} ${top} ${x2} ${top} ${x2} ${y-r-3}" style="fill:none;stroke:var(--gold);stroke-width:2.5"/>`;
+    s+=`<circle cx="${(x1+x2)/2}" cy="${top+(y-r-3-top)*.18}" r="${r*.28}" style="fill:var(--gold)"/>`;
+    s+=`<text x="${(x1+x2)/2}" y="${top+(y-r-3-top)*.18}" text-anchor="middle" dominant-baseline="central" style="font:600 ${r*.34}px var(--sans);fill:var(--bg)">⇄</text>`}
+  perm.forEach((oi,p)=>{s+=S.draw(oi,gap+p*cell+cell/2-gap/2,y,r)});
+  if(o.gaps)for(let i=0;i<perm.length-1;i++){const cx=gap+i*cell+cell-gap/2,gy=y+r+gaps*.62;
+    s+=`<g class="gh" data-gap="${i}" role="button" tabindex="0" aria-label="Swap places ${i+1} and ${i+2}" style="cursor:pointer">`+
+      `<rect x="${cx-r*.62}" y="${gy-r*.44}" width="${r*1.24}" height="${r*.88}" rx="${r*.44}" style="fill:var(--goldbg);stroke:var(--gold);stroke-width:1.5"/>`+
+      `<text x="${cx}" y="${gy}" text-anchor="middle" dominant-baseline="central" style="font:600 ${r*.6}px var(--sans);fill:var(--gold)">⇄</text></g>`}
+  return `<svg viewBox="0 0 ${W} ${H}" ${o.aria?`role="img" aria-label="${o.aria}"`:'aria-hidden="true"'} style="${o.style||''}">${s}</svg>`}
+
+/* ---------- permutations ---------- */
+function allPerms(n){const out=[];(function go(cur,left){if(!left.length){out.push(cur);return}left.forEach((v,i)=>go(cur.concat(v),left.filter((_,j)=>j!==i)))})([],[...Array(n).keys()]);return out}
+function sjt(n){const p=[...Array(n).keys()],d=new Array(n).fill(-1),out=[{p:p.slice(),swap:null}];
+  for(;;){let m=-1;
+    for(let i=0;i<n;i++){const j=i+d[i];if(j>=0&&j<n&&p[i]>p[j]&&(m<0||p[i]>p[m]))m=i}
+    if(m<0)break;
+    const j=m+d[m],moved=p[m];
+    [p[m],p[j]]=[p[j],p[m]];[d[m],d[j]]=[d[j],d[m]];
+    for(let i=0;i<n;i++)if(p[i]>moved)d[i]=-d[i];
+    out.push({p:p.slice(),swap:[Math.min(m,j),Math.max(m,j)]})}
+  return out}
+function braid(set,path,cur,o={}){
+  const S=SETS[set],n=path[0].length,len=path.length,W=640,rowH=o.rowH||34,pad=24;
+  const colW=len>1?Math.min(120,600/(len-1)):0,x0=(W-colW*(len-1))/2;
+  const X=t=>x0+t*colW,Y=p=>pad+p*rowH,H=rowH*(n-1)+pad*2;
+  const posOf=(t,o2)=>path[t].indexOf(o2);
+  let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="transparent"/>`;
+  for(let p=0;p<n;p++)s+=`<line x1="${X(0)}" y1="${Y(p)}" x2="${X(len-1)}" y2="${Y(p)}" style="stroke:var(--line);stroke-width:1;stroke-dasharray:2 4"/>`;
+  for(let t=0;t<len-1;t++){
+    const dim=t>=cur?.2:1,segs=[];
+    for(let ob=0;ob<n;ob++){const a=posOf(t,ob),b=posOf(t+1,ob);segs.push({ob,a,b})}
+    segs.sort((u,v)=>(u.a===u.b?0:1)-(v.a===v.b?0:1)||v.b-u.b);
+    segs.forEach(({ob,a,b})=>{const x1=X(t),x2=X(t+1),y1=Y(a),y2=Y(b);
+      const d=`M${x1} ${y1} C${x1+colW*.42} ${y1} ${x2-colW*.42} ${y2} ${x2} ${y2}`;
+      s+=`<path d="${d}" style="fill:none;stroke:var(--panel);stroke-width:7;opacity:${dim}"/>`;
+      s+=`<path d="${d}" style="fill:none;stroke:${S.col(ob)};stroke-width:3;stroke-linecap:round;opacity:${dim}"/>`})}
+  const xc=X(cur);
+  s+=`<line x1="${xc}" y1="6" x2="${xc}" y2="${H-6}" style="stroke:var(--gold);stroke-width:2"/>`;
+  for(let p=0;p<n;p++)s+=`<circle cx="${xc}" cy="${Y(p)}" r="6.5" style="fill:${S.col(path[cur][p])};stroke:var(--bg);stroke-width:2"/>`;
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Braid of ${len} arrangements. Each line follows one object through the ${n} places.">${s}</svg>`}
+
+/* ---------- 1. swap and count ---------- */
+const A1={set:'base',n:4,mode:'tour',tour:[],cur:0,path:[],found:new Set(),timer:null};
+const key=p=>p.join('');
+function startA1(){
+  A1.tour=sjt(A1.n);A1.cur=0;A1.found=new Set([key(A1.tour[0].p)]);
+  A1.path=A1.mode==='tour'?A1.tour.map(s=>s.p):[A1.tour[0].p.slice()];
+  stopPlay();drawA1()}
+function stopPlay(){if(A1.timer){clearInterval(A1.timer);A1.timer=null}}
+function swapAt(i,kb){const p=A1.path[A1.path.length-1].slice();[p[i],p[i+1]]=[p[i+1],p[i]];
+  A1.path.push(p);A1.cur=A1.path.length-1;A1.found.add(key(p));drawA1({swap:[i,i+1]});
+  if(kb){const g=$(`#strip .gh[data-gap="${Math.min(i,A1.n-2)}"]`);if(g)g.focus()}}
+function drawA1(o={}){
+  const perms=allPerms(A1.n),tot=perms.length,cur=A1.cur,p=A1.path[cur];
+  const sw=o.swap||(A1.mode==='tour'&&cur>0?A1.tour[cur].swap:null);
+  $('#strip').innerHTML=strip(A1.set,p,{r:26,gap:12,swap:sw,gaps:A1.mode==='play',aria:'The objects in their current order'});
+  if(A1.mode==='tour'){A1.found=new Set(A1.tour.slice(0,cur+1).map(s=>key(s.p)));
+    $('#counter').innerHTML=`Arrangement <b>${cur+1}</b> of ${tot}`;
+    $('#hint').textContent=cur===0?'Step forward and watch which pair changes places. Only neighbours ever swap.':(cur===tot-1?'All '+tot+' arrangements, each reached by a single swap, and none repeated.':'');
+  }else{
+    $('#counter').innerHTML=`Found <b>${A1.found.size}</b> of ${tot}`;
+    $('#hint').textContent=A1.found.size===tot?'Every arrangement found. Look at how your braid doubles back where you returned to an order you had already made.':'Tap a gold ⇄ to swap that pair. Can you reach all '+tot+' arrangements?';
+  }
+  $('#controls').innerHTML=A1.mode==='tour'
+   ?`<button class="btn" id="prev" ${cur===0?'disabled':''}>‹ Previous</button><button class="btn primary" id="play">${A1.timer?'Pause':'Play'}</button><button class="btn" id="next" ${cur===tot-1?'disabled':''}>Next ›</button><button class="btn" id="restart">Restart</button>`
+   :`<button class="btn" id="undo" ${A1.path.length<2?'disabled':''}>Undo</button><button class="btn" id="restart">Start again</button>`;
+  $('#braid').innerHTML=braid(A1.set,A1.path,cur,{});
+  $('#grid').innerHTML=perms.map(q=>`<div class="it ${key(q)===key(p)?'hit':(A1.found.has(key(q))?'':'dim')}">${strip(A1.set,q,{r:11,gap:4})}</div>`).join('');
+  $('#found').innerHTML=A1.mode==='tour'?`Faded arrangements are ones the tour has not reached yet. The gold one is where you are now.`:`Faded arrangements are ones you have not made yet. The gold one is your current order.`;
+  const S=SETS[A1.set];
+  let tr='',n=A1.n;
+  for(let i=0;i<n;i++)tr+=`<div class="slot">${strip(A1.set,[...Array(n-i).keys()].map(k=>(k+i)%n),{r:9,gap:3})}<div class="n">${n-i}</div></div>`+(i<n-1?'<span class="times">×</span>':'');
+  $('#tree').innerHTML=`<div class="slots">${tr}<span class="eq">&nbsp;= ${[...Array(n).keys()].reduce((a,b)=>a*(b+1),1)}</span></div>`;
+}
+$('#objset').onchange=e=>{A1.set=e.target.value;startA1()};
+$('#nsel').onchange=e=>{A1.n=+e.target.value;startA1()};
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;A1.mode=b.dataset.m;
+  $$('#mode button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.m===A1.mode));startA1()});
+$('#controls').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
+  if(b.id==='next'&&A1.cur<A1.tour.length-1){A1.cur++;drawA1()}
+  else if(b.id==='prev'&&A1.cur>0){A1.cur--;drawA1()}
+  else if(b.id==='restart')startA1();
+  else if(b.id==='undo'&&A1.path.length>1){A1.path.pop();A1.cur=A1.path.length-1;A1.found=new Set(A1.path.map(key));drawA1()}
+  else if(b.id==='play'){if(A1.timer){stopPlay();drawA1()}else{A1.timer=setInterval(()=>{if(A1.cur>=A1.tour.length-1){stopPlay();drawA1()}else{A1.cur++;drawA1()}},700);drawA1()}}});
+$('#strip').addEventListener('click',e=>{const g=e.target.closest('.gh');if(g)swapAt(+g.dataset.gap)});
+$('#strip').addEventListener('keydown',e=>{const g=e.target.closest('.gh');if(g&&(e.key==='Enter'||e.key===' ')){e.preventDefault();swapAt(+g.dataset.gap,true)}});
+startA1();
+$('#frieze').innerHTML=braid('base',sjt(4).map(s=>s.p),23,{rowH:22});
+
+/* ---------- 2. Levene's blocks ---------- */
+const P24=allPerms(4);
+$('#blocks24').innerHTML=P24.map(p=>`<div class="it">${strip('base',p,{r:9,gap:3})}</div>`).join('');
+const pile=(p,r)=>strip('base',p,{r:r||9,gap:3});
+const slotRow=(cells,total)=>`<div class="slots">${cells.map(c=>`<div class="slot">${c.pic}<div class="n">${c.n}</div></div>`).join('<span class="times">×</span>')}<span class="eq">&nbsp;= ${total}</span></div>`;
+const QS=[
+ {q:'Each of these twenty-four blocks counts as one letter of a DNA alphabet. How many different four-letter words could be written with them?',
+  opts:['1','4','24','more than 300,000'],right:3,
+  pic:()=>`<div class="gal tiny">${P24.slice(0,12).map(p=>`<div class="it">${pile(p,7)}</div>`).join('')}</div><p class="legend" style="margin:.4rem 0 0">Twenty-four letters to choose from, and four places to fill.</p>`,
+  rev:()=>slotRow([0,1,2,3].map(i=>({pic:pile(P24[(i*7+3)%24],9),n:24})),'331,776')+'<p style="margin:.4rem 0 0">Any of the twenty-four blocks can go in each of the four places, so the count is 24 × 24 × 24 × 24 = <b>331,776</b>. Levene’s alphabet is not short of words. His difficulty was that he thought the blocks never varied along a molecule.</p>'},
+ {q:'Now allow a block to hold any bases at all, so that a base may appear more than once and the order is free. How many different blocks are there then?',
+  opts:['24','64','256','331,776'],right:2,
+  pic:()=>`<div style="max-width:18rem">${strip('base',[3,1,0,2],{r:22,gap:10,aria:'A block of four bases'})}</div><p class="legend" style="margin:.4rem 0 0">Four places, and every place may hold any of the four bases.</p>`,
+  rev:()=>slotRow([0,1,2,3].map(()=>({pic:strip('base',[0],{r:11,gap:3}),n:4})),'256')+'<p style="margin:.4rem 0 0">Each place has all four bases available, so the count is 4 × 4 × 4 × 4 = <b>256</b>. The twenty-four blocks of the first question are only those 256 that happen to use each base once, which leaves 232 blocks that Levene’s picture had no room for.</p>'},
+ {q:'How many blocks are there if every one of the four bases must appear exactly once?',
+  opts:['4','16','24','256'],right:2,
+  pic:()=>`<div class="gal tiny">${P24.slice(0,8).map(p=>`<div class="it">${pile(p,7)}</div>`).join('')}</div><p class="legend" style="margin:.4rem 0 0">Each base used once, in some order.</p>`,
+  rev:()=>slotRow([4,3,2,1].map(n=>({pic:strip('base',[0],{r:11,gap:3}),n})),'24')+'<p style="margin:.4rem 0 0">The first place has four bases to choose from, the second has the three that are left, then two, then one, giving 4 × 3 × 2 × 1 = <b>24</b>. This is the same twenty-four you walked through in the first activity.</p>'},
+ {q:'A codon is a group of three bases, and a base may be repeated within it. How many different codons are there?',
+  opts:['12','24','64','81'],right:2,
+  pic:()=>`<div style="max-width:13rem">${strip('base',[0,3,2],{r:22,gap:10,aria:'A codon of three bases'})}</div><p class="legend" style="margin:.4rem 0 0">Three places, four bases available for each.</p>`,
+  rev:()=>slotRow([0,1,2].map(()=>({pic:strip('base',[0],{r:11,gap:3}),n:4})),'64')+'<p style="margin:.4rem 0 0">4 × 4 × 4 = <b>64</b>. Sixty-four codons is comfortably more than the twenty amino acids that have to be named, which is the fact that makes a four-letter alphabet sufficient.</p>'},
+ {q:'Levene thought the blocks repeat in a fixed order all the way along the molecule. Why did that make DNA look unable to carry inherited information?',
+  opts:['DNA molecules are too small to hold a message','Something that repeats unchanged can only be one thing, so it says nothing','DNA is found only in the nucleus','Proteins are heavier than DNA'],right:1,
+  pic:()=>`<div id="q5pic"></div>`,
+  rev:()=>'<p style="margin:0">A message needs choices. If every stretch of four bases must be the same block in the same order, there is nothing left to choose and every molecule of a given length is identical. Information lives in what could have been otherwise, which is why a chain that repeats carries as little as a line of the letter A repeated across a page.</p>'}];
+$('#quiz').innerHTML=QS.map((q,i)=>`<div class="quiz" data-q="${i}">
+  <p class="qhead">${i+1}. ${q.q}</p>
+  <div class="qbody"><div class="qpic">${q.pic()}</div>
+  <div class="opts">${q.opts.map((o,j)=>`<button class="opt" data-j="${j}"><span class="dot"></span><span>${o}</span></button>`).join('')}</div></div>
+  <p class="verdict" aria-live="polite"></p>
+  <div class="reveal" hidden>${q.rev()}</div></div>`).join('');
+$('#q5pic').innerHTML=`<div class="legend" style="margin:0 0 .2rem">repeating</div>${strip('base',[0,1,2,3,0,1,2,3,0,1,2,3],{r:11,gap:4})}<div class="legend" style="margin:.5rem 0 .2rem">free</div>${strip('base',[3,3,0,2,1,0,0,3,2,1,3,1],{r:11,gap:4})}`;
+$('#quiz').addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;
+  const box=b.closest('.quiz'),q=QS[+box.dataset.q],j=+b.dataset.j;
+  if(box.querySelector('.opt[disabled]')&&b.classList.contains('right'))return;
+  const good=j===q.right;
+  b.classList.add(good?'right':'wrong');
+  box.querySelector('.verdict').innerHTML=good?'<span class="ok">That is correct.</span>':'<span class="bad">Not that one.</span> Try again, or work the arithmetic through on paper first.';
+  if(good){$$('.opt',box).forEach(o=>{o.disabled=true;if(+o.dataset.j!==j)o.classList.remove('wrong')});box.querySelector('.reveal').hidden=false}});
+const CH=[['Human',30.9,29.4,19.9,19.8],['Yeast',31.3,32.9,18.7,17.1],['E. coli',24.7,23.6,26.0,25.7],['Sea urchin',32.8,32.1,17.7,17.3]];
+$('#chargaff').innerHTML=`<div class="cmp" style="grid-template-columns:6.5rem 1fr;min-width:19rem">${CH.map(([nm,...v])=>
+ `<div>${nm.startsWith('E.')?'<i>E. coli</i>':nm}</div><div style="display:flex;gap:2px">${v.map((x,i)=>
+ `<div class="cbar" style="flex:${x};background:${BCOL[[0,3,2,1][i]]};justify-content:center;padding:0">${BASE[[0,3,2,1][i]]} ${x}</div>`).join('')}</div>`).join('')}</div>`;
+
+/* ---------- 3. counting machine ---------- */
+const AMINO=['Ala','Arg','Asn','Asp','Cys','Gln','Glu','Gly','His','Ile','Leu','Lys','Met','Phe','Pro','Ser','Thr','Trp','Tyr','Val'];
+const ACL={Ala:0,Gly:0,Val:0,Leu:0,Ile:0,Met:0,Phe:0,Trp:0,Pro:0,Ser:1,Thr:1,Cys:1,Tyr:1,Asn:1,Gln:1,Lys:2,Arg:2,His:2,Asp:3,Glu:3};
+const ACOL=['var(--bG)','var(--bC)','var(--bT)','var(--bA)'];
+const POOL={base:{n:4,nm:'bases'},block:{n:24,nm:'blocks'},amino:{n:20,nm:'amino acids'}};
+function item(pool,i,r){
+  if(pool==='base')return strip('base',[i],{r,gap:3});
+  if(pool==='block')return strip('base',P24[i],{r:r*.62,gap:2});
+  const w=r*2.9,h=r*1.7;
+  return `<svg viewBox="0 0 ${w} ${h}"><rect x="1" y="1" width="${w-2}" height="${h-2}" rx="${r*.3}" style="fill:${ACOL[ACL[AMINO[i]]]};opacity:.9"/><text x="${w/2}" y="${h/2}" text-anchor="middle" dominant-baseline="central" style="font:600 ${r*.72}px var(--sans);fill:#fff;stroke:rgba(0,0,0,.35);stroke-width:${r*.06}px;paint-order:stroke">${AMINO[i]}</text></svg>`}
+const rowOf=(pool,idxs,r)=>`<div style="display:flex;gap:2px;align-items:center">${idxs.map(i=>item(pool,i,r)).join('')}</div>`;
+function fact(n){let x=1n;for(let i=2n;i<=BigInt(n);i++)x*=i;return x}
+function nPr(n,r){if(r>n)return 0n;let x=1n;for(let i=0;i<r;i++)x*=BigInt(n-i);return x}
+function nCr(n,r){if(r>n||r<0)return 0n;r=Math.min(r,n-r);let x=1n;for(let i=1;i<=r;i++)x=x*BigInt(n-r+i)/BigInt(i);return x}
+const fmt=v=>{const s=v.toString();return s.length<=15?Number(s).toLocaleString('en-GB'):(s[0]+'.'+s.slice(1,3)+' × 10<sup>'+(s.length-1)+'</sup>')};
+const C3={pool:'base',r:3,rule:'A'};
+const RULES=[
+ {k:'A',nm:'Order matters, repeats allowed',ph:'order matters and repeats are allowed',val:(n,r)=>BigInt(n)**BigInt(r),fo:(n,r)=>Array(r).fill(n).join(' × ')},
+ {k:'B',nm:'Order matters, no repeats',ph:'order matters and nothing repeats',val:(n,r)=>nPr(n,r),fo:(n,r)=>r>n?'impossible':[...Array(r).keys()].map(i=>n-i).join(' × ')},
+ {k:'C',nm:'Order does not matter, no repeats',ph:'order does not matter and nothing repeats',val:(n,r)=>nCr(n,r),fo:(n,r)=>r>n?'impossible':`C(${n}, ${r})`},
+ {k:'D',nm:'Order does not matter, repeats allowed',ph:'order does not matter and repeats are allowed',val:(n,r)=>nCr(n+r-1,r),fo:(n,r)=>`C(${n+r-1}, ${r})`}];
+function enumerate(rule,n,r,cap){const out=[];
+  if(rule==='A'){(function go(a){if(out.length>cap)return;if(a.length===r){out.push(a);return}for(let i=0;i<n;i++)go(a.concat(i))})([])}
+  else if(rule==='B'){(function go(a,used){if(out.length>cap)return;if(a.length===r){out.push(a);return}for(let i=0;i<n;i++)if(!used.has(i)){used.add(i);go(a.concat(i),used);used.delete(i)}})([],new Set())}
+  else if(rule==='C'){(function go(a,s){if(out.length>cap)return;if(a.length===r){out.push(a);return}for(let i=s;i<n;i++)go(a.concat(i),i+1)})([],0)}
+  else{(function go(a,s){if(out.length>cap)return;if(a.length===r){out.push(a);return}for(let i=s;i<n;i++)go(a.concat(i),i)})([],0)}
+  return out}
+function drawC3(){
+  const n=POOL[C3.pool].n,r=C3.r;$('#rrv').textContent=r;
+  $('#rules').innerHTML=RULES.map(R=>{const v=R.val(n,r);
+    return `<button class="rule" data-k="${R.k}" aria-pressed="${C3.rule===R.k}"><span class="nm">${R.nm}</span><span class="fo">${R.fo(n,r)}</span><span class="vl">${v===0n?'0':fmt(v)}</span></button>`}).join('');
+  const R=RULES.find(x=>x.k===C3.rule),v=R.val(n,r);
+  $('#pic').innerHTML=`<p style="margin:.6rem 0 .3rem">Choosing <b>${r}</b> from <b>${n}</b> ${POOL[C3.pool].nm}, where <b>${R.ph}</b>, gives <b class="gold">${v===0n?'0':fmt(v)}</b>.</p>`;
+  const cap=128,big=v>3000n;
+  if(big||v===0n){$('#gal').innerHTML='';$('#galnote').innerHTML=v===0n?`There are not enough ${POOL[C3.pool].nm} to fill ${r} places without repeating one.`:`Too many to draw. The gallery appears when there are three thousand or fewer.`;return}
+  const list=enumerate(C3.rule,n,r,cap);
+  const sz=C3.pool==='amino'?9:(C3.pool==='block'?8:10);
+  $('#gal').innerHTML=list.slice(0,cap).map(a=>`<div class="it">${rowOf(C3.pool,a,sz)}</div>`).join('');
+  $('#galnote').innerHTML=Number(v)>cap?`Showing the first ${cap} of ${fmt(v)}.`:`All ${fmt(v)} of them.`}
+$('#rr').addEventListener('input',e=>{C3.r=+e.target.value;drawC3()});
+$('#pool').addEventListener('change',e=>{C3.pool=e.target.value;drawC3()});
+$('#rules').addEventListener('click',e=>{const b=e.target.closest('.rule');if(!b)return;C3.rule=b.dataset.k;drawC3()});
+$$('[data-pre]').forEach(b=>b.onclick=()=>{const [p,r]=b.dataset.pre.split(',');C3.pool=p;C3.r=+r;C3.rule=p==='base'&&+r===4?'B':'A';
+  $('#pool').value=p;$('#rr').value=r;drawC3()});
+drawC3();
+
+/* ---------- 4. information ---------- */
+let FREE=[];
+function reroll(){FREE=Array.from({length:60},()=>rnd(4));drawC4()}
+function drawC4(){
+  const L=+$('#clen').value;$('#clenv').textContent=L;
+  const fixed=Array.from({length:L},(_,i)=>i%4);
+  const r=L>40?7:(L>24?9:11);
+  $('#chain-fixed').innerHTML=strip('base',fixed,{r,gap:3,aria:'A chain in which the block A C G T repeats'});
+  $('#chain-free').innerHTML=strip('base',FREE.slice(0,L),{r,gap:3,aria:'A chain of bases in no particular order'});
+  const tot=4n**BigInt(L);
+  $('#n-fixed').innerHTML=`Different molecules of this length: <b class="gold">1</b>. Allowing any of the twenty-four blocks to be the repeating unit still gives only <b>24</b>, however long the chain grows.`;
+  $('#n-free').innerHTML=`Different molecules of this length: 4<sup>${L}</sup> = <b class="gold">${fmt(tot)}</b>, a number with <b>${tot.toString().length}</b> digits.`}
+$('#clen').addEventListener('input',drawC4);$('#reroll').onclick=reroll;reroll();
+function drawCmp(){
+  const L=+$('#plen').value;$('#plenv').textContent=L;
+  const d20=Math.floor(L*Math.log10(20))+1,d64=Math.floor(L*Math.log10(64))+1,m=Math.max(d20,d64);
+  $('#cmp').innerHTML=`<div>Protein chains<br><span class="legend" style="margin:0">${L} amino acids</span></div>
+   <div class="cbar" style="width:${100*d20/m}%;background:var(--teal)">20<sup>${L}</sup>, ${d20} digits</div>
+   <div>Gene sequences<br><span class="legend" style="margin:0">${3*L} bases</span></div>
+   <div class="cbar" style="width:${100*d64/m}%;background:var(--gold)">4<sup>${3*L}</sup>&nbsp;=&nbsp;64<sup>${L}</sup>, ${d64} digits</div>`;
+  $('#cmp-note').innerHTML=`A protein of ${L} amino acids needs a gene of ${3*L} bases. Because 4<sup>3</sup> = 64 is larger than 20, the gene has more possible sequences than the protein it describes, by a factor of about 10<sup>${d64-d20}</sup>. A four-letter alphabet read in threes is richer than a twenty-letter alphabet read one at a time.`}
+$('#plen').addEventListener('input',drawCmp);drawCmp();
+</script>
+</body>
+</html>
