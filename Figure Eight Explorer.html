@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Figure Eight Explorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a geometer's working plate, calm and exact, McMurmerings dark editorial.
+   IDEA: one engraved plate where a single line through (-1,0) is traced across circle, hyperbola and figure eight.
+   PICTURE: the plate itself, live, with the eight-hour clock beside the arithmetic.
+   COLOUR and TYPE: ink navy ground with gold accent; teal lemniscate, orange hyperbola, violet pencil; Cormorant Garamond titles, IBM Plex Sans text.
+   LAYOUT: plate and readouts first, then tree, clock, primes, unit slopes, Euler. */
+:root{color-scheme:light dark;--bg:light-dark(#fbfaf6,#0e1520);--panel:light-dark(#ffffff,#152033);--ink:light-dark(#17233a,#e8e4d8);--mute:light-dark(#5d6b7e,#9aa6b6);--line:light-dark(#d9dde3,#2a3a52);--gold:light-dark(#9a7414,#d4b04a);--teal:light-dark(#00747b,#3fb8b0);--orange:light-dark(#c25e00,#f08a2c);--violet:light-dark(#5f4592,#a78bdb);--red:light-dark(#a8323f,#e0707b);--soft:light-dark(#eef4f5,#1b2a40)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+h1,h2{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.08;text-wrap:balance;margin:0 0 .35em}
+h1{font-size:clamp(32px,4.4vw,50px)}h2{font-size:clamp(26px,3vw,34px)}
+.band{padding:clamp(24px,3.5vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mute{color:var(--mute)}.gold{color:var(--gold)}a{color:var(--teal)}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.scroll{overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header.band{background:var(--panel);border-bottom:1px solid var(--line);padding-bottom:20px}
+.top{display:flex;gap:16px;align-items:flex-start;justify-content:space-between}
+.kick{font-size:13px;color:var(--gold);font-weight:600;margin-bottom:6px}
+.lede{max-width:70ch;margin:0}
+.gear{position:relative}
+.gear>button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);cursor:pointer;font-size:20px}
+.menu{position:absolute;right:0;top:52px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px;z-index:5;width:190px;box-shadow:0 8px 24px rgba(0,0,0,.18)}
+.menu[hidden]{display:none}
+.menu label{display:flex;gap:10px;align-items:center;min-height:36px;cursor:pointer}
+</style>
+<header class="band">
+ <div class="wrap top">
+  <div>
+   <div class="kick">McMurmerings · interactive companion</div>
+   <h1>Rational points on the figure eight</h1>
+   <p class="lede mute">Choose a slope through (−1, 0). One line finds a Pythagorean triple on the circle and a rational point on the hyperbola; inversion carries that point onto the lemniscate, whose denominator lands at hour 1 on the eight-hour clock while Euler's numbers sit at hour 3.</p>
+  </div>
+  <div class="gear">
+   <button id="gearBtn" aria-label="Settings" aria-expanded="false">⚙</button>
+   <div class="menu" id="menu" hidden>
+    <div class="mute" style="font-size:13px;margin-bottom:4px">Appearance</div>
+    <label><input type="radio" name="th" value="auto" checked> Follow system</label>
+    <label><input type="radio" name="th" value="light"> Light</label>
+    <label><input type="radio" name="th" value="dark"> Dark</label>
+   </div>
+  </div>
+ </div>
+</header>
+
+<style>
+.plate{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px;align-items:start}
+.fig{position:relative;min-height:380px;background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0 0 14px}
+.ctl input[type=number]{width:76px;height:44px;padding:0 8px;border:1px solid var(--line);border-radius:8px;background:var(--panel);font-size:16px}
+.btn{min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--panel);cursor:pointer}
+.btn:hover{border-color:var(--gold)}
+.big{font-family:"Cormorant Garamond",Georgia,serif;font-size:clamp(30px,3.4vw,40px);line-height:1.1}
+table.rd{width:100%;border-collapse:collapse;font-size:15px}
+table.rd td{padding:7px 4px;border-bottom:1px solid var(--line);vertical-align:top}
+table.rd td:first-child{color:var(--mute);width:42%}
+.f{white-space:nowrap}
+.pill{display:inline-block;padding:1px 8px;border-radius:999px;font-size:13px;border:1px solid var(--line);margin:2px 4px 2px 0}
+.p1{background:color-mix(in srgb,var(--teal) 18%,transparent);border-color:var(--teal)}
+.note{font-size:14px;color:var(--mute);margin-top:10px}
+@media(max-width:860px){.plate{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band">
+ <div class="wrap plate">
+  <div>
+   <div class="ctl">
+    <label>p <input type="number" id="pIn" min="1" max="99" value="1"></label>
+    <label>q <input type="number" id="qIn" min="2" max="99" value="3"></label>
+    <button class="btn" id="prevF">◀ Farey</button>
+    <button class="btn" id="nextF">Farey ▶</button>
+    <span class="mute" style="font-size:14px">stepping through F<sub>12</sub></span>
+   </div>
+   <div class="fig" id="plateFig"><svg id="plate" role="img" aria-label="Circle, hyperbola and lemniscate with the chosen pencil line"></svg></div>
+   <p class="note">The solid violet line is the pencil from (−1, 0): it meets the circle at C and the hyperbola at H. The dashed ray from the node runs through H and the lemniscate point L, because inversion slides H along its own ray to distance 1/|OH|.</p>
+  </div>
+  <div>
+   <div class="mute" style="font-size:14px">slope m</div>
+   <div class="big" id="mBig">1/3</div>
+   <table class="rd" id="rd"></table>
+  </div>
+ </div>
+</section>
+
+<style>
+.tree{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:8px}
+.tree svg{display:block;width:100%;min-width:760px;height:auto}
+.tree text{cursor:pointer}
+.legend{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;margin-top:10px}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+</style>
+<section class="band" style="padding-top:0">
+ <div class="wrap">
+  <h2>The slopes in order: the Stern–Brocot tree</h2>
+  <p class="mute" style="max-width:72ch">Each fraction is the mediant of its neighbours, so reading left to right gives the Farey order. Click a node to load it. Orange labels mark slopes with p and q both odd, which repeat an earlier triangle with its legs swapped but still give a new lemniscate point.</p>
+  <div class="tree scroll"><svg id="tree" viewBox="0 0 1000 300"></svg></div>
+  <div class="legend"><span><span class="sw" style="background:var(--teal)"></span>lemniscate denominator prime</span><span><span class="sw" style="background:var(--line)"></span>composite</span><span><span class="sw" style="border:2px solid var(--gold)"></span>divisible by 17</span><span style="color:var(--orange)">orange: both odd</span></div>
+ </div>
+</section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);gap:28px;align-items:start}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.clockwrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:18px;align-items:center}
+#clock{width:100%;height:auto}
+table.t4{width:100%;border-collapse:collapse;font-size:15px}
+table.t4 th,table.t4 td{padding:6px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.t4 tr.on td{background:color-mix(in srgb,var(--gold) 16%,transparent)}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin-bottom:12px}
+.seg button{min-height:44px;padding:0 14px;border:0;background:transparent;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--gold);color:var(--bg)}
+@media(max-width:900px){.two,.clockwrap{grid-template-columns:minmax(0,1fr)}#clock{max-width:260px}}
+</style>
+<section class="band" style="background:var(--soft)">
+ <div class="wrap two">
+  <div>
+   <h2>The eight-hour clock</h2>
+   <p class="mute">Squares land only on hours 0, 1 and 4, and every odd square on hour 1. In a² + 2t with a odd, the hour is fixed by t mod 4.</p>
+   <div class="seg" role="group" aria-label="Clock mode">
+    <button id="modeL" aria-pressed="true">Lemniscate denominator</button>
+    <button id="modeE" aria-pressed="false">Euler's N</button>
+   </div>
+   <div class="clockwrap">
+    <svg id="clock" viewBox="0 0 260 260" role="img" aria-label="Eight-hour clock"></svg>
+    <div id="clockTxt"></div>
+   </div>
+  </div>
+  <div class="card">
+   <table class="t4" id="t4">
+    <thead><tr><th>t mod 4</th><th>2t mod 8</th><th>a² + 2t mod 8</th><th>who lives there</th></tr></thead>
+    <tbody>
+     <tr data-r="0"><td>0</td><td>0</td><td>1</td><td>lemniscate denominators, t an even square</td></tr>
+     <tr data-r="1"><td>1</td><td>2</td><td>3</td><td>Euler's class, t a prime ≡ 1 mod 4</td></tr>
+     <tr data-r="2"><td>2</td><td>4</td><td>5</td><td>only t = 2 can be prime</td></tr>
+     <tr data-r="3"><td>3</td><td>6</td><td>7</td><td>Euler's neighbouring class, t a prime ≡ 3 mod 4</td></tr>
+    </tbody>
+   </table>
+   <div id="eulerBox" hidden style="margin-top:16px">
+    <div class="ctl"><label>N <input type="number" id="nIn" value="35" min="11" step="8" style="width:110px"></label><span class="mute" style="font-size:14px">N ≡ 3 mod 8, up to 2,000,000</span></div>
+    <div id="eulerOut"></div>
+   </div>
+  </div>
+ </div>
+</section>
+
+<style>
+table.fm{width:100%;border-collapse:collapse;font-size:15px}
+table.fm th,table.fm td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.ok{color:var(--teal);font-weight:600}.no{color:var(--mute)}
+</style>
+<section class="band">
+ <div class="wrap two">
+  <div>
+   <h2>Why only primes 8k + 1</h2>
+   <p class="mute">The denominator wears three disguises at once, and each one asks something of a prime that divides it. Being a sum of two squares forces ℓ ≡ 1 mod 4; the minus-twice-a-square form forces 2 to be a square, so ℓ ≡ ±1 mod 8; together, ℓ ≡ 1 mod 8.</p>
+   <div class="card" id="disg"></div>
+  </div>
+  <div>
+   <h2 style="font-size:clamp(22px,2.4vw,28px)">Each prime factor, tested three ways</h2>
+   <div class="scroll"><table class="fm" id="fm"></table></div>
+   <p class="note">For comparison, hour-3 primes such as 11 and 19 pass only x² + 2y², hour-5 primes such as 13 only x² + y², and hour-7 primes such as 23 only x² − 2y².</p>
+  </div>
+ </div>
+</section>
+
+<style>
+.strip{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.cell{border:1px solid var(--line);border-radius:8px;padding:8px 10px;background:var(--panel);cursor:pointer;text-align:left;min-height:44px}
+.cell b{font-weight:600}
+.cell.pr{border-left:4px solid var(--teal)}
+.cell.s17{outline:2px solid var(--gold);outline-offset:-2px}
+.cell small{display:block;color:var(--mute);font-size:13px}
+</style>
+<section class="band" style="background:var(--soft)">
+ <div class="wrap">
+  <h2>Unit slopes 1/q, the left edge of the tree</h2>
+  <p class="mute" style="max-width:72ch">The first five denominators are prime, and the run breaks at q = 6. A teal edge marks a prime; a gold frame marks a multiple of 17, which happens exactly when q leaves remainder 3, 6, 11 or 14 on division by 17. Whether these primes go on for ever is open.</p>
+  <div class="strip" id="strip"></div>
+ </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);text-align:center;font-size:13px;color:var(--mute);padding:22px 16px}
+</style>
+<footer>
+ Companion to <em>Rational Points on the Figure Eight</em> and <a href="https://leelemacjames.github.io/gamma_andpartitions.pdf">From the Lemniscate to Gamma, and Back</a>; see also <a href="https://leelemacjames.github.io/euler_8n3_spirals.html">the Euler spirals</a> and <a href="https://leelemacjames.github.io/pythagoreanTriples/">triples from the unit circle</a>.<br>
+ Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames
+</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const gcd=(a,b)=>{a=Math.abs(a);b=Math.abs(b);while(b){[a,b]=[b,a%b]}return a};
+const fr=(n,d)=>{const g=gcd(n,d)||1;n/=g;d/=g;return d===1?`${n}`:`${n}/${d}`};
+const isSq=n=>{if(n<0)return false;const r=Math.round(Math.sqrt(n));return r*r===n};
+const factor=n=>{const out=[];for(let d=2;d*d<=n;d++){let e=0;while(n%d===0){n/=d;e++}if(e)out.push([d,e])}if(n>1)out.push([n,1]);return out};
+const isPrime=n=>n>1&&factor(n).length===1&&factor(n)[0][1]===1;
+const fstr=fs=>fs.map(([p,e])=>e>1?`${p}<sup>${e}</sup>`:`${p}`).join(' · ');
+
+// the whole construction for a slope p/q
+function build(p,q){
+ const A=q*q-p*p,B=2*p*q,C=q*q+p*p,g=gcd(gcd(A,B),C);
+ const D=q**4+6*p*p*q*q+p**4;
+ const xn=q**4-p**4,yn=2*p*q*(q*q-p*p),gL=gcd(gcd(xn,yn),D);
+ const den=D/gL;
+ const kn=2*p*q,kd=q*q+p*p,gk=gcd(kn,kd);
+ const odd=(p%2===1&&q%2===1);
+ const hA=odd?p*q:q*q-p*p, hB=odd?(q*q-p*p)/4:2*p*q; // den = hA^2 + 2 hB^2
+ return {p,q,A,B,C,g,tri:[A/g,B/g,C/g],D,den,L:[xn/gL,yn/gL],k:[kn/gk,kd/gk],
+  H:[C/(q*q-p*p),B/(q*q-p*p)],Cpt:[A/C,B/C],odd,hA,hB,fac:factor(den)};
+}
+
+let cur={p:1,q:3},mode='L';
+
+// ---- plate
+function drawPlate(){
+ const s=$('plate'),W=s.clientWidth,H=s.clientHeight;if(!W)return;
+ const b=build(cur.p,cur.q),cs=getComputedStyle(document.documentElement);
+ const col=v=>cs.getPropertyValue(v).trim();
+ const x0=-1.35,x1=2.45,y0=-1.05,y1=1.6,sc=Math.min(W/(x1-x0),H/(y1-y0));
+ const ox=(W-(x1-x0)*sc)/2-x0*sc,oy=(H-(y1-y0)*sc)/2+y1*sc;
+ const X=x=>ox+x*sc,Y=y=>oy-y*sc;
+ let lem='';for(const sgn of[1,-1]){let d='';for(let i=0;i<=160;i++){const t=-Math.PI/4+i*Math.PI/320,r=Math.sqrt(Math.max(0,Math.cos(2*t)));d+=(i?'L':'M')+X(sgn*r*Math.cos(t)).toFixed(1)+','+Y(r*Math.sin(t)).toFixed(1)}lem+=`<path d="${d}" fill="none" stroke="${col('--teal')}" stroke-width="2.6"/>`}
+ let hy='';for(const sgn of[1,-1]){let d='';for(let i=0;i<=120;i++){const u=-1.6+i*3.2/120;d+=(i?'L':'M')+X(sgn*Math.cosh(u)).toFixed(1)+','+Y(Math.sinh(u)).toFixed(1)}hy+=`<path d="${d}" fill="none" stroke="${col('--orange')}" stroke-width="${sgn>0?2.4:1.2}" opacity="${sgn>0?1:.45}"/>`}
+ const m=b.p/b.q,[hx,hyv]=b.H,[lx,ly]=b.L.map(v=>v/b.den),[cx,cy]=b.Cpt;
+ const xe=x1,ye=m*(xe+1);
+ const inView=hx<x1-0.05&&hyv<y1-0.05;
+ const rayEnd=inView?[hx,hyv]:(()=>{const k=hyv/hx;const t=Math.min(x1/1,y1/k);return [t,k*t]})();
+ const dot=(x,y,c,lab,dx,dy)=>`<circle cx="${X(x)}" cy="${Y(y)}" r="5" fill="${c}"/><text x="${X(x)+dx}" y="${Y(y)+dy}" fill="${c}" font-size="15" font-weight="600">${lab}</text>`;
+ s.innerHTML=`<line x1="${X(x0)}" y1="${Y(0)}" x2="${X(x1)}" y2="${Y(0)}" stroke="${col('--line')}"/><line x1="${X(0)}" y1="${Y(y0)}" x2="${X(0)}" y2="${Y(y1)}" stroke="${col('--line')}"/>
+ <circle cx="${X(0)}" cy="${Y(0)}" r="${sc}" fill="none" stroke="${col('--mute')}" stroke-width="1" opacity=".6"/>
+ <line x1="${X(-1)}" y1="${Y(-1)}" x2="${X(1.6)}" y2="${Y(1.6)}" stroke="${col('--mute')}" stroke-dasharray="2 4" opacity=".6"/><line x1="${X(-1)}" y1="${Y(1)}" x2="${X(1.05)}" y2="${Y(-1.05)}" stroke="${col('--mute')}" stroke-dasharray="2 4" opacity=".6"/>
+ ${hy}${lem}
+ <line x1="${X(-1)}" y1="${Y(0)}" x2="${X(xe)}" y2="${Y(ye)}" stroke="${col('--violet')}" stroke-width="2"/>
+ <line x1="${X(0)}" y1="${Y(0)}" x2="${X(rayEnd[0])}" y2="${Y(rayEnd[1])}" stroke="${col('--violet')}" stroke-width="2" stroke-dasharray="7 5"/>
+ <circle cx="${X(-1)}" cy="${Y(0)}" r="5" fill="${col('--ink')}"/><text x="${X(-1)-6}" y="${Y(0)+20}" fill="${col('--ink')}" font-size="14" text-anchor="end">(−1, 0)</text>
+ ${dot(cx,cy,col('--mute'),'C',-18,-8)}
+ ${inView?dot(hx,hyv,col('--orange'),'H',9,-8):`<text x="${X(rayEnd[0])-8}" y="${Y(rayEnd[1])+18}" fill="${col('--orange')}" font-size="14" text-anchor="end">H beyond the plate →</text>`}
+ ${dot(lx,ly,col('--teal'),'L',-6,22)}`;
+}
+
+// ---- readouts
+function readouts(){
+ const b=build(cur.p,cur.q);
+ $('mBig').textContent=`${b.p}/${b.q}`;
+ const sumsq=b.den;
+ const bg=(a,c)=>{while(c){[a,c]=[c,a%c]}return a};const r2n=BigInt(b.L[0])**2n+BigInt(b.L[1])**2n,r2d=BigInt(b.den)**2n,gr=bg(r2n,r2d);const r2=(gr===r2d?`${r2n/gr}`:`${(r2n/gr).toLocaleString('en-GB')}/${(r2d/gr).toLocaleString('en-GB')}`);
+ const rows=[
+  ['circle point C',`<span class="f">(${fr(b.A,b.C)}, ${fr(b.B,b.C)})</span>`],
+  ['primitive triple',`(${b.tri.join(', ')})${b.odd?' <span style="color:var(--orange)">· repeats slope '+fr(b.q-b.p,b.q+b.p)+' with legs swapped</span>':''}`],
+  ['hyperbola point H = (γ, γβ)',`<span class="f">(${fr(b.C,b.A)}, ${fr(b.B,b.A)})</span>, speed β = ${fr(b.B,b.C)}`],
+  ['node slope k = Y/X',`${b.k[0]}/${b.k[1]}`],
+  ['lemniscate point L',`<span class="f">(${fr(b.L[0],b.den)}, ${fr(b.L[1],b.den)})</span>`],
+  ['denominator',`<b>${b.den.toLocaleString('en-GB')}</b> = ${b.hA}² + 2·${b.hB}²`],
+  ['prime factors',b.fac.map(([p,e])=>`<span class="pill p1">${e>1?p+'<sup>'+e+'</sup>':p} ≡ ${p%8} mod 8</span>`).join('')],
+  ['distance² from the node',`${r2} <span class="mute">· not a square, as Fermat's descent requires</span>`]
+ ];
+ $('rd').innerHTML=rows.map(([a,c])=>`<tr><td>${a}</td><td>${c}</td></tr>`).join('');
+ // disguises
+ const P=b.p,Q=b.q;
+ $('disg').innerHTML=`<div class="mute" style="font-size:14px">For m = ${P}/${Q}, before cancelling:</div>
+ <div style="font-size:17px;line-height:2">${b.D.toLocaleString('en-GB')} = ${Q*Q+P*P}² + ${2*P*Q}²<br>
+ = ${Math.abs(Q*Q-P*P)}² + 2·${2*P*Q}²<br>= ${Q*Q+3*P*P}² − 2·${2*P*P}²</div>
+ ${b.D!==b.den?`<div class="note">Here p and q are both odd, so a factor of ${b.D/b.den} cancels and the denominator is ${b.den.toLocaleString('en-GB')} = ${b.hA}² + 2·${b.hB}².</div>`:''}`;
+ // forms table
+ const rep2=l=>{for(let x=0;x*x<=l;x++)if(isSq(l-x*x)){const y=Math.round(Math.sqrt(l-x*x));if(y>=x)return`${x}² + ${y}²`}return null};
+ const repP2=l=>{for(let y=1;2*y*y<l;y++)if(isSq(l-2*y*y))return`${Math.round(Math.sqrt(l-2*y*y))}² + 2·${y}²`;return null};
+ const repM2=l=>{for(let y=1;y<=Math.sqrt(2*l)+2;y++)if(isSq(l+2*y*y))return`${Math.round(Math.sqrt(l+2*y*y))}² − 2·${y}²`;return null};
+ const cell=v=>v?`<span class="ok">${v}</span>`:'<span class="no">none</span>';
+ $('fm').innerHTML=`<thead><tr><th>prime ℓ</th><th>ℓ mod 8</th><th>x² + y²</th><th>x² + 2y²</th><th>x² − 2y²</th></tr></thead><tbody>`+
+  b.fac.map(([l])=>`<tr><td><b>${l}</b></td><td>${l%8}</td><td>${cell(rep2(l))}</td><td>${cell(repP2(l))}</td><td>${cell(repM2(l))}</td></tr>`).join('')+'</tbody>';
+ clock();
+}
+
+// ---- clock
+function clock(){
+ const cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim();
+ let hour,txt,row;
+ if(mode==='L'){const b=build(cur.p,cur.q);hour=b.den%8;row=0;
+  txt=`<div class="big">${b.den.toLocaleString('en-GB')}</div><div>= ${b.hA}² + 2·${b.hB}²</div><div class="note">${b.hA}² sits at hour 1 and t = ${b.hB}² is a multiple of 4, so 2t adds a whole number of turns: the denominator stays at hour ${hour}.</div>`;}
+ else{const N=+$('nIn').value;hour=((N%8)+8)%8;row=1;txt=eulerTxt(N);}
+ [...document.querySelectorAll('#t4 tbody tr')].forEach(r=>r.classList.toggle('on',+r.dataset.r===row));
+ const pts=[...Array(8)].map((_,i)=>{const a=(-90+45*i)*Math.PI/180;return[130+95*Math.cos(a),130+95*Math.sin(a)]});
+ $('clock').innerHTML=`<circle cx="130" cy="130" r="95" fill="none" stroke="${col('--line')}" stroke-width="2"/>`+
+  pts.map(([x,y],i)=>`${[0,1,4].includes(i)?`<circle cx="${x}" cy="${y}" r="17" fill="${col('--gold')}" opacity=".35"/>`:''}${i===hour?`<circle cx="${x}" cy="${y}" r="21" fill="none" stroke="${col(mode==='L'?'--teal':'--violet')}" stroke-width="3"/>`:''}<text x="${x}" y="${y+6}" text-anchor="middle" font-size="18" font-weight="600" fill="${col('--ink')}">${i}</text>`).join('')+
+  `<text x="130" y="126" text-anchor="middle" font-size="13" fill="${col('--mute')}">gold: squares</text><text x="130" y="144" text-anchor="middle" font-size="13" fill="${col('--mute')}">ring: this number</text>`;
+ $('clockTxt').innerHTML=txt;
+}
+function eulerTxt(N){
+ const out=$('eulerOut');
+ if(!(N>=11&&N%8===3&&N<=2e6)){out.innerHTML='<p class="note">Enter a number at hour 3, such as 35, 99 or 1003.</p>';return '<div class="note">Waiting for an N ≡ 3 mod 8.</div>'}
+ const reps=[];for(let a=1;a*a<N;a+=2){const p=(N-a*a)/2;if(isPrime(p))reps.push([a,p])}
+ const two=p=>{for(let x=1;x*x<p;x++)if(isSq(p-x*x))return[x,Math.round(Math.sqrt(p-x*x))];return null};
+ out.innerHTML=`<p><b>ρ(${N}) = ${reps.length}</b>${reps.length?'':' <span style="color:var(--red)">no representation: a counterexample</span>'}</p><div class="scroll"><table class="fm"><thead><tr><th>a² + 2p</th><th>p mod 8</th><th>p = x² + y²</th><th>three odd squares</th></tr></thead><tbody>`+
+  reps.slice(0,40).map(([a,p])=>{const [x,y]=two(p);return`<tr><td>${a}² + 2·${p}</td><td>${p%8}</td><td>${x}² + ${y}²</td><td>${a}² + ${x+y}² + ${Math.abs(x-y)}²</td></tr>`}).join('')+`</tbody></table></div>${reps.length>40?'<p class="note">First 40 shown.</p>':''}`;
+ return `<div class="big">${N.toLocaleString('en-GB')}</div><div class="note">Each a is odd, so a² sits at hour 1, and each prime p leaves remainder 1 on division by 4, so 2p adds two hours: N sits at hour 3.</div>`;
+}
+
+// ---- tree
+function tree(){
+ const cs=getComputedStyle(document.documentElement),col=v=>cs.getPropertyValue(v).trim();
+ const nodes=[];
+ const rec=(ln,ld,rn,rd,depth,xl,xr)=>{if(depth>5)return;const n=ln+rn,d=ld+rd,x=(xl+xr)/2,y=24+(depth-1)*63;nodes.push({n,d,x,y,depth});rec(ln,ld,n,d,depth+1,xl,x);rec(n,d,rn,rd,depth+1,x,xr)};
+ rec(0,1,1,1,1,0,1000);
+ const byKey=Object.fromEntries(nodes.map(o=>[o.n+'/'+o.d,o]));
+ let edges='';
+ const rec2=(ln,ld,rn,rd,depth)=>{if(depth>=5)return;const n=ln+rn,d=ld+rd,me=byKey[n+'/'+d];
+  for(const [a,b2] of[[ln+n,ld+d],[n+rn,d+rd]]){const c=byKey[a+'/'+b2];if(c)edges+=`<line x1="${me.x}" y1="${me.y+12}" x2="${c.x}" y2="${c.y-14}" stroke="${col('--line')}"/>`}
+  rec2(ln,ld,n,d,depth+1);rec2(n,d,rn,rd,depth+1)};
+ rec2(0,1,1,1,1);
+ $('tree').innerHTML=edges+nodes.map(o=>{const b=build(o.n,o.d),pr=b.fac.length===1&&b.fac[0][1]===1,s17=b.den%17===0,on=o.n===cur.p&&o.d===cur.q;
+  return `<g data-p="${o.n}" data-q="${o.d}" style="cursor:pointer"><circle cx="${o.x}" cy="${o.y}" r="${on?15:12}" fill="${pr?col('--teal'):col('--line')}" opacity="${pr?.28:.8}" stroke="${s17?col('--gold'):'none'}" stroke-width="2.5"/>${on?`<circle cx="${o.x}" cy="${o.y}" r="18" fill="none" stroke="${col('--violet')}" stroke-width="2"/>`:''}<text x="${o.x}" y="${o.y+5}" text-anchor="middle" font-size="${o.depth>4?12:14}" font-weight="600" fill="${b.odd?col('--orange'):col('--ink')}">${o.n}/${o.d}</text></g>`}).join('');
+}
+
+// ---- strip
+function strip(){
+ let h='';for(let q=2;q<=49;q++){const b=build(1,q),pr=b.fac.length===1&&b.fac[0][1]===1;
+  h+=`<button class="cell${pr?' pr':''}${b.den%17===0?' s17':''}" data-p="1" data-q="${q}"><b>1/${q}</b> → ${b.den.toLocaleString('en-GB')}<small>${pr?'prime':fstr(b.fac)}</small></button>`}
+ $('strip').innerHTML=h;
+}
+
+// ---- Farey F12
+const F=[];for(let d=2;d<=12;d++)for(let n=1;n<d;n++)if(gcd(n,d)===1)F.push([n,d]);F.sort((a,b)=>a[0]/a[1]-b[0]/b[1]);
+function step(dir){const v=cur.p/cur.q;let i=dir>0?F.findIndex(f=>f[0]/f[1]>v+1e-12):(()=>{let j=-1;F.forEach((f,k)=>{if(f[0]/f[1]<v-1e-12)j=k});return j})();if(i<0)i=dir>0?0:F.length-1;set(...F[i])}
+
+function set(p,q){
+ p=Math.round(p);q=Math.round(q);if(!(p>=1&&q>=2&&p<q&&q<=99))return;
+ const g=gcd(p,q);p/=g;q/=g;cur={p,q};$('pIn').value=p;$('qIn').value=q;
+ try{localStorage.setItem('fe-slope',p+'/'+q)}catch(e){}
+ readouts();drawPlate();tree();
+}
+function all(){readouts();drawPlate();tree();strip()}
+
+// events
+$('pIn').addEventListener('change',()=>set(+$('pIn').value,+$('qIn').value));
+$('qIn').addEventListener('change',()=>set(+$('pIn').value,+$('qIn').value));
+$('prevF').addEventListener('click',()=>step(-1));$('nextF').addEventListener('click',()=>step(1));
+$('tree').addEventListener('click',e=>{const g=e.target.closest('g[data-p]');if(g)set(+g.dataset.p,+g.dataset.q)});
+$('strip').addEventListener('click',e=>{const c=e.target.closest('[data-q]');if(c){set(1,+c.dataset.q);window.scrollTo({top:0,behavior:'smooth'})}});
+$('modeL').addEventListener('click',()=>{mode='L';$('modeL').setAttribute('aria-pressed','true');$('modeE').setAttribute('aria-pressed','false');$('eulerBox').hidden=true;clock()});
+$('modeE').addEventListener('click',()=>{mode='E';$('modeE').setAttribute('aria-pressed','true');$('modeL').setAttribute('aria-pressed','false');$('eulerBox').hidden=false;clock()});
+$('nIn').addEventListener('input',clock);
+$('gearBtn').addEventListener('click',()=>{const m=$('menu');m.hidden=!m.hidden;$('gearBtn').setAttribute('aria-expanded',String(!m.hidden))});
+document.addEventListener('click',e=>{if(!e.target.closest('.gear'))$('menu').hidden=true});
+const applyTheme=t=>{if(t==='auto')document.documentElement.removeAttribute('data-theme');else document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem('fe-theme',t)}catch(e){};all()};
+document.querySelectorAll('input[name=th]').forEach(r=>r.addEventListener('change',()=>applyTheme(r.value)));
+try{const t=localStorage.getItem('fe-theme');if(t){document.querySelector(`input[name=th][value=${t}]`).checked=true;if(t!=='auto')document.documentElement.setAttribute('data-theme',t)}
+ const s=localStorage.getItem('fe-slope');if(s){const[a,b]=s.split('/').map(Number);if(a>=1&&b>a&&b<=99)cur={p:a,q:b};$('pIn').value=cur.p;$('qIn').value=cur.q}}catch(e){}
+const plateRO=new ResizeObserver(drawPlate);plateRO.observe($('plate'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',all);
+all();
+}
+</script>
+</body>
+</html>
