@@ -1,0 +1,582 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sierpiński's Constant Explorer</title>
+<style>
+:root{
+  --bg:#fbfaf7;--panel:#ffffff;--ink:#16202b;--muted:#5d6b78;--rule:#dde3e8;--mist:#edf4f6;
+  --navy:#0c2d48;--teal:#00838c;--orange:#b85a00;--violet:#6b4c9a;--gold:#b8892b;--grid:#c9d2da;
+  --lamp:#e08a1e;--glow:rgba(224,138,30,.55);
+}
+[data-theme=dark]{
+  --bg:#0e151d;--panel:#141e29;--ink:#e7edf2;--muted:#9aa9b6;--rule:#26323f;--mist:#1a2733;
+  --navy:#9cc3e6;--teal:#3cc4cc;--orange:#f0a150;--violet:#b49ae0;--gold:#d9b25f;--grid:#3a4856;
+  --lamp:#ffb347;--glow:rgba(255,179,71,.6);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 "Source Sans 3","Segoe UI",system-ui,sans-serif}
+header{background:#0c2d48;color:#fff;padding:22px 28px 18px;position:relative}
+header .kicker{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#d9b25f}
+header h1{margin:4px 0 2px;font:600 28px/1.15 Georgia,"Times New Roman",serif}
+header p{margin:0;color:#c8d6e2;font-size:14px;max-width:820px}
+.settings{position:absolute;right:22px;top:20px}
+.settings button.gear{background:transparent;border:1px solid #3d5a75;color:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;font-size:15px}
+.menu{display:none;position:absolute;right:0;top:40px;background:var(--panel);color:var(--ink);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;min-width:200px;box-shadow:0 8px 24px rgba(0,0,0,.2);z-index:10}
+.menu.open{display:block}
+.menu label{display:flex;gap:8px;align-items:center;cursor:pointer;font-size:14px}
+nav{display:flex;flex-wrap:wrap;gap:4px;padding:10px 24px 0;background:var(--bg);border-bottom:1px solid var(--rule);position:sticky;top:0;z-index:5}
+nav button{background:none;border:none;border-bottom:3px solid transparent;color:var(--muted);padding:9px 12px;cursor:pointer;font-size:14px;font-weight:600}
+nav button.on{color:var(--navy);border-bottom-color:var(--gold)}
+nav button .n{color:var(--gold);margin-right:6px}
+main{max-width:1180px;margin:0 auto;padding:20px 24px 40px}
+section{display:none}section.on{display:block}
+.lead{font-size:15.5px;max-width:900px;margin:0 0 16px}
+.grid{display:grid;grid-template-columns:minmax(300px,1.05fr) minmax(300px,1fr);gap:20px}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.card{background:var(--panel);border:1px solid var(--rule);border-radius:12px;padding:14px 16px}
+.card h3{margin:0 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+canvas{width:100%;display:block;border-radius:8px}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin:6px 0 10px}
+.ctrl input[type=range]{flex:1;min-width:180px;accent-color:var(--teal)}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:8px;overflow:hidden}
+.seg button{background:var(--panel);color:var(--muted);border:none;padding:6px 11px;cursor:pointer;font-size:13px}
+.seg button.on{background:var(--navy);color:var(--bg)}
+.chip{display:inline-block;border:1px solid var(--rule);border-radius:999px;padding:2px 9px;margin:2px;font-size:13px;cursor:pointer;background:var(--panel);color:var(--ink)}
+.chip:hover{border-color:var(--teal)}
+table.read{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums;font-size:14px}
+table.read td{padding:4px 2px;border-bottom:1px solid var(--rule)}
+table.read td+td{text-align:right;font-family:"JetBrains Mono",Consolas,monospace}
+.big{font:600 22px/1.2 "JetBrains Mono",Consolas,monospace;color:var(--teal)}
+.note{color:var(--muted);font-size:13.5px}
+.formula{background:var(--mist);border-left:3px solid var(--gold);padding:8px 12px;border-radius:6px;font-family:Georgia,serif;font-size:15.5px;margin:8px 0}
+.dchip{display:inline-block;min-width:34px;text-align:center;padding:2px 6px;margin:2px;border-radius:6px;font:13px "JetBrains Mono",Consolas,monospace}
+.p1{background:rgba(0,131,140,.18);color:var(--teal)}.m1{background:rgba(184,90,0,.18);color:var(--orange)}.z0{background:var(--mist);color:var(--muted)}
+input[type=number]{width:110px;padding:5px 8px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);font-size:14px}
+footer{background:#0b1622;color:#c9d3dc;padding:22px 28px;margin-top:30px;border-top:3px solid #b8892b}
+footer .stamp{font:13px/1.5 Georgia,serif;letter-spacing:.04em;color:#d9b25f}
+footer a{color:#9cc3e6}
+footer .links{font-size:13px;margin-top:6px}
+.legend span{display:inline-flex;align-items:center;gap:5px;margin-right:14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
+</style>
+</head>
+<body>
+<header>
+  <div class="kicker">McMurmerings · companion to working paper III</div>
+  <h1>Sierpiński's Constant Explorer</h1>
+  <p>Lamps on a lattice, polygons that become a circle, and the finite remainder that a lattice keeps once the continuum has been taken away.</p>
+  <div class="settings">
+    <button class="gear" id="gear" aria-label="Settings">⚙ Settings</button>
+    <div class="menu" id="menu">
+      <label><input type="checkbox" id="darkT"> Dark mode</label>
+    </div>
+  </div>
+</header>
+<nav id="tabs">
+  <button data-t="light" class="on"><span class="n">1</span>Lighthouses</button>
+  <button data-t="hull"><span class="n">2</span>Hulls and Pick</button>
+  <button data-t="limit"><span class="n">3</span>Pick in the limit</button>
+  <button data-t="jac"><span class="n">4</span>Jacobi's count</button>
+  <button data-t="log"><span class="n">5</span>The plane's own potential</button>
+</nav>
+<main>
+
+<!-- 1 LIGHTHOUSES -->
+<section id="light" class="on">
+<p class="lead">A lamp sits at every lattice point except the origin, where you stand, and each lamp looks <i>1/r²</i> as bright. The farther rings hold more lamps as each grows fainter, so every doubling of the radius adds roughly the same light and the total grows like λ ln x; subtract that growth and the remainder settles on Sierpiński's constant, or on its triangular sibling.</p>
+<div class="grid">
+  <div class="card">
+    <div class="ctrl"><span class="seg" id="lLat"><button data-v="sq" class="on">square ℤ[i]</button><button data-v="hx">triangular ℤ[ω]</button></span>
+      <label class="note"><input type="checkbox" id="lAxis"> highlight axis lamps (Basel)</label></div>
+    <canvas id="lCan" height="440"></canvas>
+    <div class="ctrl"><span class="note">disc |z|² ≤ x</span><input type="range" id="lX" min="0" max="6" step="0.01" value="2"><b id="lXv"></b></div>
+  </div>
+  <div>
+    <div class="card"><h3>Brightness at the origin</h3>
+      <table class="read">
+        <tr><td>lamps in the disc</td><td id="lN"></td></tr>
+        <tr><td>total brightness S(x) = Σ 1/|z|²</td><td id="lS"></td></tr>
+        <tr><td>continuum growth λ ln x</td><td id="lC"></td></tr>
+        <tr><td>light from the last doubling of the radius</td><td id="lB"></td></tr>
+        <tr><td>a smooth glow would give λ ln 4</td><td id="lB2"></td></tr>
+        <tr><td>axis lamps only (Basel rays)</td><td id="lAx"></td></tr>
+      </table>
+      <p style="margin:10px 0 2px" class="note">remainder S(x) − λ ln x</p>
+      <div class="big" id="lR"></div>
+      <div class="note" id="lT"></div>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>The remainder settling</h3>
+      <canvas id="lPlot" height="230"></canvas>
+      <div class="legend"><span><i style="background:var(--teal)"></i>square</span><span><i style="background:var(--violet)"></i>triangular</span><span><i style="background:var(--gold)"></i>K, K<sub>E</sub></span></div>
+    </div>
+  </div>
+</div>
+<p class="note" style="max-width:900px;margin-top:14px">The logarithm has a second meaning. In a flat world the flux of a point charge spreads round a circle, so its field falls as 1/r and its potential grows as ln r; these lamps follow the three-dimensional inverse-square law and produce a logarithm only by being summed over a plane. Tab 5 replaces them with charges that obey the plane's own law.</p>
+</section>
+
+<!-- 2 HULLS AND PICK -->
+<section id="hull">
+<p class="lead">Stretch a string around the lattice points inside a disc and you get a lattice polygon, the hull, which Pick's theorem measures by counting. As the disc grows the hulls exhaust it, as Archimedes' polygons exhausted his circle. Both lattices here have one point per unit area, so <i>t</i> is the squared radius of the disc and πt its area.</p>
+<div class="grid">
+  <div class="card">
+    <div class="ctrl"><span class="seg" id="hLat"><button data-v="sq" class="on">square</button><button data-v="hx">triangular</button></span>
+      <span class="seg" id="hView"><button data-v="disc" class="on">disc and hull</button><button data-v="arch">Archimedes view</button></span></div>
+    <canvas id="hCan" height="440"></canvas>
+    <div class="ctrl"><span class="note">t</span><input type="range" id="hT" min="0.3" max="3.7" step="0.002" value="1"><b id="hTv"></b></div>
+    <div class="note">Try the copies: <span class="chip" data-t="5">5</span><span class="chip" data-t="10">10</span><span class="chip" data-t="20">20</span><span class="chip" data-t="25">25</span><span class="chip" data-t="100">100</span><span class="chip" data-t="104">104</span><span class="chip" data-t="1000">1000</span></div>
+  </div>
+  <div>
+    <div class="card"><h3>Pick's count</h3>
+      <table class="read">
+        <tr><td>points in the disc N</td><td id="hN"></td></tr>
+        <tr><td>interior points I</td><td id="hI"></td></tr>
+        <tr><td>boundary points B</td><td id="hB"></td></tr>
+        <tr><td>hull area A (cells)</td><td id="hA"></td></tr>
+        <tr><td>Pick: A + B/2 + 1</td><td id="hP"></td></tr>
+        <tr><td>sides of the hull</td><td id="hS"></td></tr>
+        <tr><td>corner circles (squared radius, neighbour = 1)</td><td id="hC"></td></tr>
+        <tr><td>share of the disc A/πt</td><td id="hF"></td></tr>
+        <tr><td>roundness A/πr²<sub>max</sub></td><td id="hRd"></td></tr>
+        <tr><td>N/t, heading for λ = π</td><td id="hD"></td></tr>
+      </table>
+      <p class="note" id="hMsg" style="margin:8px 0 0"></p>
+    </div>
+    <div class="card" style="margin-top:14px"><h3>Sides against t</h3>
+      <canvas id="hPlot" height="210"></canvas>
+      <div class="legend"><span><i style="background:var(--teal)"></i>square</span><span><i style="background:var(--violet)"></i>triangular</span><span><i style="background:var(--orange)"></i>3.5 t<sup>1/3</sup></span></div>
+    </div>
+  </div>
+</div>
+</section>
+
+<!-- 3 LIMITING PICK -->
+<section id="limit">
+<p class="lead">Weighting each point by 1/|z|² and integrating Pick's count against 1/t² gives the limiting form of Pick's theorem, in which the hull's lost area pulls the constant down and its boundary points push it back up.</p>
+<div class="formula">K = λ + ∫<sub>1</sub><sup>∞</sup> [ (A<sub>t</sub> − πt)/c + B<sub>t</sub>/2 ] dt/t²</div>
+<div class="grid">
+  <div class="card">
+    <div class="ctrl"><span class="seg" id="pLat"><button data-v="sq" class="on">square</button><button data-v="hx">triangular</button></span><span class="note">(neighbours at distance 1, as in the paper)</span></div>
+    <canvas id="pPlot" height="380"></canvas>
+    <div class="legend"><span><i style="background:var(--orange)"></i>area-deficit term</span><span><i style="background:var(--teal)"></i>half-boundary term</span><span><i style="background:var(--navy)"></i>λ + both</span><span><i style="background:var(--gold)"></i>exact constant</span></div>
+    <div class="ctrl"><span class="note">integrate up to T</span><input type="range" id="pT" min="0.5" max="4.3" step="0.005" value="4.3"><b id="pTv"></b></div>
+  </div>
+  <div class="card"><h3>The tug of war</h3>
+    <table class="read">
+      <tr><td>density λ = π/c</td><td id="pL"></td></tr>
+      <tr><td>area-deficit term</td><td id="pD"></td></tr>
+      <tr><td>half-boundary term</td><td id="pE"></td></tr>
+      <tr><td>λ + both, up to T</td><td id="pS"></td></tr>
+      <tr><td>exact constant</td><td id="pK"></td></tr>
+      <tr><td>gap (tail beyond T)</td><td id="pG"></td></tr>
+    </table>
+    <p class="note" style="margin-top:10px">Each term is about four or five units in size and they nearly cancel, so the constant is the small difference between how much area the inscribed polygons lose and how many points sit on their edges. The gap closes slowly because the circle problem's error keeps oscillating.</p>
+  </div>
+</div>
+</section>
+
+<!-- 4 JACOBI -->
+<section id="jac">
+<p class="lead">A representation of n is a lattice point on the circle of squared radius n. Jacobi counts them from the divisors of n alone, four times the excess of divisors ≡ 1 (mod 4) over those ≡ 3 on the square lattice, and six times the excess of divisors ≡ 1 (mod 3) over those ≡ 2 on the triangular one.</p>
+<div class="grid">
+  <div class="card">
+    <div class="ctrl"><span class="seg" id="jLat"><button data-v="sq" class="on">square: x² + y²</button><button data-v="hx">triangular: a² − ab + b²</button></span></div>
+    <canvas id="jCan" height="420"></canvas>
+    <div class="ctrl"><span class="note">n</span><input type="number" id="jN" min="1" max="1000000" value="25"><span class="chip" data-n="3">3</span><span class="chip" data-n="5">5</span><span class="chip" data-n="7">7</span><span class="chip" data-n="13">13</span><span class="chip" data-n="21">21</span><span class="chip" data-n="25">25</span><span class="chip" data-n="65">65</span><span class="chip" data-n="84">84</span><span class="chip" data-n="325">325</span><span class="chip" data-n="1105">1105</span></div>
+  </div>
+  <div class="card"><h3>Divisors and their signs</h3>
+    <div id="jDiv"></div>
+    <div class="formula" id="jF"></div>
+    <table class="read">
+      <tr><td>points counted on the circle</td><td id="jC"></td></tr>
+      <tr><td>Jacobi's formula</td><td id="jJ"></td></tr>
+    </table>
+    <p class="note" id="jMsg" style="margin-top:10px"></p>
+  </div>
+</div>
+</section>
+
+<!-- 5 LOG POTENTIAL -->
+<section id="log">
+<p class="lead">In the plane the potential of a charge grows as ln r. Screening it into the two-dimensional Yukawa potential K₀(mr), the interaction between vortices in a superconductor, makes the lattice sum finite; take away the smooth background and the screening term, and what is left is −ln Λ, with Λ = √2 ϖ on the square lattice.</p>
+<div class="formula">Σ<sub>z≠0</sub> K₀(m|z|) = 2π/(c m²) + (ln(m/2) + γ) − ln Λ + O(m²)</div>
+<div class="grid">
+  <div class="card">
+    <div class="ctrl"><span class="seg" id="gDen"><button data-v="nn" class="on">neighbours at distance 1</button><button data-v="eq">one charge per unit area</button></span></div>
+    <canvas id="gPlot" height="330"></canvas>
+    <div class="legend"><span><i style="background:var(--teal)"></i>square</span><span><i style="background:var(--violet)"></i>triangular</span><span><i style="background:var(--gold)"></i>−ln Λ</span></div>
+    <div class="ctrl"><span class="note">screening m</span><input type="range" id="gM" min="0" max="1" step="0.01" value="0.6"><b id="gMv"></b></div>
+    <p class="note" id="gBusy"></p>
+  </div>
+  <div class="card"><h3>Pieces of the screened sum</h3>
+    <table class="read" id="gTab"></table>
+    <div class="formula" id="gK"></div>
+    <p class="note" id="gMsg"></p>
+  </div>
+</div>
+</section>
+</main>
+
+<footer>
+  <div class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</div>
+  <div class="links">Companion to working paper III, <i>Sierpiński's constant</i>. Related: <a href="https://leelemacjames.github.io/gamma_andpartitions.pdf">From the Lemniscate to Gamma, and Back</a> · <a href="https://leelemacjames.github.io/rationalLaminscate.pdf">Pythagoras on the Figure Eight</a> · <a href="https://leelemacjames.github.io/Figure%20Eight%20Explorer.html">Figure Eight Explorer</a> · <a href="https://leelemacjames.github.io/PickGeometry.pdf">Arithmetic Inherits the Geometry of its Basis</a> · <a href="https://www.youtube.com/watch?v=d-o3eB9sfls">3Blue1Brown's lighthouses</a></div>
+</footer>
+
+<script>
+// ---- numerical core for the Sierpinski explorer ----
+const GAMMA = 0.5772156649015329;
+const SQ3 = Math.sqrt(3);
+const ALPHA = Math.sqrt(2 / SQ3);           // spacing of triangular lattice at one point per unit area
+const CONST = {
+  K: 2.5849817595792532, KE: 3.4298847338604723,
+  varpi: 2.6220575542921198, varpiE: 2.8043642106509085,
+  lnLam: 1.3105329259115095, lnLamE: 1.3930379465409831,
+  lnLamEeq: 1.3211174284280379
+};
+const LAT = {
+  sq: { name: 'square', c: 1, lambda: Math.PI, norm: (a, b) => a * a + b * b,
+        xy: (a, b, s) => [a * s, b * s] },
+  hx: { name: 'triangular', c: SQ3 / 2, lambda: 2 * Math.PI / SQ3, norm: (a, b) => a * a - a * b + b * b,
+        xy: (a, b, s) => [(a - 0.5 * b) * s, b * SQ3 / 2 * s] }
+};
+
+// r(n): number of lattice points of norm n, n <= NMAX
+function buildCounts(key, NMAX) {
+  const r = new Int32Array(NMAX + 1);
+  if (key === 'sq') {
+    const R = Math.floor(Math.sqrt(NMAX));
+    for (let a = -R; a <= R; a++) { const a2 = a * a; const bR = Math.floor(Math.sqrt(NMAX - a2));
+      for (let b = -bR; b <= bR; b++) r[a2 + b * b]++; }
+  } else {
+    const R = Math.floor(Math.sqrt(4 * NMAX / 3)) + 1;
+    for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
+      const n = a * a - a * b + b * b; if (n <= NMAX) r[n]++; }
+  }
+  return r;
+}
+function prefixHarmonic(r) {               // S[n] = sum_{1<=k<=n} r(k)/k
+  const S = new Float64Array(r.length);
+  for (let k = 1; k < r.length; k++) S[k] = S[k - 1] + r[k] / k;
+  return S;
+}
+function gcd(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) { [a, b] = [b, a % b]; } return a; }
+function cross(o, a, b) { return (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]); }
+function hull(pts) {                       // strict convex hull, counter-clockwise, lattice coords
+  const p = pts.slice().sort((u, v) => u[0] - v[0] || u[1] - v[1]);
+  if (p.length < 3) return p;
+  const lo = [], up = [];
+  for (const q of p) { while (lo.length >= 2 && cross(lo[lo.length - 2], lo[lo.length - 1], q) <= 0) lo.pop(); lo.push(q); }
+  for (let i = p.length - 1; i >= 0; i--) { const q = p[i];
+    while (up.length >= 2 && cross(up[up.length - 2], up[up.length - 1], q) <= 0) up.pop(); up.push(q); }
+  return lo.slice(0, -1).concat(up.slice(0, -1));
+}
+function hullStats(h) {                    // twice area (lattice units) and boundary point count
+  let A2 = 0, B = 0;
+  for (let i = 0; i < h.length; i++) { const p = h[i], q = h[(i + 1) % h.length];
+    A2 += p[0] * q[1] - q[0] * p[1]; B += gcd(q[0] - p[0], q[1] - p[1]); }
+  return { A2: Math.abs(A2), B };
+}
+// hulls at every occupied norm up to NH
+function buildHulls(key, NH) {
+  const L = LAT[key], shells = new Map();
+  const R = Math.floor(Math.sqrt(4 * NH / 3)) + 2;
+  for (let a = -R; a <= R; a++) for (let b = -R; b <= R; b++) {
+    const n = L.norm(a, b); if (n >= 1 && n <= NH) { if (!shells.has(n)) shells.set(n, []); shells.get(n).push([a, b]); } }
+  const norms = [...shells.keys()].sort((x, y) => x - y);
+  let H = [[0, 0]]; let N = 1; const out = [];
+  for (const n of norms) {
+    const sh = shells.get(n); N += sh.length;
+    H = hull(H.concat(sh));
+    const st = hullStats(H);
+    out.push({ n, verts: H, A2: st.A2, B: st.B, N, shell: sh });
+  }
+  return out;
+}
+function hullAt(list, t) {                 // last hull with norm <= t (binary search)
+  let lo = 0, hi = list.length - 1, ans = -1;
+  while (lo <= hi) { const m = (lo + hi) >> 1; if (list[m].n <= t) { ans = m; lo = m + 1; } else hi = m - 1; }
+  return ans < 0 ? null : list[ans];
+}
+// limiting Pick: running area-deficit and half-boundary integrals (units: nearest neighbour 1)
+function limitingPick(key, list) {
+  const L = LAT[key], lam = L.lambda; let D = 0, E = 0; const pts = [];
+  for (let k = 0; k < list.length - 1; k++) {
+    const a = list[k].n, b = list[k + 1].n, Ac = list[k].A2 / 2, Bh = list[k].B / 2;
+    D += Ac * (1 / a - 1 / b) - lam * Math.log(b / a);
+    E += Bh * (1 / a - 1 / b);
+    pts.push({ T: b, D, E, sum: lam + D + E });
+  }
+  return pts;
+}
+// K0 by the trapezoid rule on K0(x)=int_0^inf exp(-x cosh t) dt (spectrally accurate)
+function K0(x) {
+  const h = 0.3, T = Math.acosh(1 + 46 / x);
+  let s = 0.5 * Math.exp(-x);
+  for (let t = h; t <= T; t += h) s += Math.exp(-x * Math.cosh(t));
+  return s * h;
+}
+// screened logarithmic sum: returns pieces for scale s (distance = s*sqrt(norm)), cell area c
+function screened(r, m, s, c) {
+  const nmax = Math.min(r.length - 1, Math.floor((46 / (m * s)) ** 2));
+  let S = 0;
+  for (let n = 1; n <= nmax; n++) if (r[n]) S += r[n] * K0(m * s * Math.sqrt(n));
+  const bg = 2 * Math.PI / (c * m * m), scr = Math.log(m / 2) + GAMMA;
+  return { S, bg, scr, rem: S - bg - scr };
+}
+function jacobi(key, n) {
+  const ch = key === 'sq' ? (d => d % 2 === 0 ? 0 : (d % 4 === 1 ? 1 : -1)) : (d => d % 3 === 0 ? 0 : (d % 3 === 1 ? 1 : -1));
+  const divs = []; for (let d = 1; d * d <= n; d++) if (n % d === 0) { divs.push(d); if (d * d !== n) divs.push(n / d); }
+  divs.sort((x, y) => x - y);
+  const chis = divs.map(ch); const sum = chis.reduce((x, y) => x + y, 0);
+  return { divs, chis, sum, r: (key === 'sq' ? 4 : 6) * sum };
+}
+function repsOf(key, n) {
+  const out = [];
+  if (key === 'sq') { const R = Math.floor(Math.sqrt(n));
+    for (let a = -R; a <= R; a++) { const b2 = n - a * a, b = Math.round(Math.sqrt(b2)); if (b * b === b2) { out.push([a, b]); if (b) out.push([a, -b]); } } }
+  else { const R = Math.floor(Math.sqrt(4 * n / 3)) + 1;
+    for (let a = -R; a <= R; a++) { const D = 4 * n - 3 * a * a; if (D < 0) continue; const s = Math.round(Math.sqrt(D));
+      if (s * s !== D) continue; for (const b2 of new Set([a + s, a - s])) if (b2 % 2 === 0) out.push([a, b2 / 2]); } }
+  return out;
+}
+if (typeof module !== 'undefined') module.exports = { GAMMA, SQ3, ALPHA, CONST, LAT, buildCounts, prefixHarmonic, buildHulls, hullAt, limitingPick, K0, screened, jacobi, repsOf, hull, hullStats };
+
+</script>
+<script>
+(function(){
+const $ = id => document.getElementById(id);
+const cv = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const fmt = (x, d = 5) => (x < 0 ? '−' : '') + Math.abs(x).toFixed(d);
+const PI = Math.PI;
+const SUP = e => String(e).split('').map(c => '⁰¹²³⁴⁵⁶⁷⁸⁹'[+c]).join('');
+
+// ---------- theme / settings ----------
+$('gear').onclick = e => { e.stopPropagation(); $('menu').classList.toggle('open'); };
+document.addEventListener('click', e => { if (!$('menu').contains(e.target)) $('menu').classList.remove('open'); });
+$('darkT').onchange = () => { document.documentElement.dataset.theme = $('darkT').checked ? 'dark' : 'light'; redraw(); };
+
+// ---------- tabs ----------
+let tab = 'light';
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => {
+  document.querySelectorAll('#tabs button').forEach(x => x.classList.toggle('on', x === b));
+  document.querySelectorAll('main section').forEach(s => s.classList.toggle('on', s.id === b.dataset.t));
+  tab = b.dataset.t; redraw();
+});
+function seg(id, cb) { const el = $(id); let v = el.querySelector('.on').dataset.v;
+  el.querySelectorAll('button').forEach(b => b.onclick = () => { el.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === b)); v = b.dataset.v; cb(v); });
+  return () => v; }
+
+// ---------- canvas helpers ----------
+function prep(c) { const dpr = window.devicePixelRatio || 1; const H = +c.getAttribute('height');
+  if (!c.dataset.h) c.dataset.h = H; const h = +c.dataset.h; const w = c.clientWidth || 500;
+  c.width = w * dpr; c.height = h * dpr; c.style.height = h + 'px';
+  const x = c.getContext('2d'); x.setTransform(dpr, 0, 0, dpr, 0, 0); x.clearRect(0, 0, w, h); return { x, w, h }; }
+function plot(c, o) {
+  const { x: g, w, h } = prep(c); const L = 52, R = 12, T = 10, B = 34;
+  const tx = v => o.logx ? Math.log10(v) : v, ty = v => o.logy ? Math.log10(v) : v;
+  const X0 = tx(o.xmin), X1 = tx(o.xmax), Y0 = ty(o.ymin), Y1 = ty(o.ymax);
+  const px = v => L + (tx(v) - X0) / (X1 - X0) * (w - L - R), py = v => h - B - (ty(v) - Y0) / (Y1 - Y0) * (h - T - B);
+  g.font = '11px system-ui'; g.fillStyle = cv('--muted'); g.strokeStyle = cv('--rule'); g.lineWidth = 1;
+  const ticks = (a, b, log, list) => list || (log ? range(Math.ceil(a), Math.floor(b)).map(k => 10 ** k) : niceTicks(a, b));
+  for (const v of ticks(X0, X1, o.logx, o.xticks)) { const p = px(v); g.beginPath(); g.moveTo(p, T); g.lineTo(p, h - B); g.stroke();
+    g.textAlign = 'center'; g.fillText(o.xfmt ? o.xfmt(v) : (o.logx ? sup(v) : +v.toFixed(3)), p, h - B + 14); }
+  for (const v of ticks(Y0, Y1, o.logy, o.yticks)) { const p = py(v); g.beginPath(); g.moveTo(L, p); g.lineTo(w - R, p); g.stroke();
+    g.textAlign = 'right'; g.fillText(o.logy ? String(v) : +v.toFixed(2), L - 5, p + 4); }
+  g.textAlign = 'center'; g.fillText(o.xlabel || '', (L + w - R) / 2, h - 4);
+  g.save(); g.translate(12, (T + h - B) / 2); g.rotate(-PI / 2); g.fillText(o.ylabel || '', 0, 0); g.restore();
+  g.save(); g.beginPath(); g.rect(L, T, w - L - R, h - T - B); g.clip();
+  for (const hl of o.hlines || []) { g.strokeStyle = hl.color; g.setLineDash([6, 4]); g.lineWidth = 1.5; g.beginPath(); g.moveTo(L, py(hl.y)); g.lineTo(w - R, py(hl.y)); g.stroke(); g.setLineDash([]); }
+  for (const s of o.series) { g.strokeStyle = g.fillStyle = s.color; g.lineWidth = s.width || 1.6; g.setLineDash(s.dash || []);
+    if (s.marks) for (const [a, b] of s.pts) { g.beginPath(); g.arc(px(a), py(b), s.marks, 0, 2 * PI); g.fill(); }
+    else { g.beginPath(); s.pts.forEach(([a, b], i) => i ? g.lineTo(px(a), py(b)) : g.moveTo(px(a), py(b))); g.stroke(); }
+    g.setLineDash([]); }
+  if (o.vline != null) { g.strokeStyle = cv('--gold'); g.lineWidth = 1.2; g.beginPath(); g.moveTo(px(o.vline), T); g.lineTo(px(o.vline), h - B); g.stroke(); }
+  g.restore();
+}
+const range = (a, b) => { const r = []; for (let i = a; i <= b; i++) r.push(i); return r; };
+function niceTicks(a, b) { const span = b - a, step0 = span / 5, p = 10 ** Math.floor(Math.log10(step0));
+  const step = [1, 2, 2.5, 5, 10].map(k => k * p).find(s => s >= step0); const out = [];
+  for (let v = Math.ceil(a / step) * step; v <= b + 1e-9; v += step) out.push(+v.toFixed(10)); return out; }
+const sup = v => { const k = Math.round(Math.log10(v)); return k === 0 ? '1' : k === 1 ? '10' : '10' + '⁰¹²³⁴⁵⁶⁷⁸⁹'.split('')[k]; };
+
+// ---------- data ----------
+const NMAX = 1000000;
+const r = { sq: buildCounts('sq', NMAX), hx: buildCounts('hx', NMAX) };
+const S = { sq: prefixHarmonic(r.sq), hx: prefixHarmonic(r.hx) };
+const cum = {}; for (const k of ['sq', 'hx']) { const c = new Float64Array(NMAX + 1); c[0] = 1; for (let n = 1; n <= NMAX; n++) c[n] = c[n - 1] + r[k][n]; cum[k] = c; }
+const H = { sq: buildHulls('sq', 20000), hx: buildHulls('hx', 20000) };
+const LP = { sq: limitingPick('sq', H.sq), hx: limitingPick('hx', H.hx) };
+const EXACT = { sq: CONST.K, hx: CONST.KE };
+const remCurve = {}; for (const k of ['sq', 'hx']) { const pts = []; for (let i = 0; i <= 360; i++) { const x = Math.max(1, Math.floor(10 ** (i / 60))); pts.push([10 ** (i / 60), S[k][x] - LAT[k].lambda * Math.log(x)]); } remCurve[k] = pts; }
+
+// ---------- 1 lighthouses ----------
+const lLat = seg('lLat', () => drawLight());
+$('lX').oninput = drawLight; $('lAxis').onchange = drawLight;
+function drawLight() {
+  const k = lLat(), L = LAT[k], x = Math.max(1, Math.floor(10 ** +$('lX').value)); $('lXv').textContent = 'x = ' + x.toLocaleString();
+  const rem = S[k][x] - L.lambda * Math.log(x);
+  $('lN').textContent = (cum[k][x] - 1).toLocaleString(); $('lS').textContent = fmt(S[k][x]); $('lC').textContent = fmt(L.lambda * Math.log(x));
+  if (x >= 4) { $('lB').textContent = fmt(S[k][x] - S[k][Math.floor(x / 4)]); } else $('lB').textContent = '–';
+  $('lB2').textContent = fmt(L.lambda * Math.log(4));
+  const rays = k === 'sq' ? 4 : 6; let ax = 0; for (let j = 1; j * j <= x; j++) ax += rays / (j * j);
+  $('lAx').textContent = fmt(ax) + '  →  ' + (k === 'sq' ? '2π²/3 = 6.57974' : 'π² = 9.86960');
+  $('lR').textContent = fmt(rem, 6);
+  $('lT').textContent = (k === 'sq' ? 'Sierpiński K = 2.584982' : 'triangular K_E = 3.429885') + ' ·  gap ' + fmt(rem - EXACT[k], 6);
+  // canvas
+  const { x: g, w, h } = prep($('lCan')); const cx = w / 2, cy = h / 2, rad = Math.sqrt(x), Rv = Math.min(rad, 14.5);
+  const sc = (Math.min(w, h) / 2 - 18) / Math.max(Rv, 1.6);
+  g.fillStyle = k === 'sq' ? 'rgba(0,0,0,0)' : 'rgba(0,0,0,0)';
+  if (rad <= Rv + 1e-9) { g.fillStyle = cv('--mist'); g.beginPath(); g.arc(cx, cy, rad * sc, 0, 2 * PI); g.arc(cx, cy, rad / 2 * sc, 0, 2 * PI, true); g.fill();
+    g.strokeStyle = cv('--teal'); g.setLineDash([5, 4]); g.beginPath(); g.arc(cx, cy, rad * sc, 0, 2 * PI); g.stroke(); g.setLineDash([]); }
+  const M = Math.ceil(Rv / 0.86) + 2, axis = $('lAxis').checked;
+  for (let a = -M; a <= M; a++) for (let b = -M; b <= M; b++) {
+    const n = L.norm(a, b); if (!n) continue; const [X, Y] = L.xy(a, b, 1); const d = Math.sqrt(n);
+    if (Math.abs(X) > Rv * 1.08 || Math.abs(Y) > Rv * 1.08 * h / w + 1) continue;
+    const px = cx + X * sc, py = cy - Y * sc, inside = n <= x;
+    const onAx = k === 'sq' ? (a === 0 || b === 0) : (a === 0 || b === 0 || a === b);
+    if (inside) { const br = 1 / n; const gr = g.createRadialGradient(px, py, 0, px, py, Math.max(3, sc * 0.55 * Math.sqrt(br) + 3));
+      gr.addColorStop(0, cv('--glow')); gr.addColorStop(1, 'rgba(0,0,0,0)'); g.fillStyle = gr; g.beginPath(); g.arc(px, py, Math.max(3, sc * 0.55 * Math.sqrt(br) + 3), 0, 2 * PI); g.fill();
+      g.fillStyle = axis && onAx ? cv('--violet') : cv('--lamp'); g.beginPath(); g.arc(px, py, Math.max(1.6, Math.min(5, 2 + 3 / d)), 0, 2 * PI); g.fill(); }
+    else { g.fillStyle = cv('--grid'); g.beginPath(); g.arc(px, py, 1.3, 0, 2 * PI); g.fill(); }
+  }
+  if (axis) { g.strokeStyle = cv('--violet'); g.globalAlpha = .45; for (let i = 0; i < rays; i++) { const t = i * 2 * PI / rays; g.beginPath(); g.moveTo(cx, cy); g.lineTo(cx + Math.cos(t) * Rv * sc, cy - Math.sin(t) * Rv * sc); g.stroke(); } g.globalAlpha = 1; }
+  g.fillStyle = cv('--navy'); g.beginPath(); g.arc(cx, cy, 5, 0, 2 * PI); g.fill();
+  g.font = '12px system-ui'; g.fillStyle = cv('--muted'); g.textAlign = 'left';
+  g.fillText(rad > Rv ? 'inner ' + Rv + ' spacings shown; the disc reaches radius ' + rad.toFixed(1) : 'shaded: the last doubling of the radius', 10, h - 10);
+  plot($('lPlot'), { xmin: 1, xmax: 1e6, logx: true, ymin: 1.5, ymax: 6.2, xlabel: 'x', ylabel: 'S(x) − λ ln x', vline: x,
+    series: [{ pts: remCurve.sq, color: cv('--teal') }, { pts: remCurve.hx, color: cv('--violet') }],
+    hlines: [{ y: CONST.K, color: cv('--gold') }, { y: CONST.KE, color: cv('--gold') }] });
+}
+
+// ---------- 2 hulls ----------
+const hLat = seg('hLat', () => drawHull()), hView = seg('hView', () => drawHull());
+let hTval = 10;
+$('hT').oninput = () => { hTval = 10 ** +$('hT').value; drawHull(); };
+document.querySelectorAll('#hull .chip').forEach(c => c.onclick = () => { hTval = +c.dataset.t; $('hT').value = Math.log10(hTval); drawHull(); });
+const thr = (k, t) => k === 'sq' ? t : t * SQ3 / 2;          // norm threshold, neighbours at distance 1
+const scl = k => k === 'sq' ? 1 : ALPHA;                     // spacing at one point per unit area
+const mul = { sq: [[2, ([a, b]) => [a - b, a + b], '1 + i', '45°', '√2'], [4, ([a, b]) => [2 * a, 2 * b], '2', '0°', '2']],
+              hx: [[3, ([a, b]) => [a + b, 2 * b - a], '1 − ω', '30°', '√3'], [4, ([a, b]) => [2 * a, 2 * b], '2', '0°', '2']] };
+function boundaryPts(v) { const out = []; for (let i = 0; i < v.length; i++) { const p = v[i], q = v[(i + 1) % v.length];
+  const g0 = gcdJ(q[0] - p[0], q[1] - p[1]); for (let j = 0; j < g0; j++) out.push([p[0] + (q[0] - p[0]) * j / g0, p[1] + (q[1] - p[1]) * j / g0]); } return out; }
+function gcdJ(a, b) { a = Math.abs(a); b = Math.abs(b); while (b) [a, b] = [b, a % b]; return a; }
+function drawHull() {
+  const k = hLat(), L = LAT[k], t = hTval, s = scl(k); $('hTv').textContent = 't = ' + (t < 100 ? +t.toFixed(1) : Math.round(t));
+  const hh = hullAt(H[k], thr(k, t)); const A = hh.A2 / 2, B = hh.B, N = hh.N;
+  const cn = [...new Set(hh.verts.map(([a, b]) => L.norm(a, b)))].sort((p, q) => p - q);
+  const r2max = Math.max(...cn) * s * s;
+  $('hN').textContent = N; $('hI').textContent = N - B; $('hB').textContent = B; $('hA').textContent = A; $('hP').textContent = (A + B / 2 + 1) + (A + B / 2 + 1 === N ? '  ✓' : '');
+  $('hS').textContent = hh.verts.length; $('hC').textContent = cn.join(', ');
+  $('hF').textContent = (A / (PI * t)).toFixed(4); $('hRd').textContent = (A / (PI * r2max)).toFixed(4); $('hD').textContent = (N / t).toFixed(4);
+  // copy detection
+  let msg = 'Pick counts the points from the hull alone, A + B/2 + 1 = N, at every size.';
+  for (const [ratio, f, name, ang, st] of mul[k]) { const prev = hullAt(H[k], thr(k, t) / ratio); if (!prev || prev.verts.length !== hh.verts.length) continue;
+    const img = new Set(prev.verts.map(f).map(p => p.join(','))); if (hh.verts.every(p => img.has(p.join(',')))) {
+      msg = 'This hull is an exact copy of the hull at t = ' + +(t / ratio).toFixed(2) + ', turned through ' + ang + ' and enlarged by ' + st + ': multiplying every corner by ' + name + ' maps one onto the other, so the sides and the roundness are unchanged.'; break; } }
+  $('hMsg').textContent = msg;
+  const { x: g, w, h } = prep($('hCan')); const cx = w / 2, cy = h / 2;
+  if (hView() === 'arch') {
+    const R0 = Math.min(w, h) / 2 - 22; g.fillStyle = cv('--mist'); g.beginPath(); g.arc(cx, cy, R0, 0, 2 * PI); g.fill();
+    g.strokeStyle = cv('--muted'); g.setLineDash([4, 4]); g.stroke(); g.setLineDash([]);
+    const ts = [5, 25, 250, t], cols = ['--orange', '--violet', '--teal', '--navy'];
+    ts.forEach((tt, i) => { const q = hullAt(H[k], thr(k, tt)); g.strokeStyle = cv(cols[i]); g.lineWidth = i === 3 ? 2.4 : 1.4; g.beginPath();
+      q.verts.forEach(([a, b], j) => { const [X, Y] = L.xy(a, b, s); const u = cx + X / Math.sqrt(tt) * R0, v = cy - Y / Math.sqrt(tt) * R0; j ? g.lineTo(u, v) : g.moveTo(u, v); }); g.closePath(); g.stroke(); });
+    g.font = '12px system-ui'; g.textAlign = 'left'; ['t = 5', 't = 25', 't = 250', 't = ' + Math.round(t) + ' (slider)'].forEach((lb, i) => { g.fillStyle = cv(cols[i]); g.fillText(lb, 10, 18 + 16 * i); });
+    g.fillStyle = cv('--muted'); g.fillText('every hull shrunk by √t onto the unit circle', 10, h - 10);
+  } else {
+    const rad = Math.sqrt(t), sc = (Math.min(w, h) / 2 - 16) / (rad * 1.08);
+    g.fillStyle = cv('--mist'); g.strokeStyle = cv('--navy'); g.lineWidth = 1.8; g.beginPath();
+    hh.verts.forEach(([a, b], j) => { const [X, Y] = L.xy(a, b, s); j ? g.lineTo(cx + X * sc, cy - Y * sc) : g.moveTo(cx + X * sc, cy - Y * sc); }); g.closePath(); g.fill(); g.stroke();
+    g.strokeStyle = cv('--muted'); g.lineWidth = 1; g.setLineDash([5, 4]); g.beginPath(); g.arc(cx, cy, rad * sc, 0, 2 * PI); g.stroke(); g.setLineDash([]);
+    if (t <= 700) { const M = Math.ceil(rad * 1.3 / s) + 2, T2 = thr(k, t);
+      for (let a = -M; a <= M; a++) for (let b = -M; b <= M; b++) { const n = L.norm(a, b); const [X, Y] = L.xy(a, b, s);
+        if (Math.abs(X) > rad * 1.1 || Math.abs(Y) > rad * 1.1) continue;
+        g.fillStyle = n <= T2 ? cv('--teal') : cv('--grid'); g.beginPath(); g.arc(cx + X * sc, cy - Y * sc, n <= T2 ? Math.max(1.4, Math.min(3.2, sc * .12)) : 1.1, 0, 2 * PI); g.fill(); } }
+    if (B <= 2500) { g.fillStyle = cv('--orange'); for (const [a, b] of boundaryPts(hh.verts)) { const [X, Y] = L.xy(a, b, s); g.beginPath(); g.arc(cx + X * sc, cy - Y * sc, Math.max(2, Math.min(4, sc * .16)), 0, 2 * PI); g.fill(); } }
+    g.font = '12px system-ui'; g.textAlign = 'left'; g.fillStyle = cv('--muted'); g.fillText('teal: inside · orange: on the hull · dashed: the disc of area πt', 10, h - 10);
+  }
+  const ptsS = [], ptsH = []; for (const q of H.sq) if (q.n <= 5100) ptsS.push([q.n, q.verts.length]);
+  for (const q of H.hx) { const tt = q.n * 2 / SQ3; if (tt <= 5100) ptsH.push([tt, q.verts.length]); }
+  const tr = []; for (let i = 0; i <= 40; i++) { const tt = 2 * (5000 / 2) ** (i / 40); tr.push([tt, 3.5 * Math.cbrt(tt)]); }
+  plot($('hPlot'), { xmin: 2, xmax: 5100, logx: true, ymin: 3.5, ymax: 80, logy: true, yticks: [4, 6, 8, 12, 24, 50], xlabel: 't', ylabel: 'sides', vline: t,
+    series: [{ pts: ptsS, color: cv('--teal'), marks: 1.3 }, { pts: ptsH, color: cv('--violet'), marks: 1.3 }, { pts: tr, color: cv('--orange'), dash: [5, 4], width: 2 }] });
+}
+
+// ---------- 3 limiting Pick ----------
+const pLat = seg('pLat', () => drawLimit());
+$('pT').oninput = drawLimit;
+function drawLimit() {
+  const k = pLat(), T = 10 ** +$('pT').value, lp = LP[k]; $('pTv').textContent = 'T = ' + Math.round(T).toLocaleString();
+  let cur = lp[0]; for (const q of lp) { if (q.T <= T) cur = q; else break; }
+  const lam = LAT[k].lambda;
+  $('pL').textContent = fmt(lam); $('pD').textContent = fmt(cur.D); $('pE').textContent = '+' + cur.E.toFixed(5); $('pS').textContent = fmt(cur.sum); $('pK').textContent = fmt(EXACT[k]); $('pG').textContent = fmt(cur.sum - EXACT[k], 5);
+  const step = Math.max(1, Math.floor(lp.length / 1500)), sD = [], sE = [], sS = [];
+  for (let i = 0; i < lp.length; i += step) { const q = lp[i]; if (q.T > T) break; sD.push([q.T, q.D]); sE.push([q.T, q.E]); sS.push([q.T, q.sum]); }
+  plot($('pPlot'), { xmin: 2, xmax: 20000, logx: true, ymin: -6, ymax: 6, xlabel: 'T', ylabel: 'running value', vline: T,
+    series: [{ pts: sD, color: cv('--orange') }, { pts: sE, color: cv('--teal') }, { pts: sS, color: cv('--navy'), width: 2.2 }],
+    hlines: [{ y: EXACT[k], color: cv('--gold') }, { y: 0, color: cv('--rule') }] });
+}
+
+// ---------- 4 Jacobi ----------
+const jLat = seg('jLat', () => drawJac());
+$('jN').oninput = drawJac;
+document.querySelectorAll('#jac .chip').forEach(c => c.onclick = () => { $('jN').value = c.dataset.n; drawJac(); });
+function factor(n) { const f = []; for (let p = 2; p * p <= n; p++) { let e = 0; while (n % p === 0) { n /= p; e++; } if (e) f.push([p, e]); } if (n > 1) f.push([n, 1]); return f; }
+function drawJac() {
+  const k = jLat(), L = LAT[k]; let n = Math.max(1, Math.min(1000000, Math.floor(+$('jN').value || 1)));
+  const J = jacobi(k, n), reps = repsOf(k, n);
+  $('jDiv').innerHTML = J.divs.map((d, i) => '<span class="dchip ' + (J.chis[i] > 0 ? 'p1' : J.chis[i] < 0 ? 'm1' : 'z0') + '" title="χ(' + d + ') = ' + J.chis[i] + '">' + d + '</span>').join('') +
+    '<div class="note" style="margin-top:6px">' + (k === 'sq' ? 'teal: d ≡ 1 (mod 4), counts +1 · orange: d ≡ 3 (mod 4), counts −1 · grey: even, counts 0' : 'teal: d ≡ 1 (mod 3), counts +1 · orange: d ≡ 2 (mod 3), counts −1 · grey: multiple of 3, counts 0') + '</div>';
+  const pos = J.chis.filter(c => c > 0).length, neg = J.chis.filter(c => c < 0).length;
+  $('jF').textContent = 'r(' + n + ') = ' + (k === 'sq' ? '4' : '6') + ' × (' + pos + ' − ' + neg + ') = ' + J.r;
+  $('jC').textContent = reps.length; $('jJ').textContent = J.r + (J.r === reps.length ? '  ✓' : '');
+  const f = factor(n), bad = f.filter(([p, e]) => e % 2 === 1 && (k === 'sq' ? p % 4 === 3 : p % 3 === 2));
+  $('jMsg').textContent = J.r === 0 ? 'No points: ' + bad.map(([p, e]) => p + (e > 1 ? SUP(e) : '')).join(', ') + ' is a prime ≡ ' + (k === 'sq' ? '3 (mod 4)' : '2 (mod 3)') + ' appearing to an odd power, and such primes cannot be split on this lattice.'
+    : 'n = ' + f.map(([p, e]) => p + (e > 1 ? SUP(e) : '')).join(' · ') + '. Every point of the circle is a way of writing n with the ' + (k === 'sq' ? 'four units ±1, ±i' : 'six units ±1, ±ω, ±ω²') + ' and both orders counted.';
+  const { x: g, w, h } = prep($('jCan')); const cx = w / 2, cy = h / 2, rad = Math.sqrt(n), sc = (Math.min(w, h) / 2 - 26) / Math.max(rad, 1);
+  if (rad <= 40) { const M = Math.ceil(rad * 1.25) + 2; g.fillStyle = cv('--grid');
+    for (let a = -M; a <= M; a++) for (let b = -M; b <= M; b++) { const [X, Y] = L.xy(a, b, 1); if (X * X + Y * Y > rad * rad * 1.2 + 2) continue; g.beginPath(); g.arc(cx + X * sc, cy - Y * sc, 1.2, 0, 2 * PI); g.fill(); } }
+  g.strokeStyle = cv('--teal'); g.lineWidth = 1.5; g.beginPath(); g.arc(cx, cy, rad * sc, 0, 2 * PI); g.stroke();
+  g.font = '11px system-ui'; g.textAlign = 'center';
+  for (const [a, b] of reps) { const [X, Y] = L.xy(a, b, 1); const u = cx + X * sc, v = cy - Y * sc; g.fillStyle = cv('--orange'); g.beginPath(); g.arc(u, v, 4.5, 0, 2 * PI); g.fill();
+    if (reps.length <= 16) { g.fillStyle = cv('--ink'); g.fillText('(' + a + ',' + b + ')', u + (X >= 0 ? 18 : -18) * 1, v - 8); } }
+  g.fillStyle = cv('--navy'); g.beginPath(); g.arc(cx, cy, 3, 0, 2 * PI); g.fill();
+}
+
+// ---------- 5 log potential ----------
+const gDen = seg('gDen', () => { curves = null; drawLog(); });
+$('gM').oninput = drawLog;
+let curves = null;
+const mOf = v => 0.6 * (0.05 / 0.6) ** v;
+function setup(k, mode) { return mode === 'eq' ? { s: scl(k), c: 1, tgt: k === 'sq' ? CONST.lnLam : CONST.lnLamEeq } : { s: 1, c: LAT[k].c, tgt: k === 'sq' ? CONST.lnLam : CONST.lnLamE }; }
+function drawLog() {
+  const mode = gDen(), m = mOf(+$('gM').value); $('gMv').textContent = 'm = ' + m.toFixed(3) + ' (range ' + (1 / m).toFixed(1) + ')';
+  if (!curves) { curves = {}; for (const k of ['sq', 'hx']) { const st = setup(k, mode); curves[k] = []; for (let i = 0; i <= 14; i++) { const mm = mOf(i / 14); curves[k].push([mm, screened(r[k], mm, st.s, st.c).rem]); } } }
+  const res = {}; for (const k of ['sq', 'hx']) { const st = setup(k, mode); res[k] = Object.assign(screened(r[k], m, st.s, st.c), st); }
+  const row = (lab, f) => '<tr><td>' + lab + '</td><td style="text-align:right">' + f(res.sq) + '</td><td style="text-align:right">' + f(res.hx) + '</td></tr>';
+  $('gTab').innerHTML = '<tr><td></td><td style="font-family:inherit"><b>square</b></td><td style="font-family:inherit"><b>triangular</b></td></tr>' +
+    row('Σ K₀(m|z|)', q => q.S.toFixed(4)) + row('background 2π/(c m²)', q => q.bg.toFixed(4)) + row('screening ln(m/2) + γ', q => fmt(q.scr, 4)) +
+    row('remainder', q => fmt(q.rem, 5)) + row('−ln Λ', q => fmt(-q.tgt, 5)) + row('gap', q => fmt(q.rem + q.tgt, 5));
+  if (mode === 'nn') {
+    const Kest = k => 2 * LAT[k].lambda * Math.log(PI * Math.exp(GAMMA) / (LAT[k].c * Math.exp(-res[k].rem)));
+    $('gK').innerHTML = 'K = 2λ ln( π e<sup>γ</sup> ∕ (c Λ) ) with Λ read off the screened sum: ' + Kest('sq').toFixed(4) + ' and ' + Kest('hx').toFixed(4) + ' (exact 2.58498 and 3.42988)';
+    $('gMsg').innerHTML = 'With neighbours at distance 1, Λ = √2 ϖ = 3.70815 on the square lattice and Λ<sub>E</sub> = 3<sup>3/4</sup> ϖ<sub>E</sub> ∕ 2<sup>2/3</sup> = 4.02707 on the triangular one, so the lemniscate inside Sierpiński\'s constant is the logarithmic energy of a charge among its neighbours. The estimate of K shifts by 2λ times the gap, so it sharpens as m shrinks.';
+  } else {
+    $('gK').innerHTML = 'energy per charge, −½ ln Λ: square ' + fmt(-CONST.lnLam / 2, 5) + ', triangular ' + fmt(-CONST.lnLamEeq / 2, 5) + '; the triangular crystal is lower by ' + ((CONST.lnLamEeq - CONST.lnLam) / 2).toFixed(5);
+    $('gMsg').textContent = 'At equal density the triangular arrangement wins for every screening length, which is why the vortices in a type-II superconductor settle into triangles; Montgomery\'s theorem on theta functions guarantees it, since K₀ is a positive mixture of Gaussians.';
+  }
+  const tg = mode === 'eq' ? [CONST.lnLam, CONST.lnLamEeq] : [CONST.lnLam, CONST.lnLamE];
+  plot($('gPlot'), { xmin: 0.045, xmax: 0.65, logx: true, xticks: [0.05, 0.1, 0.2, 0.5], xfmt: v => String(v), ymin: -1.45, ymax: -1.25, xlabel: 'screening m (range 1/m grows to the left)', ylabel: 'remainder', vline: m,
+    series: [{ pts: curves.sq, color: cv('--teal'), width: 2 }, { pts: curves.hx, color: cv('--violet'), width: 2 }, { pts: curves.sq, color: cv('--teal'), marks: 2.5 }, { pts: curves.hx, color: cv('--violet'), marks: 2.5 }],
+    hlines: [{ y: -tg[0], color: cv('--gold') }, { y: -tg[1], color: cv('--gold') }] });
+}
+
+function redraw() { ({ light: drawLight, hull: drawHull, limit: drawLimit, jac: drawJac, log: drawLog })[tab](); }
+window.addEventListener('resize', redraw);
+redraw();
+})();
+
+</script>
+</body>
+</html>
