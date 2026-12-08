@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>No Tuple Twice</title>
+<meta name="claude:search" content="An interactive calculator for the longest string over a small alphabet in which no block of n consecutive symbols appears twice, the de Bruijn sequence. Pick n and the alphabet size, watch a sliding window run round a ring of beads, build your own string by hand, check a pasted string for repeats, and run random walks to see how often greedy choices get stuck.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful workbench, editorial and quiet.
+   IDEA: a bead necklace read through a sliding n-bead window.
+   PICTURE: the cyclic sequence as beads on a ring, the current window lit.
+   COLOUR and TYPE: deep slate ground, teal for "seen", coral for "repeat", gold for the window; Source Serif titles, Inter body, mono bits.
+   LAYOUT: controls and ring in the first screen, then builder, checker, random walks, why. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#11171a);--card:light-dark(#ffffff,#182125);--ink:light-dark(#14191c,#e9e5dc);--mut:light-dark(#5d666b,#98a3a6);--line:light-dark(#dcd8cf,#2a363b);--teal:light-dark(#17877d,#4fc2b4);--coral:light-dark(#c8432f,#ef7a63);--gold:light-dark(#a87412,#e2b14e);--off:light-dark(#e9e6df,#243035)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(24px,3vw,32px)}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+button{cursor:pointer}button:hover{border-color:var(--teal)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+button:disabled{opacity:.4;cursor:not-allowed}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.gear{position:relative}.gear>button{width:44px;padding:0;font-size:20px}
+.pop{position:absolute;right:0;top:52px;z-index:5;width:220px;display:none}.pop.on{display:block}
+.pop label{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.lede{max-width:68ch;font-size:17px}
+.hero{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:24px;margin-top:22px}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.ctl label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.big{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
+.big div{border-top:2px solid var(--line);padding-top:8px}
+.big b{display:block;font:700 clamp(30px,4vw,42px)/1 "Source Serif 4",serif;color:var(--gold)}
+.big span{font-size:14px;color:var(--mut)}
+.fig{position:relative;min-height:360px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.seq{word-break:break-all;line-height:1.9;font-size:15px;max-height:190px;overflow:auto;padding:10px;border:1px solid var(--line);border-radius:10px}
+.seq span.w{background:var(--gold);color:#111;border-radius:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+input[type=range]{width:100%;padding:0;accent-color:var(--gold)}
+@media(max-width:800px){.hero{grid-template-columns:1fr}}
+</style>
+<header class="band"><div class="wrap">
+ <div class="top">
+  <div><h1>No tuple twice</h1>
+  <p class="lede">How long can a string of symbols run before some block of <i>n</i> consecutive symbols has to repeat? Every new symbol creates one new window of length <i>n</i>, and there are only <i>k</i><sup>n</sup> different windows to go round, so the record is <i>k</i><sup>n</sup> + <i>n</i> − 1 symbols, and a de Bruijn sequence always reaches it.</p></div>
+  <div class="gear"><button id="gearBtn" aria-label="Settings" aria-expanded="false">⚙</button>
+   <div class="pop card" id="pop"><label>Dark mode <input type="checkbox" id="darkT" style="min-height:auto;width:22px;height:22px"></label></div></div>
+ </div>
+ <div class="hero">
+  <div>
+   <div class="ctl">
+    <label>Tuple length n <select id="nSel"></select></label>
+    <label>Alphabet size k <select id="kSel"><option value="2">2 (binary)</option><option value="3">3</option><option value="4">4</option></select></label>
+    <label style="grid-column:1/-1">Construction <select id="gSel"><option value="fkm">Lyndon words (FKM): lexicographically least</option><option value="pref">Greedy prefer-largest (Martin): start with n zeros</option></select></label>
+   </div>
+   <div class="big"><div><b id="Lmax">10</b><span>longest linear string, k<sup>n</sup>+n−1</span></div><div><b id="Cmax">8</b><span>longest cyclic "clock" string, k<sup>n</sup></span></div></div>
+   <div class="seq mono" id="seqBox" aria-label="Longest linear string"></div>
+   <div class="row" style="margin-top:12px"><button id="play">▶ Slide window</button><button id="copySeq">Copy string</button><span id="copied" class="mut" style="font-size:14px"></span></div>
+   <input type="range" id="step" min="0" value="0" aria-label="Window position" style="margin-top:10px">
+   <p class="mut" id="winInfo" style="margin:6px 0 0;font-size:14px"></p>
+  </div>
+  <div class="card"><div class="fig" id="ringFig"><svg id="ring" role="img" aria-label="Cyclic sequence drawn as beads on a ring"></svg></div>
+   <p class="mut" style="margin:6px 0 0;font-size:14px" id="ringCap"></p></div>
+ </div>
+</div></header>
+
+<style>
+.grid{display:grid;gap:3px;grid-template-columns:repeat(auto-fill,minmax(var(--cw,46px),1fr))}
+.cell{background:var(--off);border-radius:4px;font-size:11px;text-align:center;padding:4px 0;color:var(--mut);line-height:1.2}
+.cell.on{background:var(--teal);color:#08201d}.cell.now{background:var(--gold);color:#111}
+.chk{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin-top:14px}
+.chk div{border-left:3px solid var(--teal);padding:2px 0 2px 10px}.chk div.bad{border-color:var(--coral)}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Every window, once each</h2>
+ <p class="mut" style="max-width:68ch">Each cell is one possible n-tuple, labelled by its value read in base k with the first symbol most significant, exactly the SumString column of your sheet. Cells light up as the window passes them; the gold cell is the window shown above.</p>
+ <div class="grid" id="cov"></div>
+ <div class="chk" id="covChk"></div>
+</div></section>
+
+<style>
+.keys{display:flex;flex-wrap:wrap;gap:10px}.keys button{min-width:64px;font:600 20px "JetBrains Mono",monospace}
+.msg{padding:10px 14px;border-radius:10px;border:1px solid var(--line);margin-top:12px}
+.msg.ok{border-color:var(--teal)}.msg.bad{border-color:var(--coral)}.msg.end{border-color:var(--gold)}
+.built span.rep{background:var(--coral);color:#fff;border-radius:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
+@media(max-width:800px){.two{grid-template-columns:1fr}}
+</style>
+<section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap two">
+ <div>
+  <h2>Build one by hand</h2>
+  <p class="mut">Type symbols with the buttons or your keyboard. Any move that would repeat an n-tuple is refused and named; the builder tells you when every extension is blocked, so you can see how far short of the record a dead end leaves you.</p>
+  <div class="keys" id="keys"></div>
+  <div class="row" style="margin-top:10px"><button id="undo">Undo</button><button id="clear">Clear</button><button id="toCheck">Send to checker</button></div>
+  <div class="seq mono built" id="built" style="margin-top:12px;min-height:48px"></div>
+  <div class="msg" id="bMsg">Start typing; the first n symbols are always free.</div>
+ </div>
+ <div>
+  <h2>Check a string</h2>
+  <p class="mut">Paste any string of digits (spaces and commas are ignored). Linear mode reads windows along the string; cyclic mode lets windows wrap from the end back to the start, like the clock rows in your sheet.</p>
+  <textarea id="cIn" class="mono" rows="3" style="width:100%;font-size:16px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);padding:10px"></textarea>
+  <div class="row" style="margin-top:10px">
+   <select id="cMode" aria-label="Reading mode"><option value="lin">Linear</option><option value="cyc">Cyclic (wrap round)</option></select>
+   <button id="cGo">Check</button>
+  </div>
+  <p class="mut" style="font-size:14px;margin:10px 0 4px">Strings from your spreadsheet:</p>
+  <div class="row" id="presets"></div>
+  <div id="cOut" style="margin-top:12px"></div>
+ </div>
+</div></section>
+
+<style>
+.hist div.r{display:grid;grid-template-columns:7em minmax(0,1fr) 4.5em;gap:8px;align-items:center;font-size:14px;margin:3px 0}
+.hist .bar{height:14px;background:var(--teal);border-radius:3px}.hist .bar.top{background:var(--gold)}
+.hist .n{text-align:right;font-variant-numeric:tabular-nums}
+</style>
+<section class="band"><div class="wrap two">
+ <div>
+  <h2>Random walks get stuck</h2>
+  <p class="mut">Each trial starts from a random n-tuple and appends a random symbol among those that create a new window, stopping when none is left. The gold bar marks walks that reached the record.</p>
+  <div class="row"><button id="rGo">Run 2000 walks</button><span class="mut" id="rSum" style="font-size:14px"></span></div>
+  <div class="hist" id="hist" style="margin-top:12px"></div>
+ </div>
+ <div>
+  <h2>Why the record is reachable</h2>
+  <p>Treat each (n−1)-tuple as a node and each n-tuple as an arrow from its first n−1 symbols to its last n−1. Every node has k arrows in and k arrows out, so, by the same bookkeeping that gives Euler's bridges of Königsberg, there is a closed walk using every arrow exactly once. Writing down the symbols along that walk gives a cyclic string of length k<sup>n</sup> containing every n-tuple once, and unrolling it, by copying the first n−1 symbols onto the end, gives the linear record of k<sup>n</sup>+n−1.</p>
+  <p>The count of such cyclic strings is (k!)<sup>k<sup>n−1</sup></sup>/k<sup>n</sup>; for binary that is 2<sup>2<sup>n−1</sup>−n</sup>, which gives <b id="countNow">2</b> for the current settings. Your checksum column works because the window values in a full cycle are 0, 1, …, k<sup>n</sup>−1 in some order, so they must sum to the arithmetic series ½k<sup>n</sup>(k<sup>n</sup>−1).</p>
+ </div>
+</div></section>
+
+<style>
+footer{border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:center;letter-spacing:.02em}
+</style>
+<footer class="band" style="padding-block:22px">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={n:3,k:2,g:'fkm',seq:[],cyc:[],step:0,timer:null,built:[]};
+const PRE=[['n=3 clock','00010111',3,'cyc'],['n=3 full','0001011100',3,'lin'],['n=4 full','0000100110101111000',4,'lin'],['n=5 clock','00000100110010100011111001011111',5,'cyc'],['n=5 list','011011001011111000001001100101000111',5,'lin']];
+
+// FKM algorithm: concatenate Lyndon words whose length divides n
+function fkm(k,n){const a=new Array(n+1).fill(0),out=[];
+ (function db(t,p){if(t>n){if(n%p===0)for(let j=1;j<=p;j++)out.push(a[j]);}
+  else{a[t]=a[t-p];db(t+1,p);for(let j=a[t-p]+1;j<k;j++){a[t]=j;db(t+1,t);}}})(1,1);return out;}
+// Martin: start with n zeros, always append the largest symbol giving a new window
+function prefer(k,n){const s=new Array(n).fill(0),seen=new Set([0]),K=k**n;
+ for(;;){let v0=0;for(let i=s.length-n+1;i<s.length;i++)v0=v0*k+s[i];let ok=false;
+  for(let c=k-1;c>=0;c--){const v=v0*k+c;if(!seen.has(v)){seen.add(v);s.push(c);ok=true;break;}}
+  if(!ok)break;}return s;}
+const val=(arr,i,n,k)=>{let v=0;for(let j=0;j<n;j++)v=v*k+arr[i+j];return v;};
+
+function regen(){
+ const {n,k}=S;S.cyc=S.g==='fkm'?fkm(k,n):prefer(k,n).slice(0,k**n);
+ S.seq=S.cyc.concat(S.cyc.slice(0,n-1));S.step=0;
+ $('Lmax').textContent=(k**n+n-1).toLocaleString();$('Cmax').textContent=(k**n).toLocaleString();
+ $('step').max=k**n-1;$('step').value=0;
+ const cnt=Math.round((k===2?1:k===3?Math.log2(6):Math.log2(24))*k**(n-1)-n*Math.log2(k));
+ $('countNow').textContent=k===2&&cnt<53?(2**cnt).toLocaleString():'2^'+cnt+' (about)';
+ const cw=k**n>256?30:k**n>64?38:46;$('cov').style.setProperty('--cw',cw+'px');
+ $('cov').innerHTML=Array.from({length:k**n},(_,v)=>`<div class="cell" id="c${v}" title="${v.toString(k).padStart(n,'0')}">${k**n<=256?v.toString(k).padStart(n,'0')+'<br>':''}${v}</div>`).join('');
+ const sum=S.cyc.reduce((a,_,i)=>a+val(S.seq,i,n,k),0),tgt=k**n*(k**n-1)/2;
+ const distinct=new Set(S.cyc.map((_,i)=>val(S.seq,i,n,k))).size;
+ $('covChk').innerHTML=`<div>${distinct} distinct windows out of ${k**n} possible</div><div>Checksum of window values ${sum.toLocaleString()}</div><div>Arithmetic series ½·${k**n}·${k**n-1} = ${tgt.toLocaleString()}</div><div${sum===tgt?'':' class="bad"'}>${sum===tgt?'Checksum matches: every tuple used once':'Checksum fails'}</div>`;
+ drawSeq();drawRing();buildKeys();renderBuilt();
+}
+function drawSeq(){
+ const {n,step}=S;$('seqBox').innerHTML=S.seq.map((c,i)=>`<span${i>=step&&i<step+n?' class="w"':''}>${c}</span>`).join('');
+ const v=val(S.seq,step,S.n,S.k);
+ $('winInfo').textContent=`Window ${step+1} of ${S.k**n}: ${S.seq.slice(step,step+n).join('')}, value ${v}`;
+ document.querySelectorAll('.cell').forEach(c=>c.className='cell');
+ for(let i=0;i<=step;i++)$('c'+val(S.seq,i,n,S.k)).classList.add('on');$('c'+v).classList.add('now');
+ const r=$('ring');r.querySelectorAll('.bd').forEach((b,i)=>{const d=(i-step+S.cyc.length)%S.cyc.length;b.setAttribute('stroke-width',d<n?3:0);});
+}
+const COL=['var(--off)','var(--teal)','var(--coral)','var(--gold)'];
+function drawRing(){
+ const s=$('ring'),W=s.clientWidth,H=s.clientHeight,N=S.cyc.length,R=Math.min(W,H)/2-22,cx=W/2,cy=H/2;
+ const br=Math.max(1.2,Math.min(14,Math.PI*R/N*0.8));
+ let h=`<circle cx="${cx}" cy="${cy}" r="${R}" fill="none" stroke="var(--line)"/>`;
+ S.cyc.forEach((c,i)=>{const a=2*Math.PI*i/N-Math.PI/2,x=cx+R*Math.cos(a),y=cy+R*Math.sin(a);
+  h+=`<circle class="bd" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${br.toFixed(1)}" fill="${COL[c]}" stroke="var(--gold)" stroke-width="0"/>`;
+  if(N<=64)h+=`<text x="${(cx+(R-br-12)*Math.cos(a)).toFixed(1)}" y="${(cy+(R-br-12)*Math.sin(a)+4).toFixed(1)}" text-anchor="middle" font-size="11" fill="var(--mut)" font-family="JetBrains Mono">${c}</text>`;});
+ h+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Source Serif 4,serif" font-size="30" font-weight="700" fill="var(--ink)">${N.toLocaleString()}</text><text x="${cx}" y="${cy+18}" text-anchor="middle" font-size="13" fill="var(--mut)">beads, each window of ${S.n} new</text>`;
+ s.innerHTML=h;
+ $('ringCap').textContent=`Cyclic string: symbol colours are ${Array.from({length:S.k},(_,i)=>i).join(', ')} = ${['plain','teal','coral','gold'].slice(0,S.k).join(', ')}. The gold rim marks the current window.`;
+ drawSeq();
+}
+const ro=new ResizeObserver(drawRing);ro.observe($('ringFig'));
+
+// builder
+function buildKeys(){$('keys').innerHTML=Array.from({length:S.k},(_,c)=>`<button data-c="${c}">${c}</button>`).join('');
+ $('keys').querySelectorAll('button').forEach(b=>b.onclick=()=>add(+b.dataset.c));}
+function windows(arr){const m=new Map();for(let i=0;i+S.n<=arr.length;i++){const v=val(arr,i,S.n,S.k);if(!m.has(v))m.set(v,i);}return m;}
+function add(c){const b=S.built;if(b.some(x=>x>=S.k)){S.built=[];}
+ const t=b.concat([c]);
+ if(t.length>=S.n){const v=val(t,t.length-S.n,S.n,S.k),seen=windows(b);
+  if(seen.has(v)){msg('bad',`Refused: ${t.slice(-S.n).join('')} already appears at position ${seen.get(v)+1}.`);return;}}
+ S.built=t;renderBuilt();}
+function renderBuilt(){const b=S.built.filter(x=>x<S.k);S.built=b;const {n,k}=S;
+ $('built').innerHTML=b.map(c=>`<span>${c}</span>`).join('')||'<span class="mut">empty</span>';
+ const seen=windows(b),free=[];
+ for(let c=0;c<k;c++){if(b.length+1<n){free.push(c);continue;}const t=b.concat([c]);if(!seen.has(val(t,t.length-n,n,k)))free.push(c);}
+ $('keys').querySelectorAll('button').forEach(x=>x.disabled=!free.includes(+x.dataset.c));
+ const L=k**n+n-1;
+ if(!b.length)msg('','Start typing; the first n symbols are always free.');
+ else if(!free.length)msg(b.length===L?'ok':'end',b.length===L?`Record reached: length ${b.length}, every one of the ${k**n} tuples used once.`:`Dead end at length ${b.length}: every extension repeats a tuple. The record is ${L}, so ${L-b.length} short, with ${k**n-seen.size} tuples never used.`);
+ else msg('ok',`Length ${b.length}, ${seen.size} of ${k**n} tuples used. Allowed next: ${free.join(', ')}.`);}
+function msg(c,t){const m=$('bMsg');m.className='msg '+c;m.textContent=t;}
+$('undo').onclick=()=>{S.built.pop();renderBuilt();};$('clear').onclick=()=>{S.built=[];renderBuilt();};
+$('toCheck').onclick=()=>{$('cIn').value=S.built.join('');$('cMode').value='lin';check();};
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName))return;const c=+e.key;
+ if(e.key.length===1&&c>=0&&c<S.k)add(c);else if(e.key==='Backspace'){S.built.pop();renderBuilt();}});
+
+// checker
+function check(){const {n,k}=S,raw=$('cIn').value.replace(/[^0-9]/g,''),a=[...raw].map(Number),cyc=$('cMode').value==='cyc',o=$('cOut');
+ if(!a.length){o.innerHTML='<p class="mut">Nothing to check yet.</p>';return;}
+ if(a.some(x=>x>=k)){o.innerHTML=`<div class="msg bad">The string uses a symbol ≥ ${k}; raise the alphabet size.</div>`;return;}
+ const ext=cyc?a.concat(a.slice(0,n-1)):a,W=cyc?a.length:Math.max(0,a.length-n+1),pos=new Map(),dup=[];let sum=0;
+ for(let i=0;i<W;i++){const v=val(ext,i,n,k);sum+=v;if(pos.has(v))dup.push([ext.slice(i,i+n).join(''),pos.get(v)+1,i+1]);else pos.set(v,i);}
+ const miss=[];for(let v=0;v<k**n&&miss.length<40;v++)if(!pos.has(v))miss.push(v.toString(k).padStart(n,'0'));
+ const best=cyc?k**n:k**n+n-1,full=!dup.length&&pos.size===k**n;
+ o.innerHTML=`<div class="msg ${dup.length?'bad':full?'ok':'end'}">${dup.length?`Repeats found: ${dup.length}.`:full?`Valid and maximal: length ${a.length} reaches the record ${best}.`:`No repeats, but not maximal: length ${a.length} of a possible ${best}.`}</div>
+ <div class="chk"><div>${a.length} symbols, ${W} windows of ${n}</div><div>${pos.size} distinct tuples</div><div${dup.length&&sum===k**n*(k**n-1)/2?' class="bad"':''}>Checksum ${sum.toLocaleString()}${sum===k**n*(k**n-1)/2?' = ½·'+k**n+'·'+(k**n-1)+(dup.length?', yet tuples repeat: the checksum is necessary, not sufficient':''):''}</div></div>
+ ${dup.length?`<p style="font-size:14px">${dup.slice(0,12).map(d=>`<span class="mono">${d[0]}</span> at windows ${d[1]} and ${d[2]}`).join('; ')}${dup.length>12?' …':''}</p>`:''}
+ ${!dup.length&&!full&&miss.length?`<p class="mut" style="font-size:14px">Unused: <span class="mono">${miss.join(' ')}</span>${miss.length===40?' …':''}</p>`:''}`;}
+$('cGo').onclick=check;
+$('presets').innerHTML=PRE.map((p,i)=>`<button data-i="${i}">${p[0]}</button>`).join('');
+$('presets').querySelectorAll('button').forEach(b=>b.onclick=()=>{const p=PRE[+b.dataset.i];
+ if(S.k!==2||S.n!==p[2]){S.k=2;S.n=p[2];$('kSel').value=2;fillN();$('nSel').value=p[2];S.built=[];regen();$('hist').innerHTML='';$('rSum').textContent='';}
+ $('cIn').value=p[1];$('cMode').value=p[3];check();});
+
+// random walks
+function walks(){const {n,k}=S,K=k**n,T=2000,L=K+n-1,len=new Array(T);
+ for(let t=0;t<T;t++){const seen=new Uint8Array(K);let v=Math.floor(Math.random()*K);seen[v]=1;let l=n;
+  for(;;){const base=(v%k**(n-1))*k,opts=[];for(let c=0;c<k;c++)if(!seen[base+c])opts.push(base+c);
+   if(!opts.length)break;v=opts[Math.floor(Math.random()*opts.length)];seen[v]=1;l++;}len[t]=l;}
+ const lo=Math.min(...len),B=Math.min(12,L-lo+1),wid=Math.ceil((L-lo+1)/B),bins=new Array(B).fill(0);
+ len.forEach(l=>bins[Math.min(B-1,Math.floor((L-l)/wid))]++);
+ const mx=Math.max(...bins),hit=len.filter(l=>l===L).length,mean=len.reduce((a,b)=>a+b,0)/T;
+ $('hist').innerHTML=bins.map((c,i)=>{const hi=L-i*wid,lo2=Math.max(lo,hi-wid+1);
+  return `<div class="r"><span class="mono">${lo2===hi?hi:lo2+'–'+hi}</span><div class="bar${i===0&&hi===L&&wid===1?' top':''}" style="width:${(100*c/mx).toFixed(1)}%"></div><span class="n">${c}</span></div>`;}).join('');
+ $('rSum').textContent=`${hit} of ${T} reached ${L}; mean length ${mean.toFixed(1)}.`;}
+$('rGo').onclick=walks;
+
+// controls
+function fillN(){const m={2:10,3:6,4:5}[S.k];$('nSel').innerHTML=Array.from({length:m},(_,i)=>`<option${i+1===S.n?' selected':''}>${i+1}</option>`).join('');if(S.n>m){S.n=m;$('nSel').value=m;}}
+$('nSel').onchange=e=>{S.n=+e.target.value;S.built=[];regen();$('hist').innerHTML='';$('rSum').textContent='';};
+$('kSel').onchange=e=>{S.k=+e.target.value;fillN();S.built=[];regen();$('hist').innerHTML='';$('rSum').textContent='';};
+$('gSel').onchange=e=>{S.g=e.target.value;regen();};
+$('step').oninput=e=>{S.step=+e.target.value;drawSeq();};
+$('play').onclick=()=>{if(S.timer){clearInterval(S.timer);S.timer=null;$('play').textContent='▶ Slide window';return;}
+ $('play').textContent='❚❚ Pause';const dt=Math.max(30,Math.min(400,6000/S.cyc.length));
+ S.timer=setInterval(()=>{S.step=(S.step+1)%S.cyc.length;$('step').value=S.step;drawSeq();},dt);};
+$('copySeq').onclick=async()=>{try{await navigator.clipboard.writeText(S.seq.join(''));$('copied').textContent='Copied';}catch(e){$('copied').textContent='Copy blocked; select the string instead';}};
+
+// settings
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('darkT').checked=t==='dark';try{localStorage.setItem('ntt-theme',t);}catch(e){}}
+let th='dark';try{th=localStorage.getItem('ntt-theme')||'dark';}catch(e){}setTheme(th);
+$('darkT').onchange=e=>setTheme(e.target.checked?'dark':'light');
+$('gearBtn').onclick=()=>{const p=$('pop'),on=!p.classList.contains('on');p.classList.toggle('on',on);$('gearBtn').setAttribute('aria-expanded',on);};
+
+fillN();regen();$('cIn').value=PRE[1][1];check();
+}
+</script>
+</body>
+</html>
