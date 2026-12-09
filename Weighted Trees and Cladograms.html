@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weighted Trees and Cladograms</title>
+<meta name="claude:search" content="An interactive companion for teaching counting and relatedness. A weighted binary tree of purines and pyrimidines shows permutations as leaves, combinations as colour groups and probabilities by multiplying along branches, with a sampler that tests the predictions. A cladogram lab lets you edit a trait table for five animals, weight traits like an attention mechanism, compare the DNA tree with a tree built from traits, and see where convergent traits such as large ears mislead.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a naturalist's notebook crossed with a counting board, calm and exact.
+   IDEA: two trees side by side in one notebook, one of chance and one of descent.
+   PICTURE: a live weighted tree whose leaves light their route, and a cladogram whose branch lengths grow with trait changes.
+   COLOUR and TYPE: deep slate ground, gold for purines, teal for pyrimidines, trait colours for ticks; Cormorant Garamond titles, IBM Plex body and mono.
+   LAYOUT: tree of chance first with its tallies, then the trait table, cladogram, comparison and attention tables. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#10161a);--card:light-dark(#fff,#172025);--ink:light-dark(#14191c,#e9e5dc);--mut:light-dark(#5d666b,#98a3a6);--line:light-dark(#dcd8cf,#29353a);--off:light-dark(#ebe8e1,#222d32);--R:light-dark(#b8892a,#e2b14e);--Y:light-dark(#2e8f83,#4fc2b4);--navy:light-dark(#14284b,#9fb6e0);--coral:light-dark(#c8553f,#ef7a63);--leaf:light-dark(#5e8c3a,#8fc26a);--sand:light-dark(#9a7f45,#d2b77a);--vio:light-dark(#7a4fc0,#b897f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:700;line-height:1.08;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}h3{font-size:22px}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mono{font-family:"IBM Plex Mono",ui-monospace,monospace}.mut{color:var(--mut)}p{max-width:72ch}
+button,select,input[type=text]{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+button{cursor:pointer}button:hover{border-color:var(--R)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--R);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--R);color:#111;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--R)}
+.fig{position:relative}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.kick{font-size:13px;color:var(--R);font-weight:600;letter-spacing:.02em;margin-bottom:4px}
+.gear{position:relative}.gear>button{width:44px;padding:0;font-size:20px}
+.pop{position:absolute;right:0;top:52px;z-index:5;width:220px;display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.pop.on{display:block}
+.pop label{display:flex;justify-content:space-between;align-items:center}
+.nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.nav a{color:var(--ink);text-decoration:none;border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-size:14px}
+</style>
+<header class="band" style="padding-bottom:10px"><div class="wrap">
+ <div class="top"><div>
+  <div class="kick">Companion to Counting, Arrows and Tables</div>
+  <h1>Weighted trees and cladograms</h1>
+  <p class="mut" style="font-size:17px;margin:0">Two kinds of tree share one drawing. A tree of chance branches on each choice and multiplies probabilities along its routes; a tree of descent branches at each common ancestor and adds up changes along its branches. Both turn a table into a picture, and both reward asking which routes, and which traits, deserve attention.</p>
+  <nav class="nav"><a href="#chance">Tree of chance</a><a href="#descent">Cladogram lab</a></nav>
+ </div>
+ <div class="gear"><button id="gearBtn" aria-label="Settings" aria-expanded="false">⚙</button><div class="pop" id="pop"><label>Dark mode <input type="checkbox" id="darkT" style="width:20px;height:20px"></label></div></div></div>
+</div></header>
+
+<style>
+.chance{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:22px;align-items:start}
+.tfig{height:clamp(380px,56vh,560px);background:var(--card);border:1px solid var(--line);border-radius:14px}
+.ctl{display:grid;gap:12px}.ctl label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.route{border-left:4px solid var(--R);background:var(--card);border-radius:10px;padding:10px 14px;font-size:15px;min-height:72px}
+.grp div.r{display:grid;grid-template-columns:6.5em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:14px;margin:5px 0}
+.grp .bars{display:grid;gap:2px}.grp .b{height:11px;border-radius:3px}
+.grp .n{text-align:right;font-family:"IBM Plex Mono",monospace;font-size:13px}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13px;color:var(--mut)}.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+@media(max-width:900px){.chance{grid-template-columns:1fr}}
+</style>
+<section class="band" id="chance"><div class="wrap">
+ <h2>A weighted tree of purines and pyrimidines</h2>
+ <p>At each position of a codon the tree asks one question, purine (R: A or G, two rings) or pyrimidine (Y: C or T, one ring), and writes the chance of each answer on its branch. Every leaf is an ordered pattern, a permutation, and its probability is the product of the branches on its route. Leaves of the same colour share a make-up, a combination, and the chance of the whole group is the sum of its leaves. Click any leaf to see the multiplication.</p>
+ <div class="chance">
+  <div class="fig tfig" id="tFig"><svg id="tree" role="img" aria-label="Weighted binary tree of purine and pyrimidine choices"></svg></div>
+  <div class="ctl">
+   <label>Positions in the word <span class="seg" id="nSeg"><button data-n="1" aria-pressed="false">1</button><button data-n="2" aria-pressed="false">2</button><button data-n="3" aria-pressed="true">3 (codon)</button><button data-n="4" aria-pressed="false">4</button></span></label>
+   <label>Chance of a purine at each position, r: <span class="mono" id="rV" style="color:var(--ink)">0.50</span><input type="range" id="rS" min="0.05" max="0.95" step="0.05" value="0.5"></label>
+   <div class="route" id="route">Click a leaf.</div>
+   <div class="card grp"><h3 style="font-size:19px;margin-bottom:6px">Sum rule: groups by number of purines</h3><div id="grp"></div>
+    <div class="legend" style="margin-top:6px"><span><i style="background:var(--R)"></i>predicted</span><span><i style="background:var(--mut)"></i>sampled</span></div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button id="s100">Sample 100 codons</button><button id="s1000">Sample 1000</button><button id="sClr">Clear</button></div>
+    <p class="mut" id="sInfo" style="font-size:13px;margin:8px 0 0"></p></div>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:22px;align-items:start}
+table{border-collapse:collapse;font-size:14px;width:100%}th,td{padding:6px 8px;border-bottom:1px solid var(--line);text-align:center}th{font-size:12px;color:var(--mut);font-weight:600;vertical-align:bottom}td:first-child,th:first-child{text-align:left;white-space:nowrap}
+.scroll{overflow-x:auto}
+.tt input[type=checkbox]{width:22px;height:22px;cursor:pointer}
+.tt th .tn{display:block;color:var(--ink);font-size:13px}.tt th input[type=range]{width:96px}.tt{min-width:560px}
+.tt th button{min-height:28px;padding:0 8px;font-size:12px;margin-top:2px}
+.add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.add input{flex:1;min-width:140px}
+.cfig{height:clamp(380px,52vh,480px);background:var(--card);border:1px solid var(--line);border-radius:14px}
+.stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.stat div{border-top:3px solid var(--c);padding-top:6px;font-size:13px;color:var(--mut)}.stat b{display:block;font:700 26px/1.1 "Cormorant Garamond",serif;color:var(--ink)}
+td.bad{color:var(--coral);font-weight:600}td.ok{color:var(--Y)}
+.heat td{font-family:"IBM Plex Mono",monospace;font-size:13px}
+@media(max-width:900px){.lab{grid-template-columns:1fr}}
+</style>
+<section class="band" id="descent" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
+ <h2>Cladogram lab</h2>
+ <p>Tick the traits each animal has, and set how much attention each trait deserves. The lab draws a cladogram with each branch as long as the trait changes along it, compares the tree's distances with the table's, and turns the table into attention weights. The common ancestor is assumed to lack every trait.</p>
+ <h3>Trait table</h3>
+ <div class="scroll"><table class="tt" id="tt"></table></div>
+ <div class="add"><input type="text" id="newT" placeholder="Add a trait, e.g. four limbs" aria-label="New trait name"><button id="addT">Add trait</button><button id="resetT">Reset</button></div>
+ <p class="mut" style="font-size:13px">The slider under each trait is its attention weight, from 0 (ignored) to 2 (counts double). Weights scale both the table distances and the branch lengths.</p>
+ <div class="lab" style="margin-top:18px">
+  <div>
+   <div style="display:grid;gap:10px">
+    <label style="display:grid;gap:4px;font-size:14px;color:var(--mut)">Tree <span class="seg" id="topSeg"><button data-t="dna" aria-pressed="true">DNA tree</button><button data-t="trait" aria-pressed="false">Tree from these traits</button></span></label>
+    <label style="display:grid;gap:4px;font-size:14px;color:var(--mut)">When two placements of changes are equally short, prefer <span class="seg" id="modeSeg"><button data-m="gain" aria-pressed="true">separate gains</button><button data-m="loss" aria-pressed="false">one gain, later loss</button></span></label>
+   </div>
+   <div class="fig cfig" id="cFig" style="margin-top:12px"><svg id="clad" role="img" aria-label="Cladogram with branch lengths proportional to trait changes"></svg></div>
+   <div class="stat" id="stat"></div>
+   <p class="mut" id="cNote" style="font-size:14px;margin-top:10px"></p>
+  </div>
+  <div>
+   <h3>Table distance against tree distance</h3>
+   <div class="scroll"><table id="cmp"></table></div>
+   <p class="mut" style="font-size:13px">A pair is flagged when the path through the tree is longer than the table distance: some trait they share was not inherited from a common ancestor.</p>
+  </div>
+ </div>
+ <h3 style="margin-top:26px">Attention: who does each animal resemble?</h3>
+ <p>For each pair, add up the weights of the traits they share, both having or both lacking, then divide each row by its total. Each row now sums to 1, like a row of attention weights in an AI model or a row of a transition matrix; the darker the cell, the more attention.</p>
+ <div class="scroll"><table class="heat" id="heat"></table></div>
+</div></section>
+
+<style>footer{border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:center}</style>
+<footer class="band" style="padding-block:22px">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const choose=(n,k)=>{let c=1;for(let i=1;i<=k;i++)c=c*(n-k+i)/i;return c;};
+const fmt=v=>v>=0.0995?v.toFixed(3):v.toPrecision(2);
+
+// ---------- tree of chance ----------
+const T={n:3,r:0.5,sel:null,sample:null};
+function shade(k,n){const f=n?k/n:0;return `color-mix(in srgb, var(--R) ${Math.round(25+75*f)}%, var(--Y))`;}
+function drawTree(){const s=$('tree'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const n=T.n,r=T.r,L=2**n;
+ const leafW=Math.min(128,W*.2),x0=28,x1=W-leafW-14,dx=(x1-x0)/n,top=26,bot=H-30,lh=(bot-top)/L;
+ const nodes=[];// build positions: node at depth d index i covers leaves [i*2^(n-d), (i+1)*2^(n-d))
+ const pos=(d,i)=>{const span=2**(n-d);return [x0+d*dx,top+lh*(i*span+span/2)];};
+ let h='';const onPath=new Set();if(T.sel!==null){for(let d=0;d<=n;d++)onPath.add(d+':'+(T.sel>>(n-d)));}
+ for(let d=0;d<n;d++)for(let i=0;i<2**d;i++){const [px,py]=pos(d,i);for(const b of [0,1]){const [cx,cy]=pos(d+1,2*i+b),isR=b===0,hot=onPath.has((d+1)+':'+(2*i+b))&&onPath.has(d+':'+i);
+  h+=`<path d="M${px},${py} C${px+dx*.5},${py} ${cx-dx*.5},${cy} ${cx},${cy}" fill="none" stroke="${hot?'var(--R)':'var(--mut)'}" stroke-width="${hot?3.5:1.2}" opacity="${hot?1:.6}"/>`;
+  if(lh*2**(n-d-1)>=13)h+=`<text x="${(px+cx)/2}" y="${(py+cy)/2-4}" text-anchor="middle" font-size="${n>3?10:12}" font-family="IBM Plex Mono" fill="${isR?'var(--R)':'var(--Y)'}">${isR?r.toFixed(2):(1-r).toFixed(2)}</text>`;}}
+ for(let d=1;d<n;d++)for(let i=0;i<2**d;i++){const [x,y]=pos(d,i),isR=(i&1)===0;h+=`<circle cx="${x}" cy="${y}" r="${Math.min(12,lh*2**(n-d)/2.5)}" fill="var(--card)" stroke="${isR?'var(--R)':'var(--Y)'}" stroke-width="2"/><text x="${x}" y="${y+4}" text-anchor="middle" font-size="11" font-weight="600" fill="var(--ink)">${isR?'R':'Y'}</text>`;}
+ const [rx,ry]=pos(0,0);h+=`<circle cx="${rx}" cy="${ry}" r="13" fill="var(--navy)"/><text x="${rx}" y="${ry+4}" text-anchor="middle" font-size="9" fill="var(--bg)" font-weight="600">start</text>`;
+ for(let i=0;i<L;i++){let pat='',k=0,p=1;for(let d=n-1;d>=0;d--){const isR=((i>>d)&1)===0;pat+=isR?'R':'Y';if(isR){k++;p*=r;}else p*=1-r;}
+  const [x,y]=pos(n,i),bh=Math.min(26,lh-3),sel=T.sel===i;
+  h+=`<g class="lf" data-i="${i}" style="cursor:pointer"><rect x="${x+6}" y="${y-bh/2}" width="${leafW}" height="${bh}" rx="6" fill="${shade(k,n)}" stroke="${sel?'var(--ink)':'none'}" stroke-width="2"/><text x="${x+14}" y="${y+4}" font-family="IBM Plex Mono" font-weight="600" font-size="${bh<16?10:12}" fill="#111">${pat}</text><text x="${x+leafW}" y="${y+4}" text-anchor="end" font-family="IBM Plex Mono" font-size="${bh<16?10:12}" fill="#111">${fmt(p)}</text></g>`;}
+ for(let d=1;d<=n;d++)h+=`<text x="${x0+d*dx}" y="${H-8}" text-anchor="middle" font-size="12" fill="var(--mut)">position ${d}</text>`;
+ s.innerHTML=h;s.querySelectorAll('.lf').forEach(g=>g.onclick=()=>{T.sel=+g.dataset.i;drawTree();route();});}
+function route(){const n=T.n,r=T.r;if(T.sel===null){$('route').textContent='Click a leaf to multiply along its route.';return;}
+ let pat='',terms=[],p=1,k=0;for(let d=n-1;d>=0;d--){const isR=((T.sel>>d)&1)===0;pat+=isR?'R':'Y';terms.push(isR?r.toFixed(2):(1-r).toFixed(2));p*=isR?r:1-r;if(isR)k++;}
+ const g=choose(n,k);
+ $('route').innerHTML=`<b class="mono">${pat}</b>: ${terms.join(' × ')} = <b class="mono">${fmt(p)}</b>. It is one of ${g} pattern${g>1?'s':''} with ${k} purine${k===1?'':'s'}, so that group has probability ${g} × ${fmt(p)} = <b class="mono">${fmt(g*p)}</b>${n===3?`; each pattern stands for 8 real codons, since R can be A or G and Y can be C or T`:''}.`;}
+function groups(){const n=T.n,r=T.r,S=T.sample;let h='';const tot=S?S.reduce((a,b)=>a+b,0):0;
+ for(let k=n;k>=0;k--){const pr=choose(n,k)*r**k*(1-r)**(n-k),ob=S?S[k]/tot:null;
+  h+=`<div class="r"><span>${k} purine${k===1?'':'s'} <span class="mut mono" style="font-size:12px">×${choose(n,k)}</span></span><div class="bars"><div class="b" style="width:${(100*pr).toFixed(1)}%;background:${shade(k,n)}"></div>${S?`<div class="b" style="width:${(100*ob).toFixed(1)}%;background:var(--mut)"></div>`:''}</div><span class="n">${fmt(pr)}${S?'<br>'+ob.toFixed(3):''}</span></div>`;}
+ $('grp').innerHTML=h;$('sInfo').textContent=S?`${tot} sampled words. The grey bars wobble around the coloured ones, and the wobble shrinks as the sample grows.`:`The ×numbers are Pascal's row ${n}: how many leaves share each make-up.`;}
+function sample(N){const n=T.n,S=T.sample||new Array(n+1).fill(0);for(let t=0;t<N;t++){let k=0;for(let d=0;d<n;d++)if(Math.random()<T.r)k++;S[k]++;}T.sample=S;groups();}
+$('nSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{T.n=+b.dataset.n;T.sel=null;T.sample=null;$('nSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));drawTree();route();groups();});
+$('rS').oninput=e=>{T.r=+e.target.value;$('rV').textContent=T.r.toFixed(2);T.sample=null;drawTree();route();groups();};
+$('s100').onclick=()=>sample(100);$('s1000').onclick=()=>sample(1000);$('sClr').onclick=()=>{T.sample=null;groups();};
+const ro1=new ResizeObserver(drawTree);ro1.observe($('tFig'));
+
+// ---------- cladogram lab ----------
+const SP=['Frog','Hare','Fennec fox','Long-eared bat','Hedgehog'];
+const TCOL=['var(--leaf)','var(--coral)','var(--navy)','var(--Y)','var(--sand)','var(--vio)','var(--R)','var(--mut)'];
+const DEF=()=>({traits:[{n:'hair',w:1,v:[0,1,1,1,1]},{n:'large ears',w:1,v:[0,1,1,1,0]},{n:'wings',w:1,v:[0,0,0,1,0]},{n:'spines',w:1,v:[0,0,0,0,1]},{n:'jumping legs',w:1,v:[1,1,0,0,0]}],top:'dna',mode:'gain'});
+const C=DEF();
+// DNA-supported tree: (Frog,(Hare,(Hedgehog,(Bat,Fennec))))
+const DNA=[0,[1,[4,[3,2]]]];
+function dist(a,b){return C.traits.reduce((s,t)=>s+t.w*(t.v[a]!==t.v[b]?1:0),0);}
+function upgma(){let cl=SP.map((_,i)=>({t:i,m:[i]}));const D=(x,y)=>{let s=0;x.m.forEach(a=>y.m.forEach(b=>s+=dist(a,b)));return s/(x.m.length*y.m.length);};
+ while(cl.length>1){let best=null;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){const d=D(cl[i],cl[j]);if(!best||d<best[0]-1e-9)best=[d,i,j];}
+  const [_,i,j]=best,nw={t:[cl[i].t,cl[j].t],m:cl[i].m.concat(cl[j].m)};cl=cl.filter((_,k)=>k!==i&&k!==j);cl.push(nw);}
+ // root on frog when possible: if frog is nested, reroot is beyond scope; UPGMA usually puts it outside here
+ return cl[0].t;}
+// build node objects
+function build(tr){let id=0;const nodes=[];const mk=(t,par)=>{const nd={id:id++,par,leaf:typeof t==='number'?t:null,ch:[]};nodes.push(nd);if(nd.leaf===null)nd.ch=t.map(c=>mk(c,nd));return nd;};const root=mk(tr,null);return {root,nodes};}
+// exhaustive parsimony for one trait on fixed tree, root state 0
+function placeTrait(T0,vals,mode){const internal=T0.nodes.filter(n=>n.leaf===null&&n.par);let best=null;
+ for(let mask=0;mask<2**internal.length;mask++){const st=new Map();st.set(T0.root.id,0);internal.forEach((n,i)=>st.set(n.id,(mask>>i)&1));T0.nodes.forEach(n=>{if(n.leaf!==null)st.set(n.id,vals[n.leaf]);});
+  let ch=0,loss=0;const ev=[];T0.nodes.forEach(n=>{if(!n.par)return;const a=st.get(n.par.id),b=st.get(n.id);if(a!==b){ch++;if(b===0)loss++;ev.push([n.id,b?'+':'−']);}});
+  const key=[ch,mode==='gain'?loss:-loss];if(!best||key[0]<best.key[0]||(key[0]===best.key[0]&&key[1]<best.key[1]))best={key,ev};}
+ return best;}
+function analyse(){const T0=build(C.top==='dna'?DNA:upgma());const br=new Map();T0.nodes.forEach(n=>br.set(n.id,{len:0,ev:[]}));let total=0,amb=[];
+ C.traits.forEach((t,ti)=>{if(t.w===0)return;const res=placeTrait(T0,t.v,C.mode);res.ev.forEach(([id,sg])=>{const b=br.get(id);b.len+=t.w;b.ev.push([ti,sg]);});total+=res.ev.length*t.w;
+  const alt=placeTrait(T0,t.v,C.mode==='gain'?'loss':'gain');if(alt.ev.map(e=>e.join()).sort().join()!==res.ev.map(e=>e.join()).sort().join())amb.push(t.n);});
+ return {T0,br,total,amb};}
+function depthMap(T0,br){const dep=new Map();const go=(n,d)=>{dep.set(n.id,d);n.ch.forEach(c=>go(c,d+Math.max(br.get(c.id).len,0)));};go(T0.root,0);return dep;}
+function leafDist(T0,br,a,b){const la=T0.nodes.find(n=>n.leaf===a),lb=T0.nodes.find(n=>n.leaf===b),anc=new Map();let x=la,d=0;while(x){anc.set(x.id,d);if(x.par)d+=br.get(x.id).len;x=x.par;}
+ let y=lb,e=0;while(!anc.has(y.id)){e+=br.get(y.id).len;y=y.par;}return anc.get(y.id)+e;}
+function drawClad(A){const s=$('clad'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const {T0,br}=A,stub=0.35;
+ const vis=new Map();T0.nodes.forEach(n=>vis.set(n.id,br.get(n.id).len||stub));
+ const xd=new Map();const go=(n,x)=>{xd.set(n.id,x);n.ch.forEach(c=>go(c,x+vis.get(c.id)));};go(T0.root,0);
+ const maxX=Math.max(...[...xd.values()]),labW=Math.min(150,W*.3),X=v=>34+v*(W-34-labW-14)/Math.max(maxX,1),leaves=T0.nodes.filter(n=>n.leaf!==null);
+ const yd=new Map();let li=0;const top=36,step=(H-80)/(leaves.length-1);const gy=n=>{if(n.leaf!==null){const y=top+step*li++;yd.set(n.id,y);return y;}const ys=n.ch.map(gy),y=(Math.min(...ys)+Math.max(...ys))/2;yd.set(n.id,y);return y;};gy(T0.root);
+ let h='';const ry=yd.get(T0.root.id);h+=`<line x1="14" y1="${ry}" x2="${X(0)}" y2="${ry}" stroke="var(--ink)" stroke-width="2.5"/>`;
+ T0.nodes.forEach(n=>{if(n.ch.length){const ys=n.ch.map(c=>yd.get(c.id));h+=`<line x1="${X(xd.get(n.id))}" y1="${Math.min(...ys)}" x2="${X(xd.get(n.id))}" y2="${Math.max(...ys)}" stroke="var(--ink)" stroke-width="2.5"/>`;}
+  if(!n.par)return;const b=br.get(n.id),x0=X(xd.get(n.par.id)),x1=X(xd.get(n.id)),y=yd.get(n.id),dash=b.len?'':'stroke-dasharray="5 4"';
+  h+=`<line x1="${x0}" y1="${y}" x2="${x1}" y2="${y}" stroke="var(--ink)" stroke-width="2.5" ${dash}/>`;
+  b.ev.forEach(([ti,sg],k)=>{const t=C.traits[ti],fx=x0+(x1-x0)*(k+.5)/b.ev.length,col=TCOL[ti%TCOL.length];
+   h+=`<circle cx="${fx}" cy="${y}" r="5.5" fill="${sg==='+'?col:'var(--card)'}" stroke="${col}" stroke-width="2.5"/><text x="${fx}" y="${y-10}" text-anchor="middle" font-size="11" fill="${col}" font-weight="600">${sg}${esc(t.n)}</text>`;});
+  if(n.leaf!==null)h+=`<text x="${x1+8}" y="${y+5}" font-size="15" fill="var(--ink)">${SP[n.leaf]}</text>`;});
+ const u=X(1)-X(0);h+=`<line x1="${X(0)}" y1="${H-18}" x2="${X(0)+u}" y2="${H-18}" stroke="var(--mut)" stroke-width="2"/><text x="${X(0)+u/2}" y="${H-5}" text-anchor="middle" font-size="11" fill="var(--mut)">one weighted change</text>`;
+ h+=`<text x="${W-10}" y="${H-5}" text-anchor="end" font-size="11" fill="var(--mut)">filled dot: gain · hollow dot: loss · dashed: no change</text>`;
+ s.innerHTML=h;}
+function renderLab(){const A=analyse();drawClad(A);
+ // trait table
+ $('tt').innerHTML=`<thead><tr><th>Animal</th>${C.traits.map((t,ti)=>`<th><span class="tn" style="color:${TCOL[ti%TCOL.length]}">${esc(t.n)}</span><input type="range" min="0" max="2" step="0.5" value="${t.w}" data-w="${ti}" aria-label="Attention weight for ${esc(t.n)}"><span class="mono" style="font-size:11px">×${t.w}</span>${ti>4?`<br><button data-x="${ti}">remove</button>`:''}</th>`).join('')}</tr></thead><tbody>${SP.map((s,si)=>`<tr><td>${s}</td>${C.traits.map((t,ti)=>`<td><input type="checkbox" data-s="${si}" data-t="${ti}" ${t.v[si]?'checked':''} aria-label="${s} has ${esc(t.n)}"></td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('tt').querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{C.traits[+c.dataset.t].v[+c.dataset.s]=c.checked?1:0;renderLab();});
+ $('tt').querySelectorAll('input[type=range]').forEach(r=>r.onchange=()=>{C.traits[+r.dataset.w].w=+r.value;renderLab();});
+ $('tt').querySelectorAll('button[data-x]').forEach(b=>b.onclick=()=>{C.traits.splice(+b.dataset.x,1);renderLab();});
+ // comparison
+ let rows='',flag=0;for(let a=0;a<5;a++)for(let b=a+1;b<5;b++){const td=dist(a,b),pd=leafDist(A.T0,A.br,a,b),bad=pd>td+1e-9;if(bad)flag++;rows+=`<tr><td>${SP[a]} – ${SP[b]}</td><td class="mono">${+td.toFixed(2)}</td><td class="mono">${+pd.toFixed(2)}</td><td class="${bad?'bad':'ok'}">${bad?'tree longer: shared trait not inherited':'agree'}</td></tr>`;}
+ $('cmp').innerHTML=`<thead><tr><th>Pair</th><th>Table</th><th>Tree</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody>`;
+ const dnaLen=(()=>{const keep=C.top;C.top='dna';const x=analyse().total;C.top=keep;return x;})(),trLen=(()=>{const keep=C.top;C.top='trait';const x=analyse().total;C.top=keep;return x;})();
+ $('stat').innerHTML=`<div style="--c:var(--R)"><b>${+A.total.toFixed(2)}</b>weighted changes on this tree</div><div style="--c:var(--Y)"><b>${+dnaLen.toFixed(2)} vs ${+trLen.toFixed(2)}</b>DNA tree vs trait tree</div><div style="--c:var(--coral)"><b>${flag}</b>of 10 pairs flagged</div>`;
+ $('cNote').textContent=(C.top==='dna'?'This is the tree DNA evidence supports: hares sit outside a group of hedgehogs, bats and foxes. ':'This tree is built only from the table, by repeatedly joining the most similar animals (UPGMA); it needs fewer changes to explain these traits, which is why traits alone can mislead. ')+(A.amb.length?`Equally short placements exist for ${A.amb.join(', ')}: switch the preference above to see the alternative.`:'');
+ // attention
+ const sim=(a,b)=>C.traits.reduce((s,t)=>s+t.w*(t.v[a]===t.v[b]?1:0),0);let hh=`<thead><tr><th>attends to →</th>${SP.map(s=>`<th>${s}</th>`).join('')}<th>row</th></tr></thead><tbody>`;
+ SP.forEach((s,a)=>{const tot=SP.reduce((t,_,b)=>t+(a===b?0:sim(a,b)),0);hh+=`<tr><td>${s}</td>${SP.map((_,b)=>{if(a===b)return '<td class="mut">–</td>';const v=tot?sim(a,b)/tot:0;return `<td style="background:color-mix(in srgb,var(--R) ${Math.round(v*160)}%,transparent)">${v.toFixed(2)}</td>`;}).join('')}<td class="mono">1</td></tr>`;});
+ $('heat').innerHTML=hh+'</tbody>';}
+$('addT').onclick=()=>{const v=$('newT').value.trim();if(!v||C.traits.length>=8)return;C.traits.push({n:v.slice(0,24),w:1,v:[0,0,0,0,0]});$('newT').value='';renderLab();};
+$('newT').onkeydown=e=>{if(e.key==='Enter')$('addT').click();};
+$('resetT').onclick=()=>{Object.assign(C,DEF());['topSeg','modeSeg'].forEach(id=>$(id).querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===0)));renderLab();};
+$('topSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{C.top=b.dataset.t;$('topSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLab();});
+$('modeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{C.mode=b.dataset.m;$('modeSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLab();});
+const ro2=new ResizeObserver(()=>drawClad(analyse()));ro2.observe($('cFig'));
+
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('darkT').checked=t==='dark';try{localStorage.setItem('wtc-theme',t);}catch(e){}}
+let th='dark';try{th=localStorage.getItem('wtc-theme')||'dark';}catch(e){}setTheme(th);
+$('darkT').onchange=e=>setTheme(e.target.checked?'dark':'light');
+$('gearBtn').onclick=()=>{const p=$('pop'),on=!p.classList.contains('on');p.classList.toggle('on',on);$('gearBtn').setAttribute('aria-expanded',on);};
+
+route();groups();renderLab();
+window.__wtc={C,analyse,dist,upgma,leafDist};
+}
+</script>
+</body>
+</html>
