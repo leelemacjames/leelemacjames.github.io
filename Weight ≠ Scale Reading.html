@@ -1,0 +1,254 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Weight ≠ Scale Reading</title>
+<meta name="claude:search" content="A Year 10 physics page on why a bathroom scale in a moving lift does not read your weight. An animated lift carries a person on a scale through a journey up, down or on a drop-tower ride, with a live free-body diagram, a dial, a beam balance for comparison, and graphs of acceleration, velocity and scale reading. Includes a table of motion phases, a note on the two definitions of weight, and reveal-answer questions.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a physics teacher's bench, editorial and calm.
+   IDEA: a lift shaft with a bathroom scale inside, read like an instrument.
+   PICTURE: shaft and car close-up side by side, with the three quantities drawn as arrows and a dial.
+   COLOUR and TYPE: slate ground; cyan for mass and weight (as on Mass ≠ Weight), amber for the scale's push, violet for net force; Source Serif titles, Inter body, mono numbers.
+   LAYOUT: sim first, then graphs, phase table, definitions, questions. */
+:root{color-scheme:light dark;--bg:light-dark(#f6f4ef,#10161a);--card:light-dark(#fff,#172025);--ink:light-dark(#14191c,#e9e5dc);--mut:light-dark(#5d666b,#98a3a6);--line:light-dark(#dcd8cf,#29353a);--off:light-dark(#ebe8e1,#222d32);--w:light-dark(#0f7f97,#4cc6e0);--n:light-dark(#b8740c,#f0b44a);--net:light-dark(#7a4fc0,#b897f0);--red:light-dark(#c03e2a,#ef7a63)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0 0 .45em}h1{font-size:clamp(32px,5vw,50px)}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:19px}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}p{max-width:72ch}
+button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+button{cursor:pointer}button:hover{border-color:var(--n)}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--n);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--n);color:#111;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--n)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.kick{font-size:14px;color:var(--mut);margin-bottom:6px}.kick a{color:var(--w)}
+.gear{position:relative}.gear>button{width:44px;padding:0;font-size:20px}
+.pop{position:absolute;right:0;top:52px;z-index:5;width:220px;display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.pop.on{display:block}
+.pop label{display:flex;justify-content:space-between;align-items:center}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:18px}
+.q{border:1px solid var(--line);border-top:4px solid var(--c);border-radius:12px;padding:12px 14px;background:var(--card)}
+.q b{font:700 13px Inter;color:var(--c)}.q div{font:700 clamp(22px,3vw,30px)/1.1 "JetBrains Mono",monospace;margin:4px 0}.q small{color:var(--mut);font-size:13px}
+@media(max-width:700px){.three{grid-template-columns:1fr}}
+</style>
+<header class="band"><div class="wrap">
+ <div class="top"><div>
+  <div class="kick">Year 10 Physics · following <a href="https://leelemacjames.github.io/weightinessOfWeight/">Mass ≠ Weight</a></div>
+  <h1>Weight ≠ the scale reading</h1>
+  <p class="mut" style="font-size:17px;margin:0">On Mass ≠ Weight your weight was the gravitational pull of the planet on your mass, W = mg. Step onto a bathroom scale in a lift and the number it shows changes as the lift speeds up and slows down, although neither your mass nor the planet's pull on you has changed at all. The scale measures something else: how hard it has to push up on your feet.</p>
+ </div>
+ <div class="gear"><button id="gearBtn" aria-label="Settings" aria-expanded="false">⚙</button><div class="pop" id="pop"><label>Dark mode <input type="checkbox" id="darkT" style="width:20px;height:20px"></label></div></div></div>
+ <div class="three">
+  <div class="q" style="--c:var(--w)"><b>Mass m</b><div id="qm">70 kg</div><small>How much matter, and how hard you are to accelerate. Never changes here.</small></div>
+  <div class="q" style="--c:var(--w)"><b>Weight W = mg</b><div id="qw">687 N</div><small>The planet's pull on you. Changes only if g changes.</small></div>
+  <div class="q" style="--c:var(--n)"><b>Scale reading N = m(g + a)</b><div id="qn">687 N</div><small>The push of the scale on your feet. Changes whenever the lift accelerates.</small></div>
+ </div>
+</div></header>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:24px;align-items:start}
+.fig{position:relative;height:clamp(420px,58vh,560px);background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:grid;gap:14px}.ctl label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.phase{border:1px solid var(--line);border-left:5px solid var(--n);border-radius:10px;padding:12px 14px;background:var(--card)}
+.phase b{font-family:"Source Serif 4",serif;font-size:20px}
+.warn{color:var(--red);font-weight:600}
+@media(max-width:900px){.sim{grid-template-columns:1fr}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap sim">
+ <div class="fig" id="simFig"><svg id="sim" role="img" aria-label="Lift shaft and a close-up of a person on a scale inside the lift, with force arrows"></svg></div>
+ <div class="ctl">
+  <label>Journey <span class="seg" id="jSeg"><button data-j="up" aria-pressed="true">Going up</button><button data-j="down" aria-pressed="false">Going down</button><button data-j="drop" aria-pressed="false">Drop tower</button></span></label>
+  <div class="row"><button id="play" style="min-width:120px">▶ Play</button><button id="reset">Restart</button>
+   <label style="display:flex;gap:8px;align-items:center;font-size:15px;color:var(--ink)"><input type="checkbox" id="bal" style="width:20px;height:20px">Add a beam balance</label></div>
+  <label>Time <input type="range" id="tS" min="0" max="1000" value="0" aria-label="Time through journey"></label>
+  <div class="phase" id="phase"></div>
+  <label>Your mass: <span id="mV" class="mono" style="color:var(--ink)">70 kg</span><input type="range" id="mS" min="20" max="150" value="70"></label>
+  <label>Lift acceleration (speeding up and slowing down): <span id="aV" class="mono" style="color:var(--ink)">1.5 m/s²</span><input type="range" id="aS" min="0.5" max="4" step="0.5" value="1.5"></label>
+  <label>Planet <select id="pl"></select></label>
+  <p class="mut" style="font-size:13px;margin:0">The dial is a bathroom scale calibrated on Earth: it divides its push by 9.81 N/kg and shows "kg". The drop-tower brake values are illustrative.</p>
+ </div>
+</div></section>
+
+<style>
+.gfig{position:relative;height:420px;background:var(--card);border:1px solid var(--line);border-radius:14px}.gfig>svg{position:absolute;inset:0;width:100%;height:100%}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Velocity does not matter; acceleration does</h2>
+ <p>Up is positive. The scale reading follows the acceleration graph exactly, shifted up by g, while the velocity graph, which tells you which way the lift is moving, has no bearing on the reading at all. The dashed line on the bottom graph is your weight, mg, which stays put for the whole journey.</p>
+ <div class="gfig" id="gFig"><svg id="gr" role="img" aria-label="Graphs of acceleration, velocity and scale reading against time"></svg></div>
+</div></section>
+
+<style>
+table{width:100%;border-collapse:collapse;font-size:15px}th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}th{font-size:13px;color:var(--mut);font-weight:600}
+td.num{text-align:right;font-family:"JetBrains Mono",monospace;white-space:nowrap}
+tr.hl td{background:color-mix(in srgb,var(--n) 14%,transparent)}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:8em;margin-inline-start:-8.5em;color:var(--mut)}}
+</style>
+<section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
+ <h2>Every phase of a lift journey</h2>
+ <p>Newton's second law for you alone, with up positive, is N − mg = ma, so N = m(g + a). The numbers below use your mass, your planet and your lift setting, and the row for the current moment of the animation is highlighted.</p>
+ <table class="stack" id="tbl"><thead><tr><th>Lift is…</th><th>Acceleration</th><th>You feel</th><th>Reading (N)</th><th>Dial (kg)</th></tr></thead><tbody></tbody></table>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+@media(max-width:860px){.two{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+</style>
+<section class="band"><div class="wrap two">
+ <div>
+  <h2>Two meanings of "weight"</h2>
+  <p>This page keeps the definition from Mass ≠ Weight: weight is the gravitational force on you, W = mg, and the number on a scale is a separate thing called the normal force or, informally, your <i>apparent weight</i>. Some textbooks and most astronauts use the word the other way round, defining weight operationally as whatever a scale would read, which is why people speak of "weightlessness" on the International Space Station even though, about 400 km up, gravity there is still close to 90% of its strength at the ground.</p>
+  <p>Neither usage is wrong as long as it is applied consistently; the physics only goes astray when the two are mixed in one sentence. In an exam, say which one you mean: "the gravitational force on the astronaut is about 0.9 mg, yet the scale reads zero because the astronaut and the scale fall together."</p>
+ </div>
+ <div class="card">
+  <h3>Why a beam balance is not fooled</h3>
+  <p style="margin-top:0">A beam balance compares the pull on you with the pull on a set of standard masses on the other pan. In an accelerating lift both pans feel the same extra push, g + a, so the comparison still comes out at your true mass, which is also why a balance gives the same answer on the Moon. A spring or bathroom scale has no comparison mass; it can only report how hard it pushes, so it is fooled by both the Moon and the lift.</p>
+  <p style="margin-bottom:0">The one place a balance fails is free fall, where g + a = 0: nothing presses on either pan, so the beam stays wherever you leave it and the balance tells you nothing. Tick "Add a beam balance" and try the drop tower.</p>
+ </div>
+</div></section>
+
+<style>
+details{border:1px solid var(--line);border-radius:12px;padding:12px 16px;background:var(--card);margin-bottom:10px}
+summary{cursor:pointer;font-weight:600;min-height:28px}details p{margin:.6em 0 0}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+ <h2>Check your understanding</h2>
+ <p class="mut">Take g = 9.81 N/kg and a 70 kg passenger unless told otherwise. Commit to an answer before you open each one.</p>
+ <details><summary>1. The lift is moving down at a steady 3 m/s. What does the scale read?</summary><p>686.7 N, which the dial shows as 70.0 kg. Constant velocity means a = 0, so N = mg exactly, whichever way the lift is moving.</p></details>
+ <details><summary>2. The lift is going up but slowing down at 1.5 m/s². What does the scale read?</summary><p>Slowing while moving up means the acceleration points down, a = −1.5 m/s². N = 70 × (9.81 − 1.5) = 581.7 N, so the dial shows 59.3 kg and you feel lighter.</p></details>
+ <details><summary>3. The lift is going down but slowing down at 1.5 m/s². Lighter or heavier?</summary><p>Heavier. Slowing while moving down means the acceleration points up, a = +1.5 m/s², so N = 70 × 11.31 = 791.7 N and the dial shows 80.7 kg. This is the same reading as speeding up on the way up, which is why direction of travel is the wrong thing to watch.</p></details>
+ <details><summary>4. On the drop tower, which of mass, weight and scale reading change during the fall?</summary><p>Only the scale reading, which drops to zero. Your mass is still 70 kg and the Earth still pulls on you with 687 N; that pull is exactly what makes you, the seat and the scale accelerate downwards together at g, so nothing needs to push on anything.</p></details>
+ <details><summary>5. How fast must a lift accelerate upwards for the scale to read double your weight?</summary><p>N = m(g + a) = 2mg needs a = g = 9.81 m/s², far beyond any passenger lift but typical of the moment a drop-tower ride or a rocket launch presses you into your seat.</p></details>
+ <details><summary>6. The same lift, same journey, on the Moon (g = 1.62 N/kg), going down with a downward acceleration of 2 m/s². What happens?</summary><p>N = m(1.62 − 2) would be negative, and a scale cannot pull you down. The floor drops away faster than the Moon's gravity can make you follow, so you float off the scale until the lift stops speeding up. Try it with the planet set to the Moon and the acceleration slider at 2 m/s² or more.</p></details>
+ <details><summary>7. An astronaut on the ISS has a mass of 70 kg and the station orbits where g ≈ 8.7 N/kg. What is the astronaut's weight, and what would a scale read?</summary><p>Weight W = 70 × 8.7 ≈ 610 N, about 89% of the value at the ground. The scale reads zero because the station and everything in it are in free fall together, continually falling round the Earth; it is the same physics as question 4.</p></details>
+</div></section>
+
+<style>footer{border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:center}</style>
+<footer class="band" style="padding-block:22px">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const PL=[['Earth',9.81],['Moon',1.62],['Mars',3.71],['Jupiter',24.79],['Venus',8.87],['Mercury',3.7]];
+const G0=9.81;
+const S={m:70,A:1.5,g:9.81,j:'up',t:0,T:1,run:false,bal:false,last:0,data:null};
+$('pl').innerHTML=PL.map((p,i)=>`<option value="${i}">${p[0]} (g = ${p[1]} N/kg)</option>`).join('');
+
+// journey as phases of constant acceleration
+function phases(){const A=S.A,g=S.g,vmax=3,ta=vmax/A;
+ if(S.j==='up')return [[1,0,'At rest'],[ta,A,'Speeding up, going up'],[4,0,'Steady speed, going up'],[ta,-A,'Slowing down, going up'],[1,0,'At rest']];
+ if(S.j==='down')return [[1,0,'At rest'],[ta,-A,'Speeding up, going down'],[4,0,'Steady speed, going down'],[ta,A,'Slowing down, going down'],[1,0,'At rest']];
+ return [[1,0,'At rest at the top'],[1.5,-g,'Free fall'],[0.75,2*g,'Braking (illustrative 2g)'],[1,0,'At rest at the bottom']];}
+function build(){const P=phases(),dt=0.01,t=[],a=[],v=[],y=[],lab=[];let tt=0,vv=0,yy=0;
+ P.forEach(([d,acc,l])=>{for(let s=0;s<d-1e-9;s+=dt){t.push(tt);a.push(acc);v.push(vv);y.push(yy);lab.push(l);vv+=acc*dt;yy+=vv*dt;tt+=dt;}});
+ t.push(tt);a.push(0);v.push(0);y.push(yy);lab.push(P[P.length-1][2]);
+ const ymin=Math.min(...y),ymax=Math.max(...y);S.data={t,a,v,y,lab,ymin,ymax};S.T=tt;}
+const idx=()=>Math.min(S.data.t.length-1,Math.round(S.t/0.01));
+const reading=a=>S.m*(S.g+a);
+
+// lift picture
+function arrow(x,y0,y1,col,w){const d=y1>y0?1:-1,h=Math.min(12,Math.abs(y1-y0));return Math.abs(y1-y0)<2?'':`<line x1="${x}" y1="${y0}" x2="${x}" y2="${y1-d*h}" stroke="${col}" stroke-width="${w}" stroke-linecap="round"/><path d="M${x-8},${y1-d*h} L${x+8},${y1-d*h} L${x},${y1}Z" fill="${col}"/>`;}
+function drawSim(){const s=$('sim'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const D=S.data,i=idx(),a=D.a[i],v=D.v[i],y=D.y[i];
+ const Nr=reading(a),N=Math.max(0,Nr),Wt=S.m*S.g,dial=N/G0;
+ let h='';const sw=Math.max(80,W*.2),pad=24,top=30,bot=H-30,span=Math.max(1,D.ymax-D.ymin),carH=Math.min(70,(bot-top)*.18);
+ // shaft
+ h+=`<rect x="${pad}" y="${top-10}" width="${sw}" height="${bot-top+20}" rx="8" fill="var(--off)"/>`;
+ const fl=Math.round(span/3);for(let k=0;k<=fl;k++){const yy=bot-(k*3/span)*(bot-top-carH)-carH;h+=`<line x1="${pad}" x2="${pad+sw}" y1="${yy+carH}" y2="${yy+carH}" stroke="var(--line)"/>`;if(fl<=14)h+=`<text x="${pad+sw+6}" y="${yy+carH-3}" font-size="11" fill="var(--mut)">${k}</text>`;}
+ const cy=bot-((y-D.ymin)/span)*(bot-top-carH)-carH;
+ h+=`<line x1="${pad+sw/2}" y1="${top-10}" x2="${pad+sw/2}" y2="${cy}" stroke="var(--mut)" stroke-width="${S.j==='drop'&&D.lab[i]==='Free fall'?0:2}"/>`;
+ h+=`<rect x="${pad+8}" y="${cy}" width="${sw-16}" height="${carH}" rx="6" fill="var(--card)" stroke="var(--n)" stroke-width="2"/>`;
+ h+=`<text x="${pad+sw/2}" y="${cy+carH/2+5}" text-anchor="middle" font-size="12" font-family="JetBrains Mono" fill="var(--ink)">${v>0.05?'↑':v<-0.05?'↓':'·'} ${Math.abs(v).toFixed(1)} m/s</text>`;
+ // close-up
+ const x0=pad+sw+40,cw=W-x0-pad,cx=x0+cw*(S.bal?0.32:0.45),fy=H-70;
+ h+=`<rect x="${x0}" y="20" width="${cw}" height="${H-40}" rx="12" fill="none" stroke="var(--line)" stroke-dasharray="4 6"/>`;
+ h+=`<text x="${x0+12}" y="40" font-size="13" fill="var(--mut)">Inside the lift</text>`;
+ // floor and scale
+ h+=`<rect x="${x0}" y="${fy+22}" width="${cw}" height="4" fill="var(--mut)"/>`;
+ h+=`<rect x="${cx-46}" y="${fy}" width="92" height="22" rx="6" fill="var(--off)" stroke="var(--line)"/>`;
+ // person, floating if N would be negative
+ const lift=Nr<0?Math.min(60,(-Nr/Wt)*120):0,pb=fy-lift;
+ h+=`<g fill="var(--ink)" opacity=".9"><circle cx="${cx}" cy="${pb-118}" r="14"/><rect x="${cx-16}" y="${pb-100}" width="32" height="58" rx="12"/><rect x="${cx-14}" y="${pb-46}" width="11" height="46" rx="5"/><rect x="${cx+3}" y="${pb-46}" width="11" height="46" rx="5"/></g>`;
+ // arrows: length per newton set so that 2.5 mg on Earth fits
+ const k=Math.min(150,(H-180)*.45)/(S.m*G0*1.6);
+ const ax=cx+52;h+=arrow(ax,pb-70,pb-70+Wt*k,'var(--w)',6)+`<text x="${ax+10}" y="${pb-70+Wt*k/2}" font-size="13" fill="var(--w)" font-weight="600">W = ${Wt.toFixed(0)} N</text>`;
+ if(N>0){h+=arrow(cx-52,pb,pb-N*k,'var(--n)',6)+`<text x="${cx-60}" y="${pb-N*k/2}" font-size="13" fill="var(--n)" text-anchor="end" font-weight="600">N = ${N.toFixed(0)} N</text>`;}
+ const net=N-Wt;if(Math.abs(net)>1){const tip=pb-70-net*k;h+=arrow(cx,pb-70,tip,'var(--net)',4)+`<text x="${cx}" y="${Math.min(pb-142,tip-8)}" font-size="12" text-anchor="middle" fill="var(--net)" font-weight="600">net ${Math.abs(net).toFixed(0)} N ${net>0?'up':'down'}</text>`;}
+ // dial
+ const dx=x0+cw-70,dyc=90,R=48,ang=Math.PI*(0.75+1.5*Math.min(1,dial/200));
+ h+=`<circle cx="${dx}" cy="${dyc}" r="${R}" fill="var(--card)" stroke="var(--line)" stroke-width="2"/>`;
+ for(let q=0;q<=200;q+=25){const a2=Math.PI*(0.75+1.5*q/200);h+=`<line x1="${dx+(R-8)*Math.cos(a2)}" y1="${dyc+(R-8)*Math.sin(a2)}" x2="${dx+R*Math.cos(a2)}" y2="${dyc+R*Math.sin(a2)}" stroke="var(--mut)"/>`;if(q%50===0)h+=`<text x="${dx+(R-18)*Math.cos(a2)}" y="${dyc+(R-18)*Math.sin(a2)+4}" font-size="9" text-anchor="middle" fill="var(--mut)">${q}</text>`;}
+ h+=`<line x1="${dx}" y1="${dyc}" x2="${dx+(R-6)*Math.cos(ang)}" y2="${dyc+(R-6)*Math.sin(ang)}" stroke="var(--n)" stroke-width="3" stroke-linecap="round"/><circle cx="${dx}" cy="${dyc}" r="4" fill="var(--n)"/>`;
+ h+=`<text x="${dx}" y="${dyc+R+20}" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="16" fill="var(--ink)">${dial.toFixed(1)} kg</text>`;
+ // beam balance
+ if(S.bal){const bx=x0+cw*.78,by=fy-90,L=Math.min(70,cw*.18),free=S.g+a<=0.01,tilt=free?Math.sin(S.t*1.3)*0.35:0;
+  h+=`<rect x="${bx-4}" y="${by}" width="8" height="${fy+22-by}" fill="var(--mut)"/><g transform="rotate(${tilt*57.3} ${bx} ${by})"><line x1="${bx-L}" y1="${by}" x2="${bx+L}" y2="${by}" stroke="var(--ink)" stroke-width="4"/>`+
+   `<rect x="${bx-L-18}" y="${by+26}" width="36" height="20" rx="4" fill="var(--w)" opacity=".8"/><line x1="${bx-L}" y1="${by}" x2="${bx-L}" y2="${by+26}" stroke="var(--ink)"/>`+
+   `<rect x="${bx+L-18}" y="${by+26}" width="36" height="20" rx="4" fill="var(--mut)"/><line x1="${bx+L}" y1="${by}" x2="${bx+L}" y2="${by+26}" stroke="var(--ink)"/></g>`+
+   `<text x="${bx}" y="${by-34}" text-anchor="middle" font-size="12" fill="var(--mut)">${free?'balance: no answer':'balance: '+S.m+' kg'}</text>`;}
+ s.innerHTML=h;
+ // readouts
+ $('qm').textContent=S.m+' kg';$('qw').textContent=Wt.toFixed(0)+' N';$('qn').textContent=N.toFixed(0)+' N';
+ const feel=Math.abs(a)<1e-6?'normal':Nr<=0?'weightless':a>0?'heavier':'lighter';
+ $('phase').innerHTML=`<b>${D.lab[i]}</b><div class="mono" style="font-size:14px;margin-top:4px">t = ${D.t[i].toFixed(2)} s · a = ${a>=0?'+':''}${a.toFixed(2)} m/s² · v = ${v>=0?'+':''}${v.toFixed(2)} m/s</div><div style="margin-top:6px">N = m(g + a) = ${S.m} × (${S.g} ${a>=0?'+':'−'} ${Math.abs(a).toFixed(2)}) = <b class="mono" style="font-family:'JetBrains Mono';font-size:16px">${Nr.toFixed(0)} N</b>. You feel ${feel}.${Nr<0?' <span class="warn">A scale cannot pull, so you float off it.</span>':''}</div>`;
+ hlRow(a);drawCursor();}
+
+// graphs
+let gBase='';
+function drawGraphs(){const s=$('gr'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const D=S.data,L=W<520?38:58,R=14,ph=(H-30)/3;
+ const series=[['a (m/s²)',D.a,'var(--net)'],['v (m/s)',D.v,'var(--ink)'],['N (newtons)',D.a.map(a=>Math.max(0,reading(a))),'var(--n)']];
+ let h='';const X=t=>L+(W-L-R)*t/S.T;
+ series.forEach(([nm,arr,col],j)=>{const y0=10+j*ph,y1=y0+ph-18;let lo=Math.min(0,...arr),hi=Math.max(0,...arr);if(j===2){hi=Math.max(hi,S.m*S.g*1.1);}if(hi-lo<1e-6)hi=lo+1;const pad=(hi-lo)*.08;lo-=pad;hi+=pad;
+  const Y=v=>y1-(v-lo)/(hi-lo)*(y1-y0);
+  h+=`<rect x="${L}" y="${y0}" width="${W-L-R}" height="${y1-y0}" fill="var(--off)" rx="4"/><line x1="${L}" x2="${W-R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--mut)" stroke-width="1"/>`;
+  h+=`<text x="${L+6}" y="${y0+15}" font-size="12" fill="var(--mut)">${nm}</text>`;
+  [hi-pad,lo+pad].forEach(v=>h+=`<text x="${L-6}" y="${Y(v)+4}" font-size="11" text-anchor="end" fill="var(--mut)" font-family="JetBrains Mono">${Math.abs(v)>=100?v.toFixed(0):v.toFixed(1)}</text>`);
+  if(j===2){const wy=Y(S.m*S.g);h+=`<line x1="${L}" x2="${W-R}" y1="${wy}" y2="${wy}" stroke="var(--w)" stroke-dasharray="6 5" stroke-width="2"/><text x="${W-R-6}" y="${wy-5}" font-size="12" text-anchor="end" fill="var(--w)">weight mg</text>`;}
+  let d='';for(let q=0;q<arr.length;q+=2)d+=(q?'L':'M')+X(D.t[q]).toFixed(1)+','+Y(arr[q]).toFixed(1);h+=`<path d="${d}" fill="none" stroke="${col}" stroke-width="2.5"/>`;});
+ h+=`<text x="${W-R}" y="${H-4}" font-size="12" text-anchor="end" fill="var(--mut)">time (s), journey ${S.T.toFixed(1)} s</text>`;
+ gBase=h;drawCursor();}
+function drawCursor(){const s=$('gr'),W=s.clientWidth,H=s.clientHeight;if(!W||!gBase)return;const L=W<520?38:58,R=14,x=L+(W-L-R)*S.t/S.T;
+ s.innerHTML=gBase+`<line x1="${x}" x2="${x}" y1="6" y2="${H-22}" stroke="var(--n)" stroke-width="2"/>`;}
+
+// phase table
+const ROWS=[['At rest',0,'normal'],['Speeding up, going up',1,'heavier'],['Steady speed, going up',0,'normal'],['Slowing down, going up',-1,'lighter'],['Speeding up, going down',-1,'lighter'],['Steady speed, going down',0,'normal'],['Slowing down, going down',1,'heavier'],['Free fall','f','weightless']];
+function drawTable(){$('tbl').tBodies[0].innerHTML=ROWS.map((r,i)=>{const a=r[1]==='f'?-S.g:r[1]*S.A,N=reading(a);
+ return `<tr data-i="${i}"><td data-l="Lift is…">${r[0]}</td><td data-l="Acceleration" class="num">${a===0?'0':(a>0?'+':'−')+Math.abs(a).toFixed(2)} m/s²</td><td data-l="You feel">${N<0?'float off':r[2]}</td><td data-l="Reading (N)" class="num">${Math.max(0,N).toFixed(0)}</td><td data-l="Dial (kg)" class="num">${(Math.max(0,N)/G0).toFixed(1)}</td></tr>`;}).join('');}
+function hlRow(a){const lab=S.data.lab[idx()];document.querySelectorAll('#tbl tbody tr').forEach((tr,i)=>{const r=ROWS[i];tr.classList.toggle('hl',r[0]===lab||(r[1]==='f'&&lab==='Free fall')||(lab.startsWith('At rest')&&r[0]==='At rest'));});}
+
+// loop
+function frame(ts){if(!S.run)return;const dt=Math.min(0.05,(ts-S.last)/1000);S.last=ts;S.t+=dt;if(S.t>=S.T){S.t=S.T;S.run=false;$('play').textContent='▶ Play';}
+ $('tS').value=Math.round(1000*S.t/S.T);drawSim();if(S.run)requestAnimationFrame(frame);}
+$('play').onclick=()=>{if(S.run){S.run=false;$('play').textContent='▶ Play';return;}if(S.t>=S.T)S.t=0;S.run=true;S.last=performance.now();$('play').textContent='❚❚ Pause';requestAnimationFrame(frame);};
+$('reset').onclick=()=>{S.run=false;S.t=0;$('play').textContent='▶ Play';$('tS').value=0;drawSim();};
+$('tS').oninput=e=>{S.t=S.T*e.target.value/1000;drawSim();};
+function rebuild(){const f=S.t/(S.T||1);build();S.t=Math.min(S.T,f*S.T);drawTable();drawGraphs();drawSim();}
+$('jSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.j=b.dataset.j;$('jSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));S.t=0;S.run=false;$('play').textContent='▶ Play';rebuild();});
+$('mS').oninput=e=>{S.m=+e.target.value;$('mV').textContent=S.m+' kg';rebuild();};
+$('aS').oninput=e=>{S.A=+e.target.value;$('aV').textContent=S.A+' m/s²';rebuild();};
+$('pl').onchange=e=>{S.g=PL[+e.target.value][1];rebuild();};
+$('bal').onchange=e=>{S.bal=e.target.checked;drawSim();};
+const ro1=new ResizeObserver(drawSim);ro1.observe($('simFig'));const ro2=new ResizeObserver(drawGraphs);ro2.observe($('gFig'));
+
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('darkT').checked=t==='dark';try{localStorage.setItem('wsr-theme',t);}catch(e){}}
+let th='dark';try{th=localStorage.getItem('wsr-theme')||'dark';}catch(e){}setTheme(th);
+$('darkT').onchange=e=>setTheme(e.target.checked?'dark':'light');
+$('gearBtn').onclick=()=>{const p=$('pop'),on=!p.classList.contains('on');p.classList.toggle('on',on);$('gearBtn').setAttribute('aria-expanded',on);};
+
+build();S.t=2;drawTable();drawGraphs();drawSim();
+}
+</script>
+</body>
+</html>
