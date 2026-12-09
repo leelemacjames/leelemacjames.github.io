@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>No Tuple Twice</title>
-<meta name="claude:search" content="An interactive calculator for the longest string over a small alphabet in which no block of n symbols appears twice, read either as overlapping windows (de Bruijn sequences) or as non-overlapping blocks in a fixed frame (with a search for comma-free codes). Switch to A, C, G, T letters to treat triplets as codons, see the reading frames with stop codons marked, build strings by hand, check pasted strings and run random walks.">
+<meta name="claude:search" content="An interactive calculator for the longest string over a small alphabet in which no block of n symbols appears twice, read either as overlapping windows (de Bruijn sequences) or as non-overlapping blocks in a fixed frame (with a search for comma-free codes). Switch to A, C, G, T letters to treat triplets as codons, translate them into amino acids as you type, tally which amino acids are expressed, see the reading frames with stop codons marked, build strings by hand, check pasted strings and run random walks.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <style>
@@ -111,6 +111,13 @@ input[type=range]{width:100%;padding:0;accent-color:var(--gold)}
 .keys{display:flex;flex-wrap:wrap;gap:10px}.keys button{min-width:64px;font:600 20px "JetBrains Mono",monospace}
 .msg{padding:10px 14px;border-radius:10px;border:1px solid var(--line);margin-top:12px}
 .msg.ok{border-color:var(--teal)}.msg.bad{border-color:var(--coral)}.msg.end{border-color:var(--gold)}
+.decl{margin-top:10px;padding:12px 14px;border-radius:10px;background:var(--bg);border:1px solid var(--line)}
+.decl b.big1{font:700 28px/1.1 "Source Serif 4",serif;color:var(--gold);margin-right:8px}
+.pf{margin-top:10px}.pf h4{margin:0 0 4px;font-size:14px;color:var(--mut);font-weight:600}
+.pr{display:flex;flex-wrap:wrap;gap:3px}
+.aa{display:inline-grid;text-align:center;padding:2px 4px;border-radius:5px;background:var(--off);line-height:1.15}
+.aa i{font:500 11px "JetBrains Mono",monospace;font-style:normal;color:var(--mut)}.aa b{font:700 15px "JetBrains Mono",monospace}
+.aa.st{background:var(--coral);color:#fff}.aa.st i{color:#fff}.aa.go{background:var(--teal);color:#08201d}.aa.go i{color:#08201d}.aa.out{opacity:.35}.aa.new{outline:2px solid var(--gold)}
 .two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px}
 @media(max-width:800px){.two{grid-template-columns:1fr}}
 </style>
@@ -122,6 +129,11 @@ input[type=range]{width:100%;padding:0;accent-color:var(--gold)}
   <div class="row" style="margin-top:10px"><button id="undo">Undo</button><button id="clear">Clear</button><button id="toCheck">Send to checker</button></div>
   <div class="seq mono" id="built" style="margin-top:12px;min-height:48px"></div>
   <div class="msg" id="bMsg"></div>
+  <div class="tr" id="trWrap">
+   <div class="row" style="justify-content:space-between;margin-top:16px"><h3 style="margin:0;font:700 20px 'Source Serif 4',serif">Translation</h3>
+    <label class="row" style="gap:8px;font-size:14px"><input type="checkbox" id="ribo" style="min-height:auto;width:20px;height:20px">Read as a ribosome: start at ATG, end at a stop</label></div>
+   <div id="decl" class="decl"></div><div id="prot"></div>
+  </div>
  </div>
  <div>
   <h2>Check a string</h2>
@@ -135,6 +147,22 @@ input[type=range]{width:100%;padding:0;accent-color:var(--gold)}
   <div class="row" id="presets"></div>
   <div id="cOut" style="margin-top:12px"></div>
  </div>
+</div></section>
+
+<style>
+.aag{display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));margin-top:14px}
+.ac{border:1px solid var(--line);border-radius:10px;padding:8px 10px;background:var(--card)}
+.ac.on{border-color:var(--teal);box-shadow:inset 4px 0 0 var(--teal)}.ac.stp.on{border-color:var(--coral);box-shadow:inset 4px 0 0 var(--coral)}
+.ac b{font:700 22px/1 "Source Serif 4",serif}.ac small{display:block;font-size:12px;color:var(--mut)}
+.ac .cods{display:flex;flex-wrap:wrap;gap:2px;margin-top:5px}.ac .cods span{font:500 10px "JetBrains Mono",monospace;padding:1px 3px;border-radius:3px;background:var(--off);color:var(--mut)}
+.ac .cods span.u{background:var(--teal);color:#08201d}.ac.stp .cods span.u{background:var(--coral);color:#fff}
+</style>
+<section class="band" id="aaSec"><div class="wrap">
+ <h2>Amino acids expressed</h2>
+ <p class="mut" style="max-width:70ch" id="aaP"></p>
+ <div class="row"><label class="row" style="gap:8px;font-size:15px">Tally <select id="aaSrc"><option value="b">your built string</option><option value="g">the generated string</option></select></label></div>
+ <div class="aag" id="aaGrid"></div>
+ <div class="chk" id="aaSum"></div>
 </div></section>
 
 <style>
@@ -172,6 +200,14 @@ const sym=c=>S.acgt?'ACGT'[c]:String(c);
 const word=(v,n=S.n)=>{let s='';for(let i=0;i<n;i++){s=sym(v%S.k)+s;v=Math.floor(v/S.k);}return s;};
 const isStop=v=>S.acgt&&S.n===3&&(v===48||v===50||v===56);
 const val=(arr,i,n,k)=>{let v=0;for(let j=0;j<n;j++)v=v*k+arr[i+j];return v;};
+// standard genetic code (from the codon dictionary sheet; ambiguity letters B and Z omitted)
+const AAT=[['Ala','A','alanine','GCT GCC GCA GCG'],['Arg','R','arginine','CGT CGC CGA CGG AGA AGG'],['Asn','N','asparagine','AAT AAC'],['Asp','D','aspartic acid','GAT GAC'],['Cys','C','cysteine','TGT TGC'],['Gln','Q','glutamine','CAA CAG'],['Glu','E','glutamic acid','GAA GAG'],['Gly','G','glycine','GGT GGC GGA GGG'],['His','H','histidine','CAT CAC'],['Ile','I','isoleucine','ATT ATC ATA'],['Leu','L','leucine','CTT CTC CTA CTG TTA TTG'],['Lys','K','lysine','AAA AAG'],['Met','M','methionine','ATG'],['Phe','F','phenylalanine','TTT TTC'],['Pro','P','proline','CCT CCC CCA CCG'],['Ser','S','serine','TCT TCC TCA TCG AGT AGC'],['Thr','T','threonine','ACT ACC ACA ACG'],['Trp','W','tryptophan','TGG'],['Tyr','Y','tyrosine','TAT TAC'],['Val','V','valine','GTT GTC GTA GTG'],['Stop','*','stop','TAA TAG TGA']];
+const COD={};AAT.forEach((r,i)=>r[3].split(' ').forEach(c=>COD[c]=i));
+const codOn=()=>S.acgt&&S.n===3;
+const aaOf=v=>AAT[COD[word(v,3)]];
+// translate frame f of array a; with ribo, only codons from an ATG up to and including the next stop count
+function frameTr(a,f,ribo){const out=[];let on=!ribo;for(let p=f;p+3<=a.length;p+=3){const v=val(a,p,3,4),r=aaOf(v);
+ if(ribo&&!on&&word(v,3)==='ATG')on=true;out.push({v,p,r,inO:on});if(ribo&&on&&r[1]==='*')on=false;}return out;}
 
 function fkm(k,n){const a=new Array(n+1).fill(0),out=[];
  (function db(t,p){if(t>n){if(n%p===0)for(let j=1;j<=p;j++)out.push(a[j]);}
@@ -209,7 +245,7 @@ function regen(){
  const lc=Math.round((k===2?1:k===3?Math.log2(6):Math.log2(24))*k**(n-1)-n*Math.log2(k));
  $('countNow').textContent=k===2&&lc<53?(2**lc).toLocaleString():'about 2^'+lc;
  $('cov').style.setProperty('--cw',(K>256?30:K>64?40:48)+'px');
- $('cov').innerHTML=Array.from({length:K},(_,v)=>`<div class="cell${isStop(v)?' stop':''}" id="c${v}" title="${word(v)} = ${v}">${K<=256?word(v)+'<br>':''}${v}</div>`).join('');
+ $('cov').innerHTML=Array.from({length:K},(_,v)=>`<div class="cell${isStop(v)?' stop':''}" id="c${v}" title="${word(v)} = ${v}">${K<=256?word(v)+'<br>':''}${codOn()?aaOf(v)[0]:v}</div>`).join('');
  $('covH').textContent=S.mode==='ov'?'Every window, once each':'Every block, read in frame';
  $('covP').textContent=(S.mode==='ov'?'Each cell is one possible n-tuple, labelled by its value in base k with the first symbol most significant, exactly the SumString column of your sheet. Cells light up as the window passes them; the gold cell is the current window.':'Each cell is one possible block, labelled by its value in base k. Cells light up as in-frame blocks are read; the gold cell is the current block.')+(S.acgt&&n===3?' Stop codons TAA, TAG and TGA have a coral ring.':'');
  const vals=S.W.map(p=>val(S.seq,p,n,k)),sum=vals.reduce((a,b)=>a+b,0),tgt=K*(K-1)/2,distinct=new Set(vals).size,amb=offFrame(S.seq,new Set(vals));
@@ -253,7 +289,7 @@ function drawFrames(){const {n,k}=S,a=S.seq,inF=new Set(S.W.map(p=>val(a,p,n,k))
  $('frP').textContent=`The same string read in each of its ${n} frames, as non-overlapping blocks starting at symbol 1, 2${n>2?', …':''}. `+(S.mode==='ov'?'A de Bruijn string spreads its k^n windows across the frames, so each frame alone sees only about a third of the codons when n = 3; together they cover all of them.':'Frame 1 is the intended reading. Teal chips in the other frames are false matches with a code block, the thing a comma-free code rules out.')+(S.acgt&&n===3?' Coral chips are stop codons.':'');
  let h='';for(let f=0;f<n;f++){const vs=[];for(let p=f;p+n<=a.length;p+=n)vs.push(val(a,p,n,k));vs.forEach(v=>union.add(v));
   const cnt={};vs.forEach(v=>cnt[v]=(cnt[v]||0)+1);const fake=code&&f?vs.filter(v=>code.has(v)).length:0,stops=vs.filter(isStop).length,show=vs.slice(0,160);
-  h+=`<div class="fr"><div><h3>Frame ${f+1}${S.mode==='no'&&!f?' (in frame)':''}</h3><p>${vs.length} blocks, ${Object.keys(cnt).length} distinct${S.acgt&&n===3?', '+stops+' stop':''}${code&&f?', '+fake+' false matches':''}</p></div><div class="chips">${show.map(v=>`<span class="chip${isStop(v)?' st':code&&f&&code.has(v)?' cd':''}${cnt[v]>1?' dup':''}">${word(v)}</span>`).join('')}${vs.length>160?'<span class="chip">…</span>':''}</div></div>`;}
+  h+=`<div class="fr"><div><h3>Frame ${f+1}${S.mode==='no'&&!f?' (in frame)':''}</h3><p>${vs.length} blocks, ${Object.keys(cnt).length} distinct${S.acgt&&n===3?', '+stops+' stop':''}${code&&f?', '+fake+' false matches':''}</p></div><div class="chips">${show.map(v=>`<span class="chip${isStop(v)?' st':code&&f&&code.has(v)?' cd':''}${cnt[v]>1?' dup':''}">${word(v)}${codOn()?' '+aaOf(v)[1]:''}</span>`).join('')}${vs.length>160?'<span class="chip">…</span>':''}</div></div>`;}
  $('frames').innerHTML=h+`<p class="mut" style="font-size:14px">All frames together: ${union.size} distinct of ${k**n}. A gold outline marks a block that occurs more than once in its frame.</p>`;}
 
 // builder
@@ -278,8 +314,29 @@ function renderBuilt(){const b=S.built,{n,k}=S,K=k**n,L=S.mode==='ov'?K+n-1:n*K,
  const amb=blk?offFrame(b,new Set(seen.keys())):0;
  if(!b.length)msg('',S.mode==='ov'?'Start typing; the first n symbols are always free.':'Start typing; blocks are checked as each one completes.');
  else if(!free.length)msg(b.length===L?'ok':'end',b.length===L?`Record reached: length ${b.length}, every one of the ${K} tuples used once.`:`Dead end at length ${b.length}: every extension repeats a tuple. The record is ${L}, so ${L-b.length} short, with ${K-seen.size} tuples never used.`);
- else msg('ok',`Length ${b.length}, ${seen.size} of ${K} ${blk?'blocks':'tuples'} used${blk?`, ${amb} off-frame look-alikes`:''}. Allowed next: ${free.map(sym).join(', ')}.`);}
+ drawTrans();drawAA();
+ if(!b.length||!free.length)return;
+ msg('ok',`Length ${b.length}, ${seen.size} of ${K} ${blk?'blocks':'tuples'} used${blk?`, ${amb} off-frame look-alikes`:''}. Allowed next: ${free.map(sym).join(', ')}.`);}
+function drawTrans(){const w=$('trWrap'),b=S.built;
+ if(!codOn()){w.querySelector('#decl').innerHTML='<span class="mut">Switch the symbols to DNA letters with n = 3 to translate codons into amino acids as you build.</span>';$('prot').innerHTML='';$('ribo').disabled=true;return;}
+ $('ribo').disabled=false;const ribo=$('ribo').checked,L=b.length;let nf=-1;
+ if(L>=3&&(S.mode==='ov'||L%3===0))nf=S.mode==='ov'?(L-3)%3:0;
+ if(nf<0){$('decl').innerHTML=`<span class="mut">${L?'The next codon completes when the block is finished.':'Type A, C, G or T; each completed codon is declared here.'}</span>`;}
+ else{const v=val(b,L-3,3,4),r=aaOf(v),c=word(v,3),syn=r[3].split(' ');
+  $('decl').innerHTML=`<b class="big1">${r[1]==='*'?'STOP':r[0]+' ('+r[1]+')'}</b><span class="mono">${c}</span> in frame ${nf+1}. `+(r[1]==='*'?'A stop codon: a ribosome releases the chain here.':`${r[2][0].toUpperCase()+r[2].slice(1)}${c==='ATG'?', also the start signal':''}; ${syn.length===1?'its only codon':'one of '+syn.length+' synonymous codons: '+syn.join(', ')}.`);}
+ let h='';const fr=S.mode==='ov'?[0,1,2]:[0];
+ fr.forEach(f=>{const t=frameTr(b,f,ribo),prot=t.filter(x=>x.inO).map(x=>x.r[1]).join('');
+  h+=`<div class="pf"><h4>Frame ${f+1}${S.mode==='no'?' (the reading frame)':''}: ${prot||'(nothing expressed yet)'}</h4><div class="pr">${t.map(x=>`<span class="aa${x.r[1]==='*'?' st':word(x.v,3)==='ATG'?' go':''}${x.inO?'':' out'}${x.p===L-3&&f===nf?' new':''}" title="${word(x.v,3)}: ${x.r[2]}"><i>${word(x.v,3)}</i><b>${x.r[1]}</b></span>`).join('')}</div></div>`;});
+ $('prot').innerHTML=h;}
+function drawAA(){const sec=$('aaSec');sec.style.display=codOn()?'':'none';if(!codOn())return;
+ const a=$('aaSrc').value==='b'?S.built:S.seq,ribo=$('ribo').checked,use={};
+ const fr=S.mode==='ov'?[0,1,2]:[0];fr.forEach(f=>frameTr(a,f,ribo).forEach(x=>{if(x.inO){const c=word(x.v,3);use[c]=(use[c]||0)+1;}}));
+ $('aaP').textContent=(S.mode==='ov'?'Every codon read in any of the three frames counts, since in an overlapping reading each new base completes a codon in one frame or another. ':'Only codons in the reading frame count. ')+(ribo?'Only codons between an ATG and the next stop are counted, as a ribosome would read them. ':'')+'Teal codons have been used; the number after the name is how many synonymous codons that amino acid has.';
+ let got=0,codU=0;$('aaGrid').innerHTML=AAT.map(r=>{const cs=r[3].split(' '),u=cs.filter(c=>use[c]),n=cs.reduce((t,c)=>t+(use[c]||0),0);if(u.length&&r[1]!=='*')got++;codU+=u.length;
+  return `<div class="ac${u.length?' on':''}${r[1]==='*'?' stp':''}"><b>${r[1]==='*'?'Stop':r[0]}</b> <span class="mono">${r[1]}</span><small>${r[2]}, ${cs.length} codon${cs.length>1?'s':''}${n?', read '+n+'×':''}</small><div class="cods">${cs.map(c=>`<span class="${use[c]?'u':''}">${c}</span>`).join('')}</div></div>`;}).join('');
+ $('aaSum').innerHTML=`<div>${got} of 20 amino acids expressed</div><div>${codU} of 64 codons used</div><div>${AAT[20][3].split(' ').filter(c=>use[c]).length} of 3 stop codons met</div>`;}
 function msg(c,t){const m=$('bMsg');m.className='msg '+c;m.textContent=t;}
+$('ribo').onchange=()=>{drawTrans();drawAA();};$('aaSrc').onchange=drawAA;
 $('undo').onclick=()=>{S.built.pop();renderBuilt();};$('clear').onclick=()=>{S.built=[];renderBuilt();};
 $('toCheck').onclick=()=>{$('cIn').value=S.built.map(sym).join('');$('cMode').value=S.mode==='ov'?'lin':'blk';check();};
 document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey)return;
@@ -327,7 +384,7 @@ function sync(){if(S.acgt)S.k=4;$('kSel').value=S.k;$('kSel').disabled=S.acgt;fi
  $('gSel').innerHTML=GEN[S.mode].map(g=>`<option value="${g[0]}"${g[0]===S.g?' selected':''}>${g[1]}</option>`).join('');
  $('modeSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
  $('symSeg').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',(b.dataset.s==='acgt')===S.acgt));}
-function change(){stop();S.built=[];sync();regen();}
+function change(){stop();S.built=[];sync();regen();check();}
 $('modeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.mode=b.dataset.m;$('cMode').value=S.mode==='ov'?'lin':'blk';change();});
 $('symSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.acgt=b.dataset.s==='acgt';if(S.acgt&&S.n>4)S.n=3;change();});
 $('nSel').onchange=e=>{S.n=+e.target.value;change();};
