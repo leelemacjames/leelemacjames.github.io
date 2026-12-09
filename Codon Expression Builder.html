@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codon Expression Builder</title>
+<meta name="claude:search" content="A focused builder for turning DNA codons into amino acids. Type bases, click codons on a genetic-code wheel or pick amino acids, and watch the sequence translate live in a chosen reading frame, optionally as a ribosome would read it from a start codon to a stop. Click any base to mutate it and see whether the change is silent, missense or nonsense, with a tally of amino acids expressed.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a quiet laboratory bench, editorial and exact.
+   IDEA: the genetic-code wheel that biochemists read from the centre outwards.
+   PICTURE: the wheel itself, live, with used codons lit and the newest codon ringed in gold.
+   COLOUR and TYPE: deep slate ground; amino-acid classes in four hues (nonpolar sand, polar teal, acidic coral, basic blue), gold for the current codon; Source Serif titles, Inter body, mono bases.
+   LAYOUT: controls and pickers beside the wheel, then the translated strip, then the tally. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#11171a);--card:light-dark(#ffffff,#182125);--ink:light-dark(#14191c,#e9e5dc);--mut:light-dark(#5d666b,#98a3a6);--line:light-dark(#dcd8cf,#2a363b);--off:light-dark(#ebe8e1,#243035);--gold:light-dark(#a87412,#e2b14e);--np:light-dark(#d9c49a,#8c7a52);--po:light-dark(#7cc9bd,#2f8f83);--ac:light-dark(#f0a08f,#b8513e);--ba:light-dark(#9dbbe3,#3f6a9e);--st:light-dark(#4a4f55,#e9e5dc)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Source Serif 4",Georgia,serif;line-height:1.08;text-wrap:balance;margin:0 0 .4em}h1{font-size:clamp(32px,5vw,46px)}h2{font-size:clamp(22px,3vw,30px)}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}
+button,select,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+button{cursor:pointer}button:hover{border-color:var(--gold)}button:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;padding:0 12px;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--gold);color:#111;font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.gear{position:relative}.gear>button{width:44px;padding:0;font-size:20px}
+.pop{position:absolute;right:0;top:52px;z-index:5;width:220px;display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.pop.on{display:block}
+.pop label{display:flex;justify-content:space-between;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;margin-top:18px;align-items:start}
+.lab{font-size:13px;color:var(--mut);margin:14px 0 6px}
+.keys{display:flex;gap:8px;flex-wrap:wrap}.keys button{min-width:58px;font:700 20px "JetBrains Mono",monospace}
+.aap{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px}
+.aap button{padding:4px 2px;line-height:1.1;display:grid;justify-items:center;border-width:0 0 0 4px}
+.aap button b{font:700 17px "JetBrains Mono",monospace}.aap button small{font-size:11px;color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut);margin-top:8px}.leg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.fig{position:relative;aspect-ratio:1;max-width:620px;width:100%;margin-inline:auto}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.fig text{pointer-events:none}.fig path.oc{cursor:pointer}.fig path.oc:hover{filter:brightness(1.2)}
+.opt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:4px}.opt label{display:flex;gap:8px;align-items:center;font-size:15px}
+.opt input[type=checkbox]{width:20px;height:20px}
+@media(max-width:860px){.hero{grid-template-columns:1fr}}
+</style>
+<header class="band"><div class="wrap">
+ <div class="top">
+  <div><h1>Codon expression builder</h1>
+  <p class="mut" style="max-width:68ch;font-size:17px;margin:0">Build a DNA sequence a base, a codon or an amino acid at a time, and read off the protein it expresses as a ribosome would, three bases at a time in a fixed frame. Click any base in the strip to mutate it and see whether the code's redundancy absorbs the change.</p></div>
+  <div class="gear"><button id="gearBtn" aria-label="Settings" aria-expanded="false">⚙</button>
+   <div class="pop" id="pop"><label>Dark mode <input type="checkbox" id="darkT" style="width:20px;height:20px"></label></div></div>
+ </div>
+ <div class="hero">
+  <div>
+   <div class="lab">Add bases (or type A, C, G, T, U; Backspace undoes)</div>
+   <div class="keys" id="keys"></div>
+   <div class="lab">Add an amino acid (repeated clicks cycle through its synonymous codons)</div>
+   <div class="aap" id="aap"></div>
+   <div class="leg"><span><i style="background:var(--np)"></i>nonpolar</span><span><i style="background:var(--po)"></i>polar</span><span><i style="background:var(--ac)"></i>acidic</span><span><i style="background:var(--ba)"></i>basic</span><span><i style="background:var(--st)"></i>stop</span></div>
+   <div class="lab">Reading</div>
+   <div class="opt">
+    <span class="seg" id="frSeg" role="group" aria-label="Reading frame"><button data-f="0" aria-pressed="true">Frame 1</button><button data-f="1" aria-pressed="false">Frame 2</button><button data-f="2" aria-pressed="false">Frame 3</button></span>
+   </div>
+   <div class="opt" style="margin-top:10px">
+    <label><input type="checkbox" id="ribo" checked>Ribosome: start at ATG, end at a stop</label>
+    <label><input type="checkbox" id="rna">Show as mRNA (U for T)</label>
+   </div>
+   <div class="lab">Paste or edit a sequence</div>
+   <textarea id="paste" class="mono" rows="2" style="width:100%;padding:10px" placeholder="e.g. ATGGCCAAGTGGTAA"></textarea>
+   <div class="opt" style="margin-top:8px"><button id="load">Load</button><button id="undo">Undo</button><button id="clear">Clear</button><select id="ex" aria-label="Examples" style="max-width:100%"><option value="">Examples…</option><option value="all">ATG, all 20 amino acids, stop</option><option value="db">66-base de Bruijn string (every codon once, overlapping)</option><option value="shift">Frame-shift demo</option></select></div>
+  </div>
+  <div><div class="fig"><svg id="wheel" role="img" aria-label="Genetic code wheel: first base at the centre, third base at the rim; click a rim segment to add that codon"></svg></div>
+   <p class="mut" style="font-size:14px;text-align:center;margin:6px 0 0">Read from the centre outwards: first base, second base, third base. Click a rim segment to add that codon; codons already in your protein are outlined, the newest in gold.</p></div>
+ </div>
+</div></header>
+
+<style>
+.decl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.decl .big{font:700 clamp(30px,4vw,44px)/1 "Source Serif 4",serif;color:var(--gold);white-space:nowrap}
+.strip{display:flex;flex-wrap:wrap;gap:6px 4px;margin-top:16px;padding:14px;border:1px solid var(--line);border-radius:14px;min-height:96px;align-items:flex-start}
+.cd{display:grid;justify-items:center;border-radius:8px;padding:4px 4px 5px;background:var(--off);border-bottom:4px solid transparent}
+.cd .bs{display:flex}.cd .bs button{min-height:30px;min-width:22px;padding:0 2px;border:0;background:none;font:700 17px "JetBrains Mono",monospace;border-radius:4px}
+.cd .bs button:hover{background:var(--line)}.cd b{font:700 15px "JetBrains Mono",monospace}.cd small{font-size:11px;color:var(--mut)}
+.cd.np{border-color:var(--np)}.cd.po{border-color:var(--po)}.cd.ac{border-color:var(--ac)}.cd.ba{border-color:var(--ba)}.cd.st{background:var(--st);color:var(--bg)}.cd.st .bs button{color:var(--bg)}.cd.st small{color:var(--bg)}
+.cd.out{opacity:.38}.cd.new{outline:2px solid var(--gold)}.cd.lone{background:none;border:1px dashed var(--line)}
+.prot{margin-top:16px;display:grid;gap:8px}
+.prot .p1{font:700 22px/1.5 "JetBrains Mono",monospace;word-break:break-all}.prot .p3{font-size:14px;color:var(--mut);word-break:break-word}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:14px}.kp div{border-left:3px solid var(--gold);padding:2px 0 2px 10px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+ <div class="decl" id="decl"></div>
+ <div class="strip" id="strip"></div>
+ <div class="prot"><div class="p1" id="p1"></div><div class="p3" id="p3"></div>
+  <div class="opt"><button id="cpD">Copy DNA</button><button id="cpP">Copy protein</button><span id="cpMsg" class="mut" style="font-size:14px"></span></div></div>
+ <div class="kp" id="kp"></div>
+</div></section>
+
+<style>
+.tal{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));margin-top:14px}
+.tc{border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;padding:8px 10px;background:var(--card);opacity:.55}.tc.on{opacity:1}
+.tc b{font:700 20px/1 "Source Serif 4",serif}.tc small{display:block;font-size:12px;color:var(--mut)}
+.tc .cs{display:flex;flex-wrap:wrap;gap:2px;margin-top:5px}.tc .cs span{font:500 10px "JetBrains Mono",monospace;padding:1px 3px;border-radius:3px;background:var(--off);color:var(--mut)}.tc .cs span.u{background:var(--c);color:#111}
+</style>
+<section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
+ <h2>Amino acids expressed</h2>
+ <p class="mut" style="max-width:70ch;margin:0">Counts follow the current frame and, when ribosome reading is on, only the codons between a start and a stop. Lit codons have been used; an amino acid with many synonymous codons, like leucine with six, is the one a random point mutation is least likely to change.</p>
+ <div class="tal" id="tal"></div>
+</div></section>
+
+<style>footer{border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:center}</style>
+<footer class="band" style="padding-block:22px">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// standard genetic code, with side-chain class for colouring
+const AAT=[['Ala','A','alanine','GCT GCC GCA GCG','np'],['Arg','R','arginine','CGT CGC CGA CGG AGA AGG','ba'],['Asn','N','asparagine','AAT AAC','po'],['Asp','D','aspartic acid','GAT GAC','ac'],['Cys','C','cysteine','TGT TGC','po'],['Gln','Q','glutamine','CAA CAG','po'],['Glu','E','glutamic acid','GAA GAG','ac'],['Gly','G','glycine','GGT GGC GGA GGG','np'],['His','H','histidine','CAT CAC','ba'],['Ile','I','isoleucine','ATT ATC ATA','np'],['Leu','L','leucine','CTT CTC CTA CTG TTA TTG','np'],['Lys','K','lysine','AAA AAG','ba'],['Met','M','methionine','ATG','np'],['Phe','F','phenylalanine','TTT TTC','np'],['Pro','P','proline','CCT CCC CCA CCG','np'],['Ser','S','serine','TCT TCC TCA TCG AGT AGC','po'],['Thr','T','threonine','ACT ACC ACA ACG','po'],['Trp','W','tryptophan','TGG','np'],['Tyr','Y','tyrosine','TAT TAC','po'],['Val','V','valine','GTT GTC GTA GTG','np'],['Stop','*','stop','TAA TAG TGA','st']];
+const COD={};AAT.forEach((r,i)=>r[3].split(' ').forEach(c=>COD[c]=i));
+const CV={np:'var(--np)',po:'var(--po)',ac:'var(--ac)',ba:'var(--ba)',st:'var(--st)'};
+const S={seq:[],f:0,ribo:true,rna:false,hist:[],newAt:-1,note:null,cyc:{}};
+const show=b=>S.rna&&b==='T'?'U':b,showS=s=>[...s].map(show).join('');
+const aa=c=>AAT[COD[c]];
+
+function frame(){const out=[],sq=S.seq;let on=!S.ribo;
+ for(let p=S.f;p+3<=sq.length;p+=3){const c=sq.slice(p,p+3).join(''),r=aa(c);if(S.ribo&&!on&&c==='ATG')on=true;out.push({p,c,r,on});if(S.ribo&&on&&r[1]==='*')on=false;}return out;}
+
+function push(chars,note){S.hist.push(S.seq.slice());S.seq.push(...chars);S.newAt=S.seq.length-1;S.note=note||null;render();}
+function setSeq(arr){S.hist.push(S.seq.slice());S.seq=arr;S.newAt=-1;S.note=null;render();}
+
+// controls
+$('keys').innerHTML='ACGT'.split('').map(b=>`<button data-b="${b}">${b}</button>`).join('');
+$('keys').querySelectorAll('button').forEach(x=>x.onclick=()=>push([x.dataset.b]));
+$('aap').innerHTML=AAT.map((r,i)=>`<button data-i="${i}" style="border-left-color:${CV[r[4]]}" title="${r[2]}: ${r[3]}"><b>${r[1]}</b><small>${r[0]}</small></button>`).join('');
+$('aap').querySelectorAll('button').forEach(x=>x.onclick=()=>{const i=+x.dataset.i,cs=AAT[i][3].split(' '),k=S.cyc[i]||0;S.cyc[i]=(k+1)%cs.length;
+ const pad=padN();push([...Array(pad).fill('A'),...cs[k]],pad?{t:`Padded ${pad} base${pad>1?'s':''} with A to stay in frame.`}:null);});
+function padN(){return (3-((S.seq.length-S.f)%3+3)%3)%3;}
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA|SELECT/.test(e.target.tagName)||e.metaKey||e.ctrlKey||e.altKey)return;
+ const k=e.key.toUpperCase();if('ACGTU'.includes(k)&&k.length===1){push([k==='U'?'T':k]);e.preventDefault();}
+ else if(e.key==='Backspace'){undo();e.preventDefault();}});
+function undo(){if(S.hist.length){S.seq=S.hist.pop();S.newAt=-1;S.note=null;render();}}
+$('undo').onclick=undo;$('clear').onclick=()=>setSeq([]);
+$('load').onclick=()=>setSeq([...$('paste').value.toUpperCase().replace(/U/g,'T').replace(/[^ACGT]/g,'')]);
+$('frSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.f=+b.dataset.f;$('frSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));S.note=null;render();});
+$('ribo').onchange=e=>{S.ribo=e.target.checked;render();};$('rna').onchange=e=>{S.rna=e.target.checked;render();};
+const DB='AAACAAGAATACCACGACTAGCAGGAGTATCATGATTCCCGCCTCGGCGTCTGCTTGGGTGTTTAA';
+$('ex').onchange=e=>{const v=e.target.value;e.target.value='';
+ if(v==='all')setSeq([...'ATG'+AAT.slice(0,20).filter(r=>r[1]!=='M').map(r=>r[3].split(' ')[0]).join('')+'TAA']);
+ if(v==='db')setSeq([...DB]);
+ if(v==='shift'){setSeq([...'ATGGCCAAGTGGTTCGAATAA']);S.note={t:'Now click any base and use Undo, or switch to frame 2 or 3, to see how a shift scrambles every downstream codon.'};render();}};
+
+// click a base to mutate it
+function mutate(p){const old=S.seq[p],nb='ACGT'['ACGT'.indexOf(old)%4===3?0:'ACGT'.indexOf(old)+1];
+ const st=p-((p-S.f)%3+3)%3,before=S.seq.slice(st,st+3).join('');S.hist.push(S.seq.slice());S.seq[p]=nb;const after=S.seq.slice(st,st+3).join('');
+ let t=`Base ${p+1}: ${show(old)} → ${show(nb)}. `;
+ if(st<S.f||st+3>S.seq.length)t+='It lies outside a complete codon in this frame, so the protein is unchanged.';
+ else{const a=aa(before),b=aa(after);
+  t+=`${showS(before)} → ${showS(after)}: `+(a===b?`silent, both code for ${a[0]==='Stop'?'stop':a[2]}.`:b[1]==='*'?`nonsense, ${a[2]} becomes a premature stop and the chain is cut short.`:a[1]==='*'?`stop lost, ${b[2]} replaces the stop and the ribosome reads on.`:`missense, ${a[2]} becomes ${b[2]}${a[4]===b[4]?' (same class, often tolerated)':' (class changes)'}.`);}
+ S.newAt=p;S.note={t,mut:true};render();}
+
+// wheel
+const ORD='TCAG';
+function arc(cx,cy,r0,r1,a0,a1){const p=(r,a)=>[(cx+r*Math.cos(a)).toFixed(2),(cy+r*Math.sin(a)).toFixed(2)],L=a1-a0>Math.PI?1:0,[x0,y0]=p(r1,a0),[x1,y1]=p(r1,a1),[x2,y2]=p(r0,a1),[x3,y3]=p(r0,a0);
+ return `M${x0},${y0}A${r1},${r1} 0 ${L} 1 ${x1},${y1}L${x2},${y2}A${r0},${r0} 0 ${L} 0 ${x3},${y3}Z`;}
+function drawWheel(used,cur){const s=$('wheel'),W=s.clientWidth;if(!W)return;const c=W/2,R=W/2-4,r=[R*.12,R*.3,R*.5,R*.7,R*.99],A=i=>-Math.PI/2+i*2*Math.PI;
+ let h='',tx=(x,y,t,sz,fill,wt)=>`<text x="${x.toFixed(1)}" y="${(y+sz*.35).toFixed(1)}" text-anchor="middle" font-family="JetBrains Mono" font-weight="${wt||700}" font-size="${sz}" fill="${fill}">${t}</text>`;
+ for(let i=0;i<4;i++){h+=`<path d="${arc(c,c,r[0],r[1],A(i/4),A((i+1)/4))}" fill="var(--off)" stroke="var(--bg)" stroke-width="2"/>`;const a=A((i+.5)/4),m=(r[0]+r[1])/2;h+=tx(c+m*Math.cos(a),c+m*Math.sin(a),show(ORD[i]),R*.09,'var(--ink)');
+  for(let j=0;j<4;j++){const a0=(i*4+j)/16;h+=`<path d="${arc(c,c,r[1],r[2],A(a0),A(a0+1/16))}" fill="var(--off)" stroke="var(--bg)" stroke-width="1.5"/>`;const b=A(a0+1/32),mm=(r[1]+r[2])/2;h+=tx(c+mm*Math.cos(b),c+mm*Math.sin(b),show(ORD[j]),R*.055,'var(--ink)');
+   for(let m=0;m<4;m++){const idx=i*16+j*4+m,cd=ORD[i]+ORD[j]+ORD[m],q=aa(cd),a1=idx/64,isC=cd===cur,isU=used.has(cd);
+    h+=`<path class="oc" data-c="${cd}" d="${arc(c,c,r[2],r[3],A(a1),A(a1+1/64))}" fill="${CV[q[4]]}" stroke="${isC?'var(--gold)':isU?'var(--ink)':'var(--bg)'}" stroke-width="${isC?4:isU?2:1}" opacity="${isU||isC?1:.7}"><title>${showS(cd)}: ${q[2]}</title></path>`;
+    const b2=A(a1+1/128),m3=(r[2]+r[3])/2;h+=tx(c+m3*Math.cos(b2),c+m3*Math.sin(b2),show(ORD[m]),R*.035,'#111',500);}}}
+ // amino acid labels on the outer band, one per run of equal neighbours
+ let i=0;while(i<64){const cd=k=>ORD[k>>4]+ORD[(k>>2)&3]+ORD[k&3],q=aa(cd(i));let j=i;while(j+1<64&&aa(cd(j+1))===q&&((j+1)>>2)===(i>>2))j++;
+  const a=A((i+j+1)/128),m=(r[3]+r[4])/2,x=c+m*Math.cos(a),y=c+m*Math.sin(a);h+=tx(x,y,q[1]==='*'?'Stop':q[0],R*(j>i?.045:.036),'var(--ink)',600);i=j+1;}
+ s.innerHTML=h;s.querySelectorAll('.oc').forEach(p=>p.onclick=()=>{const pad=padN();push([...Array(pad).fill('A'),...p.dataset.c],pad?{t:`Padded ${pad} base${pad>1?'s':''} with A to stay in frame.`}:null);});}
+
+function render(){
+ const F=frame(),inOrf=F.filter(x=>x.on),prot=inOrf.map(x=>x.r[1]).join(''),used=new Set(inOrf.map(x=>x.c));
+ // codon just completed
+ let cur=null;const L=S.seq.length;
+ if(S.note&&S.note.mut){const st=S.newAt-((S.newAt-S.f)%3+3)%3;cur=F.find(x=>x.p===st)||null;}
+ else if(L>=S.f+3&&(L-S.f)%3===0)cur=F[F.length-1];
+ // declaration
+ let d;
+ if(S.note&&S.note.mut)d=`<div class="big">${cur?cur.r[1]==='*'?'Stop':cur.r[0]:'·'}</div><div>${S.note.t}</div>`;
+ else if(cur){const r=cur.r,syn=r[3].split(' ');d=`<div class="big">${r[1]==='*'?'Stop':r[0]+' '+r[1]}</div><div><span class="mono">${showS(cur.c)}</span> in frame ${S.f+1}${cur.on?'':' (outside the reading window, so not expressed; add ATG to open a new one)'}. `+(r[1]==='*'?'A stop codon: the ribosome releases the finished chain here.':`${r[2][0].toUpperCase()+r[2].slice(1)}${cur.c==='ATG'?', and the start signal that opens the reading window':''}; ${syn.length===1?'its only codon, so every change at this codon alters the protein':`one of ${syn.length} synonymous codons (${syn.map(showS).join(', ')})`}.`)+(S.note?' '+S.note.t:'')+'</div>';}
+ else d=`<div class="big">${L?'…':'Start'}</div><div class="mut">${L?`${(L-S.f)%3>0&&L>S.f?(3-(L-S.f)%3)+' more base'+((3-(L-S.f)%3)>1?'s':'')+' to complete the next codon.':'Bases before the frame start are not read.'}`:'Type ATG to open a reading window, then add codons; or click the wheel or an amino acid.'}${S.note&&S.note.t?' '+S.note.t:''}</div>`;
+ $('decl').innerHTML=d;
+ // strip
+ let h='';const lead=Math.min(S.f,L);
+ const bb=(p)=>`<button data-p="${p}" title="Click to mutate base ${p+1}">${show(S.seq[p])}</button>`;
+ if(lead)h+=`<div class="cd lone"><div class="bs">${Array.from({length:lead},(_,p)=>bb(p)).join('')}</div><small>lead</small></div>`;
+ F.forEach(x=>{h+=`<div class="cd ${x.r[4]}${x.on?'':' out'}${cur&&cur.p===x.p?' new':''}" title="${showS(x.c)}: ${x.r[2]}"><div class="bs">${[0,1,2].map(k=>bb(x.p+k)).join('')}</div><b>${x.r[1]}</b><small>${x.r[0]}</small></div>`;});
+ const tail=L-Math.max(lead,S.f+F.length*3);if(tail>0)h+=`<div class="cd lone"><div class="bs">${Array.from({length:tail},(_,k)=>bb(L-tail+k)).join('')}</div><small>…</small></div>`;
+ $('strip').innerHTML=h||'<span class="mut">Your sequence will appear here, grouped into codons in the chosen frame.</span>';
+ $('strip').querySelectorAll('.bs button').forEach(b=>b.onclick=()=>mutate(+b.dataset.p));
+ // protein
+ $('p1').textContent=prot?prot:(S.ribo&&F.length?'No start codon (ATG) in this frame yet.':'—');
+ $('p3').textContent=inOrf.length?inOrf.map(x=>x.r[1]==='*'?'Stop':x.r[0]).join('-'):'';
+ const aas=inOrf.filter(x=>x.r[1]!=='*'),stops=inOrf.filter(x=>x.r[1]==='*').length,distinct=new Set(aas.map(x=>x.r[1])).size;
+ $('kp').innerHTML=`<div>${L} bases, ${F.length} codons in frame ${S.f+1}</div><div>${aas.length} amino acids expressed${S.ribo?' between start and stop':''}</div><div>${distinct} of 20 kinds used</div><div>${used.size} of 64 codons used, ${stops} stop${stops===1?'':'s'}</div>`;
+ // tally
+ const cnt={};inOrf.forEach(x=>cnt[x.c]=(cnt[x.c]||0)+1);
+ $('tal').innerHTML=AAT.map(r=>{const cs=r[3].split(' '),n=cs.reduce((t,c)=>t+(cnt[c]||0),0);
+  return `<div class="tc${n?' on':''}" style="--c:${CV[r[4]]}"><b>${r[1]==='*'?'Stop':r[0]}</b> <span class="mono">${r[1]}</span><small>${r[2]}, ${cs.length} codon${cs.length>1?'s':''}${n?', ×'+n:''}</small><div class="cs">${cs.map(c=>`<span class="${cnt[c]?'u':''}">${showS(c)}</span>`).join('')}</div></div>`;}).join('');
+ drawWheel(used,cur?cur.c:null);
+ $('paste').value=showS(S.seq.join(''));
+}
+const ro=new ResizeObserver(()=>render());ro.observe($('wheel'));
+
+$('cpD').onclick=()=>copy(showS(S.seq.join('')));$('cpP').onclick=()=>copy($('p1').textContent);
+async function copy(t){try{await navigator.clipboard.writeText(t);$('cpMsg').textContent='Copied';}catch(e){$('cpMsg').textContent='Copy blocked; select the text instead';}}
+
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('darkT').checked=t==='dark';try{localStorage.setItem('ceb-theme',t);}catch(e){}}
+let th='dark';try{th=localStorage.getItem('ceb-theme')||'dark';}catch(e){}setTheme(th);
+$('darkT').onchange=e=>setTheme(e.target.checked?'dark':'light');
+$('gearBtn').onclick=()=>{const p=$('pop'),on=!p.classList.contains('on');p.classList.toggle('on',on);$('gearBtn').setAttribute('aria-expanded',on);};
+
+S.seq=[...'ATGGCCAAGTGGTAA'];render();
+}
+</script>
+</body>
+</html>
