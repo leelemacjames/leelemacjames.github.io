@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light and DLA on a lattice | Growth, screening and the light a fractal gives off</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#182438;--edge:#354760;--ink:#f4f7fb;--muted:#b5c3d5;--teal:#70e0cb;--gold:#ffce83;--violet:#c3a6ff;--rose:#ff9b8a;--btn:#233551;--btnh:#304866;--btnedge:#5a6f88;--mist:rgba(112,224,203,.10);--canvas:#0b1220}
+[data-theme=light]{color-scheme:light;--bg:#fbfaf7;--panel:#ffffff;--edge:#d6dee6;--ink:#16202b;--muted:#5a6878;--teal:#00838c;--gold:#a8741b;--violet:#6b4c9a;--rose:#c2412d;--btn:#eef3f6;--btnh:#e1eaf0;--btnedge:#b9c7d3;--mist:rgba(0,131,140,.08);--canvas:#f3f6f9}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:42px 24px 60px}h1,h2,h3,p{margin:0 0 .72em}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.05;letter-spacing:-.045em;max-width:18ch}h2{font-size:1.4rem;line-height:1.2}
+.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+header{padding-bottom:23px;border-bottom:1px solid var(--edge);margin-bottom:24px;position:relative}header p{max-width:84ch}
+.settings{position:absolute;right:0;top:0}.menu{display:none;position:absolute;right:0;top:42px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;min-width:190px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)}.menu.open{display:block}.menu label{display:flex;gap:8px;align-items:center;cursor:pointer}
+a{color:var(--teal)}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px;min-width:0;margin-bottom:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.sim{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.9fr);gap:16px}
+canvas{display:block;width:100%;border-radius:10px}.muted,small{color:var(--muted)}
+label.slider{display:flex;justify-content:space-between;gap:8px;font-weight:650;margin-bottom:2px}output{color:var(--teal);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:4px 0 12px;accent-color:var(--teal)}
+button{font:inherit;font-size:.86rem;background:var(--btn);color:var(--ink);border:1px solid var(--btnedge);border-radius:8px;padding:6px 10px;cursor:pointer}button:hover{background:var(--btnh)}button:disabled{opacity:.5;cursor:default}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--btnedge);border-radius:8px;overflow:hidden;margin:0 0 12px}.seg button{border:none;border-radius:0}.seg button.on{background:var(--teal);color:var(--bg)}
+.lab{font-weight:650;margin:2px 0 4px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.stat{padding:9px 11px;border:1px solid var(--edge);border-radius:9px}.stat strong{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}.stat small{display:block}
+.box{background:var(--mist);border-left:3px solid var(--gold);border-radius:8px;padding:12px 14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{text-align:left;padding:5px;border-bottom:1px solid var(--edge)}td+td{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.note{font-size:.9rem;color:var(--muted)}
+footer{background:#0b1622;color:#c9d3dc;padding:22px 28px;border-top:3px solid #b8892b}footer .stamp{font:13px/1.5 Georgia,serif;letter-spacing:.04em;color:#d9b25f}footer a{color:#9cc3e6}footer .links{font-size:13px;margin-top:6px}
+@media(max-width:900px){.two,.sim{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">McMurmerings · growth, screening and the light a fractal gives off</div>
+<h1>Light and DLA on a lattice</h1>
+<p>On the lattice page a photon started inside a disc and walked until it reached the rim. Diffusion-limited aggregation runs the same walk the other way: a particle starts far outside and walks until it touches a cluster, where it sticks, and particle by particle the cluster grows into a branching fractal. Both are governed by one discrete Laplace equation, so the question of where wandering particles land on the cluster is also the question of where a glowing cluster sends its light.</p>
+<div class="settings"><button id="gear" aria-haspopup="true">⚙ Settings</button><div class="menu" id="menu"><label><input type="checkbox" id="lightT"> Light mode</label></div></div>
+</header>
+
+<div class="two">
+<section class="panel">
+<h2>The escape problem run backwards</h2>
+<p>Hold the cluster at voltage 0 and a distant circle at voltage 1, with every bond of the lattice a unit resistor. The chance that the next walker lands on a given site next to the cluster is the current flowing into it, its harmonic measure. Current crowds onto points, as it does onto a lightning rod, so the tips catch almost every walker and the deep fjords are screened like the inside of a Faraday cage; in the plane the screening is so severe that, by Makarov's theorem, the harmonic measure lives on a set of dimension exactly 1 however crinkled the cluster becomes.</p>
+<p>Reverse the walk and the same numbers appear. If every site touching the cluster glows, the chance that its light walks away to the distant circle before falling back onto the cluster is proportional to the current into that site, so a glowing DLA cluster seen from far away is bright at its tips and dark in its fjords.</p>
+</section>
+<section class="panel">
+<h2>Four dials</h2>
+<p><b>The lattice.</b> The escape problem forgot its lattice at large scale, but growth is unstable and amplifies any small preference, so very large DLA clusters on a square lattice grow four main arms and on a triangular lattice six. Noise reduction, which makes a site wait for several arrivals before it grows, brings that out at sizes a browser can reach.</p>
+<p><b>Sticking probability.</b> A walker that touches the cluster may bounce off and wander deeper into a fjord before sticking, which fattens the branches.</p>
+<p><b>Attraction to the centre.</b> The dial in Andrew Duffy's DLA simulation biases every step inward. It is a drift, the kind of out-versus-in preference that describes a wind and not an opacity, and it pushes the growth towards ballistic aggregation and a compact cluster.</p>
+<p><b>The exponent η.</b> In the dielectric breakdown model of Niemeyer, Pietronero and Wiesmann a site grows with probability proportional to the field there raised to the power η: η = 0 is Eden growth, a compact blob; η = 1 is DLA on average; larger η gives the thin, lightning-like Lichtenberg figures of electrical breakdown.</p>
+</section>
+</div>
+
+<div class="sim">
+<section class="panel">
+<h2>Grow a cluster</h2>
+<span class="lab">Lattice</span><div class="seg" id="latSeg"><button data-v="sq" class="on">square</button><button data-v="tri">triangular</button><button data-v="hon">honeycomb</button></div>
+<span class="lab">Growth</span><div class="seg" id="engSeg"><button data-v="walk" class="on">random walkers (DLA)</button><button data-v="field">field growth (η)</button></div>
+<div id="walkCtl">
+<label class="slider" for="stick"><span>Sticking probability</span><output id="stickv"></output></label>
+<input id="stick" type="range" min="0.02" max="1" step="0.01" value="1">
+<label class="slider" for="drift"><span>Attraction to the centre (Duffy)</span><output id="driftv"></output></label>
+<input id="drift" type="range" min="0" max="1" step="0.01" value="0">
+<label class="slider" for="noise"><span>Noise reduction, arrivals needed to grow</span><output id="noisev"></output></label>
+<input id="noise" type="range" min="1" max="12" step="1" value="1">
+</div>
+<div id="fieldCtl" style="display:none">
+<label class="slider" for="eta"><span>Exponent η</span><output id="etav"></output></label>
+<input id="eta" type="range" min="0" max="5" step="0.1" value="1">
+<p class="note">The field is relaxed a few sweeps after every growth step, which is accurate enough for the growth statistics; the harmonic-measure panel below solves it exactly.</p>
+</div>
+<label class="slider" for="target"><span>Particles to add</span><output id="targetv"></output></label>
+<input id="target" type="range" min="200" max="8000" step="100" value="3000">
+<label class="slider" for="speed"><span>Speed</span><output id="speedv"></output></label>
+<input id="speed" type="range" min="3" max="7" step="0.1" value="5.6">
+<div class="row"><button id="run">⏸ Pause</button><button id="reset">New cluster</button></div>
+<div class="row"><button data-pre="dla">DLA</button><button data-pre="sticky">low sticking</button><button data-pre="duffy">strong attraction</button><button data-pre="arms">noise-reduced arms</button><button data-pre="eden">Eden, η = 0</button><button data-pre="light">lightning, η = 2.2</button></div>
+</section>
+<section class="panel">
+<h2>The cluster</h2>
+<canvas id="grow" style="height:470px"></canvas>
+<div class="stats">
+<div class="stat"><span>particles</span><strong id="sN">1</strong></div>
+<div class="stat"><span>outer radius</span><strong id="sR">0</strong><small id="sRg"></small></div>
+<div class="stat"><span>fractal dimension</span><strong style="color:var(--gold)" id="sD">–</strong><small>DLA ≈ 1.71 · compact = 2</small></div>
+<div class="stat"><span>shadow width</span><strong id="sW">–</strong><small id="sWs"></small></div>
+</div>
+<p class="note">Colour runs from the first particles (deep) to the latest (bright). The shadow is the cluster's projected width along one direction: in the plane any cluster of dimension above 1 shades itself, as three-dimensional grains do once their dimension passes 2.</p>
+</section>
+</div>
+
+<div class="two">
+<section class="panel">
+<h2>Mass against radius</h2>
+<p class="note">Number of particles within distance <i>r</i> of the seed, on logarithmic axes. A compact cluster gives a slope of 2; DLA in the plane gives about 1.71, so its density falls off as <i>r</i><sup>−0.29</sup>.</p>
+<canvas id="mr" style="height:300px"></canvas>
+</section>
+<section class="panel">
+<h2>Where the next walker lands</h2>
+<p class="note">Solve Kirchhoff's equations around the cluster: cluster and the sites touching it at voltage 0, a circle beyond the tips at voltage 1. Each touching site is shaded by the current it receives, which is its share of arriving walkers.</p>
+<canvas id="hm" style="height:340px"></canvas>
+<div class="row"><button id="solveHM">Solve for the current cluster</button><span class="note" id="hmStatus"></span></div>
+<table id="hmTab"></table>
+</section>
+</div>
+
+<section class="panel">
+<h2>The cluster glows</h2>
+<p>Now let every site touching the cluster emit photons that walk at random. A photon that steps back onto the cluster's skin is reabsorbed; one that reaches the outer circle escapes to an observer far away. The chance of escaping from a site is the current into it divided by the number of neighbours, so the light that leaves should trace the harmonic measure exactly, and the plot on the right tests that site by site, grouped into tenths by their predicted escape probability. The deepest tenths escape so rarely that they need billions of photons before a single one gets out.</p>
+<div class="two">
+<div><canvas id="glow" style="height:360px"></canvas></div>
+<div><canvas id="recip" style="height:300px"></canvas>
+<div class="stats" style="grid-template-columns:1fr 1fr 1fr"><div class="stat"><span>photons emitted</span><strong id="gN">0</strong></div><div class="stat"><span>escaped, simulated</span><strong style="color:var(--gold)" id="gE">–</strong></div><div class="stat"><span>escaped, predicted</span><strong id="gP">–</strong></div></div>
+<div class="row"><button id="glowRun">▶ Emit photons</button><button id="glowReset">Clear</button></div>
+</div>
+</div>
+</section>
+
+<section class="panel">
+<h2>Dust, opacity and Olbers</h2>
+<p>Interstellar and protoplanetary dust grows by aggregation, and the shadow a fractal grain casts depends on its dimension. Below dimension 2 a grain in three dimensions keeps every one of its monomers in view, so its shadow grows in proportion to its mass and the opacity per gram survives the aggregation; above 2 it shades itself, as three-dimensional DLA, of dimension about 2.5, does with a shadow growing only as mass<sup>0.8</sup>. Real dust, built when clusters stick to clusters, sits near dimension 1.8 to 2, close to that borderline, which is one more place where the meaning of κ, the cross-section per gram, depends on how the absorber is assembled.</p>
+</section>
+</main>
+<footer>
+<div class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</div>
+<div class="links">Companion to <i>Light on a lattice</i> and <i>How does light get out of a star?</i> T. A. Witten and L. M. Sander, Phys. Rev. Lett. 47 (1981) 1400; L. Niemeyer, L. Pietronero and H. J. Wiesmann, Phys. Rev. Lett. 52 (1984) 1033; N. G. Makarov, Proc. London Math. Soc. 51 (1985) 369; A. Duffy, <a href="https://physics.bu.edu/~duffy/HTML5/DLA4c.html">Diffusion-limited aggregation simulation</a>.</div>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PI = Math.PI, S3 = Math.sqrt(3);
+const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+$("gear").onclick = e => { e.stopPropagation(); $("menu").classList.toggle("open"); };
+document.addEventListener("click", e => { if (!$("menu").contains(e.target)) $("menu").classList.remove("open"); });
+$("lightT").onchange = () => { document.documentElement.dataset.theme = $("lightT").checked ? "light" : "dark"; fullRedraw(); drawHM(); drawGlow(); drawMR(); };
+function seg(id, cb) { const el = $(id); let v = el.querySelector(".on").dataset.v;
+  const api = { get: () => v, set: nv => { v = nv; el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === nv)); } };
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { api.set(b.dataset.v); cb(v); }); return api; }
+function ctxOf(id) { const c = $(id); const { width, height } = c.getBoundingClientRect(); const d = window.devicePixelRatio || 1;
+  c.width = Math.round(width * d); c.height = Math.round(height * d); const x = c.getContext("2d"); x.scale(d, d); return { ctx: x, w: width, h: height }; }
+
+// ---------------- lattice tables (nearest-neighbour distance 1) ----------------
+const GRID_R = 150;
+function makeLattice(kind) {
+  const O = Math.ceil(GRID_R * 1.25) + 2, W = 2 * O + 1, sub = kind === "hon" ? 2 : 1, n = W * W * sub, z = kind === "sq" ? 4 : kind === "tri" ? 6 : 3;
+  const X = new Float32Array(n), Y = new Float32Array(n), R = new Float32Array(n).fill(1e9), valid = new Uint8Array(n), nb = new Int32Array(n * z).fill(-1);
+  const idx = (a, b, s) => a < -O || a > O || b < -O || b > O ? -1 : sub * ((a + O) * W + (b + O)) + (s || 0);
+  const pos = (a, b, s) => kind === "sq" ? [a, b] : kind === "tri" ? [a - b / 2, b * S3 / 2] : [a * S3 + b * S3 / 2, 1.5 * b + (s ? 1 : 0)];
+  const nbr = (a, b, s, k) => kind === "sq" ? [[a + 1, b], [a, b + 1], [a - 1, b], [a, b - 1]][k] : kind === "tri" ? [[a + 1, b], [a + 1, b + 1], [a, b + 1], [a - 1, b], [a - 1, b - 1], [a, b - 1]][k]
+    : (s === 0 ? [[a, b, 1], [a, b - 1, 1], [a + 1, b - 1, 1]][k] : [[a, b, 0], [a, b + 1, 0], [a - 1, b + 1, 0]][k]);
+  for (let a = -O; a <= O; a++) for (let b = -O; b <= O; b++) for (let s = 0; s < sub; s++) {
+    const i = idx(a, b, s), [x, y] = pos(a, b, s), r = Math.hypot(x, y); X[i] = x; Y[i] = y; if (r <= GRID_R) { valid[i] = 1; R[i] = r; } }
+  for (let a = -O; a <= O; a++) for (let b = -O; b <= O; b++) for (let s = 0; s < sub; s++) { const i = idx(a, b, s); if (!valid[i]) continue;
+    for (let k = 0; k < z; k++) { const t = nbr(a, b, s, k), j = idx(t[0], t[1], t[2]); nb[i * z + k] = j >= 0 && valid[j] ? j : -1; } }
+  function nearest(x, y) { let best = -1, bd = 1e9;
+    if (kind === "sq") return idx(Math.round(x), Math.round(y));
+    const b0 = Math.round(kind === "tri" ? y / (S3 / 2) : y / 1.5), a0 = Math.round(kind === "tri" ? x + b0 / 2 : x / S3 - b0 / 2);
+    for (let a = a0 - 1; a <= a0 + 1; a++) for (let b = b0 - 1; b <= b0 + 1; b++) for (let s = 0; s < sub; s++) { const i = idx(a, b, s); if (i < 0) continue; const d = Math.hypot(X[i] - x, Y[i] - y); if (d < bd) { bd = d; best = i; } }
+    return best; }
+  return { kind, n, z, X, Y, R, valid, nb, origin: idx(0, 0, 0), nearest };
+}
+const LATS = {}; const lat = k => LATS[k] || (LATS[k] = makeLattice(k));
+
+// ---------------- state ----------------
+const latSel = seg("latSeg", () => newCluster()), engSel = seg("engSeg", v => { $("walkCtl").style.display = v === "walk" ? "" : "none"; $("fieldCtl").style.display = v === "field" ? "" : "none"; newCluster(); });
+let L, C, running = true;
+function newCluster() {
+  L = lat(latSel.get());
+  C = { cluster: new Uint8Array(L.n), adj: new Uint8Array(L.n), hits: new Uint16Array(L.n), order: [], Rmax: 0, perim: [], pIdx: new Int32Array(L.n).fill(-1), walker: -1, steps: 0, phi: null, active: null, Rout: 0, added: 0 };
+  stick(L.origin); C.walker = -1;
+  if (engSel.get() === "field") initField();
+  HM = null; G = null; zoom = 0; fullRedraw(); drawHM(); drawGlow(); drawMR(); stats();
+}
+function addPerim(j) { if (C.pIdx[j] < 0 && !C.cluster[j]) { C.pIdx[j] = C.perim.length; C.perim.push(j); } }
+function removePerim(j) { const p = C.pIdx[j]; if (p < 0) return; const last = C.perim.pop(); if (last !== j) { C.perim[p] = last; C.pIdx[last] = p; } C.pIdx[j] = -1; }
+function stick(i) {
+  C.cluster[i] = 1; C.order.push(i); removePerim(i); if (C.phi) C.phi[i] = 0;
+  for (let k = 0; k < L.z; k++) { const j = L.nb[i * L.z + k]; if (j >= 0) { C.adj[j]++; addPerim(j); } }
+  if (L.R[i] > C.Rmax) C.Rmax = L.R[i];
+  C.added++; drawNew(i);
+}
+const capR = () => GRID_R - 22;
+// ---------------- random-walker DLA ----------------
+function launch() {
+  const RL = C.Rmax + 5; for (let t = 0; t < 20; t++) { const th = Math.random() * 2 * PI, i = L.nearest(RL * Math.cos(th), RL * Math.sin(th)); if (i >= 0 && L.valid[i] && !C.cluster[i] && !C.adj[i]) { C.walker = i; return; } }
+  C.walker = -1;
+}
+function walkSteps(budget) {
+  const pst = +$("stick").value, drift = +$("drift").value, m = +$("noise").value, z = L.z, nb = L.nb, X = L.X, Y = L.Y, R = L.R;
+  const Rk = Math.min(2 * (C.Rmax + 5) + 20, GRID_R - 2), w = new Float64Array(z);
+  for (let s = 0; s < budget; s++) {
+    if (C.walker < 0) { launch(); if (C.walker < 0) return; }
+    let i = C.walker, k;
+    if (drift > 0) { const r = R[i] || 1, ix = -X[i] / r, iy = -Y[i] / r; let W = 0;
+      for (let q = 0; q < z; q++) { const j = nb[i * z + q]; const ex = j >= 0 ? X[j] - X[i] : 0, ey = j >= 0 ? Y[j] - Y[i] : 0; w[q] = Math.max(0, 1 + drift * (ex * ix + ey * iy)); W += w[q]; }
+      let u = Math.random() * W; k = 0; while (k < z - 1 && u > w[k]) { u -= w[k]; k++; } }
+    else k = (Math.random() * z) | 0;
+    const j = nb[i * z + k]; C.steps++;
+    if (j < 0 || R[j] > Rk) { C.walker = -1; continue; }
+    if (C.cluster[j]) continue;
+    C.walker = j;
+    if (C.adj[j] && Math.random() < pst) { C.hits[j]++; C.walker = -1; if (C.hits[j] >= m) { stick(j); if (C.added >= +$("target").value || C.Rmax >= capR()) return; } }
+  }
+}
+// ---------------- field growth (dielectric breakdown) ----------------
+function initField() {
+  C.phi = new Float64Array(L.n).fill(1); C.phi[L.origin] = 0; setOuter();
+  for (let i = 0; i < L.n; i++) if (L.valid[i] && !C.cluster[i] && L.R[i] < C.Rout) C.phi[i] = Math.min(1, Math.log(Math.max(L.R[i], 1) + .5) / Math.log(C.Rout));
+}
+function setOuter() { C.Rout = C.Rmax + 12; const a = []; for (let i = 0; i < L.n; i++) if (L.valid[i] && L.R[i] < C.Rout && !C.cluster[i]) a.push(i); C.active = Int32Array.from(a); }
+function sweep(times) { const z = L.z, nb = L.nb, phi = C.phi, act = C.active, cl = C.cluster, om = 1.85;
+  for (let t = 0; t < times; t++) for (let q = 0; q < act.length; q++) { const i = act[q]; if (cl[i]) continue; let s = 0; for (let k = 0; k < z; k++) { const j = nb[i * z + k]; s += j < 0 ? 1 : phi[j]; } phi[i] += om * (s / z - phi[i]); } }
+function fieldGrow(count) {
+  const eta = +$("eta").value;
+  for (let c = 0; c < count; c++) {
+    sweep(4); const P = C.perim; let W = 0; const wts = new Float64Array(P.length);
+    for (let q = 0; q < P.length; q++) { const v = Math.max(0, C.phi[P[q]]); wts[q] = eta === 0 ? 1 : Math.pow(v, eta); W += wts[q]; }
+    let u = Math.random() * W, q = 0; while (q < P.length - 1 && u > wts[q]) { u -= wts[q]; q++; }
+    const Rold = C.Rout; stick(P[q]); if (C.Rmax + 12 > Rold + 3) setOuter();
+    if (C.added >= +$("target").value || C.Rmax >= capR()) return;
+  }
+}
+// ---------------- drawing the cluster ----------------
+let buf = null, zoom = 0;
+function viewScale(w, h) { return (Math.min(w, h) / 2 - 8) / zoom; }
+function colourOf(rank) { const t = rank / Math.max(1, +$("target").value); const hcol = 200 + 160 * Math.min(1, t); return `hsl(${hcol % 360},75%,${45 + 20 * Math.min(1, t)}%)`; }
+function fullRedraw() {
+  const c = $("grow"), { width: w, height: h } = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  zoom = Math.max(18, C.Rmax * 1.25 + 4);
+  buf = document.createElement("canvas"); buf.width = Math.round(w * d); buf.height = Math.round(h * d); const ctx = buf.getContext("2d"); ctx.scale(d, d);
+  ctx.fillStyle = col("--canvas"); ctx.fillRect(0, 0, w, h); buf.w = w; buf.h = h; buf.ctx = ctx;
+  C.order.forEach((i, r) => plot(i, r)); blit();
+}
+function plot(i, r) { const ctx = buf.ctx, sc = viewScale(buf.w, buf.h), s = Math.max(1.2, sc * (L.kind === "sq" ? 1 : .95));
+  ctx.fillStyle = colourOf(r); ctx.fillRect(buf.w / 2 + L.X[i] * sc - s / 2, buf.h / 2 - L.Y[i] * sc - s / 2, s, s); }
+function drawNew(i) { if (!buf) return; if (C.Rmax * 1.25 + 4 > zoom * 1.0001 && C.Rmax > 14) { fullRedraw(); return; } plot(i, C.order.length - 1); }
+function blit() { const { ctx, w, h } = ctxOf("grow"); if (buf) ctx.drawImage(buf, 0, 0, w, h);
+  const sc = viewScale(w, h); if (C.walker >= 0) { ctx.fillStyle = col("--ink"); ctx.beginPath(); ctx.arc(w / 2 + L.X[C.walker] * sc, h / 2 - L.Y[C.walker] * sc, 2.5, 0, 2 * PI); ctx.fill(); }
+  ctx.strokeStyle = col("--muted"); ctx.globalAlpha = .4; ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.arc(w / 2, h / 2, (C.Rmax + 5) * sc, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  ctx.font = "12px system-ui"; ctx.fillStyle = col("--muted"); ctx.fillText(engSel.get() === "walk" ? "dashed: launch circle; white dot: the walker" : "dashed: tip radius", 8, h - 8); }
+// ---------------- measurements ----------------
+function massRadius() {
+  const rs = C.order.map(i => L.R[i]).sort((a, b) => a - b), pts = [];
+  for (let r = 2; r <= C.Rmax; r *= 1.12) { let lo = 0, hi = rs.length; while (lo < hi) { const m = (lo + hi) >> 1; if (rs[m] <= r) lo = m + 1; else hi = m; } pts.push([r, lo]); }
+  const fit = pts.filter(p => p[0] >= 3 && p[0] <= .55 * C.Rmax); let D = NaN, c0 = 0;
+  if (fit.length >= 4) { const xs = fit.map(p => Math.log(p[0])), ys = fit.map(p => Math.log(p[1])), mx = xs.reduce((a, b) => a + b) / xs.length, my = ys.reduce((a, b) => a + b) / ys.length;
+    let sxy = 0, sxx = 0; xs.forEach((x, q) => { sxy += (x - mx) * (ys[q] - my); sxx += (x - mx) ** 2; }); D = sxy / sxx; c0 = my - D * mx; }
+  return { pts, D, c0 };
+}
+function stats() {
+  $("sN").textContent = C.added.toLocaleString(); $("sR").textContent = C.Rmax.toFixed(1);
+  let rg = 0; for (const i of C.order) rg += L.R[i] ** 2; $("sRg").textContent = "radius of gyration " + Math.sqrt(rg / C.order.length).toFixed(1);
+  const mr = massRadius(); $("sD").textContent = isNaN(mr.D) ? "–" : mr.D.toFixed(2);
+  const cols = new Set(C.order.map(i => Math.floor(L.X[i]))); $("sW").textContent = cols.size; $("sWs").textContent = "columns shaded by " + C.added + " particles";
+}
+function drawMR() {
+  const { ctx, w, h } = ctxOf("mr"), mr = massRadius(), Lm = 48, B = 28, T = 10, Rm = Math.max(C.Rmax, 10);
+  const x0 = Math.log(1.5), x1 = Math.log(Rm * 1.1), y0 = 0, y1 = Math.log(Math.max(C.added, 10) * 1.5);
+  const px = r => Lm + (Math.log(r) - x0) / (x1 - x0) * (w - Lm - 10), py = v => h - B - (Math.log(v) - y0) / (y1 - y0) * (h - B - T);
+  ctx.strokeStyle = col("--edge"); ctx.fillStyle = col("--muted"); ctx.font = "11px system-ui"; ctx.textAlign = "center";
+  for (const r of [2, 5, 10, 20, 50, 100]) if (r < Rm * 1.1) { ctx.beginPath(); ctx.moveTo(px(r), T); ctx.lineTo(px(r), h - B); ctx.stroke(); ctx.fillText(r, px(r), h - B + 14); }
+  ctx.fillText("distance r from the seed", (Lm + w) / 2, h - 2); ctx.textAlign = "right";
+  for (const v of [1, 10, 100, 1000, 10000]) if (Math.log(v) < y1) { ctx.beginPath(); ctx.moveTo(Lm, py(v)); ctx.lineTo(w - 10, py(v)); ctx.stroke(); ctx.fillText(v, Lm - 4, py(v) + 4); }
+  if (!isNaN(mr.D)) { const ref = (D, c, lab) => { ctx.strokeStyle = c; ctx.setLineDash([6, 4]); ctx.lineWidth = 1.4; ctx.beginPath();
+      const rr = [2, Rm]; const yy = rr.map(r => Math.exp(mr.c0 + mr.D * Math.log(Math.sqrt(3 * Rm * .55)) + D * (Math.log(r) - Math.log(Math.sqrt(3 * Rm * .55)))));
+      ctx.moveTo(px(rr[0]), py(yy[0])); ctx.lineTo(px(rr[1]), py(yy[1])); ctx.stroke(); ctx.setLineDash([]); ctx.fillStyle = c; ctx.textAlign = "left"; ctx.fillText(lab, px(rr[1]) - 70, py(yy[1]) - 6); };
+    ref(2, col("--muted"), "slope 2"); ref(1.71, col("--violet"), "slope 1.71"); }
+  ctx.fillStyle = col("--gold"); for (const [r, n] of mr.pts) if (n > 0) { ctx.beginPath(); ctx.arc(px(r), py(n), 3.2, 0, 2 * PI); ctx.fill(); }
+  ctx.fillStyle = col("--ink"); ctx.textAlign = "left"; ctx.font = "12px system-ui"; ctx.fillText(isNaN(mr.D) ? "grow the cluster to fit a slope" : "fitted slope D = " + mr.D.toFixed(3), Lm + 8, T + 14);
+}
+// ---------------- exact harmonic measure (conjugate gradients) ----------------
+let HM = null;
+function solveHM() {
+  const z = L.z, nb = L.nb, Rout = C.Rmax + 15, free = new Int32Array(L.n).fill(-1), list = [];
+  const snap = new Uint8Array(L.n); for (const i of C.order) snap[i] = 1; for (const i of C.perim) snap[i] = 1; const absorb = i => snap[i] === 1;
+  for (let i = 0; i < L.n; i++) if (L.valid[i] && L.R[i] < Rout && !absorb(i)) { free[i] = list.length; list.push(i); }
+  const n = list.length, b = new Float64Array(n);
+  list.forEach((i, q) => { for (let k = 0; k < z; k++) { const j = nb[i * z + k]; if (j < 0 || L.R[j] >= Rout) b[q] += 1; } });
+  const x = new Float64Array(n), r = Float64Array.from(b), p = Float64Array.from(b), Ap = new Float64Array(n); let rr = r.reduce((s, v) => s + v * v, 0); const tol = rr * 1e-20;
+  const mv = (v, out) => { for (let q = 0; q < n; q++) { const i = list[q]; let s = z * v[q]; for (let k = 0; k < z; k++) { const j = nb[i * z + k]; if (j >= 0 && free[j] >= 0) s -= v[free[j]]; } out[q] = s; } };
+  let it = 0; for (; it < 6000 && rr > tol; it++) { mv(p, Ap); let pAp = 0; for (let q = 0; q < n; q++) pAp += p[q] * Ap[q]; const al = rr / pAp; let rn = 0;
+    for (let q = 0; q < n; q++) { x[q] += al * p[q]; r[q] -= al * Ap[q]; rn += r[q] * r[q]; } const be = rn / rr; rr = rn; for (let q = 0; q < n; q++) p[q] = r[q] + be * p[q]; }
+  const val = j => j < 0 || L.R[j] >= Rout ? 1 : free[j] >= 0 ? x[free[j]] : 0;
+  const flux = new Map(); let tot = 0;
+  for (const j of C.perim) { let s = 0; for (let k = 0; k < z; k++) { const t = nb[j * z + k]; if (t < 0 || !absorb(t)) s += val(t); } flux.set(j, s); tot += s; }
+  HM = { flux, tot, Rout, val, absorb, free, x, n: C.added, z, perim: C.perim.slice(), order: C.order.slice() };
+  G = { emitted: 0, escaped: 0, perSite: new Map(), walker: -1, from: -1 };
+  $("hmStatus").textContent = "solved on " + n.toLocaleString() + " free sites in " + it + " iterations";
+}
+function drawHM() {
+  const { ctx, w, h } = ctxOf("hm"); ctx.fillStyle = col("--canvas"); ctx.fillRect(0, 0, w, h);
+  if (!HM) { ctx.fillStyle = col("--muted"); ctx.font = "13px system-ui"; ctx.textAlign = "center"; ctx.fillText("Press “Solve for the current cluster”", w / 2, h / 2); $("hmTab").innerHTML = ""; return; }
+  const sc = (Math.min(w, h) / 2 - 8) / (HM.Rout * .9), s = Math.max(1.2, sc);
+  ctx.fillStyle = col("--muted"); ctx.globalAlpha = .35; for (const i of HM.order) ctx.fillRect(w / 2 + L.X[i] * sc - s / 2, h / 2 - L.Y[i] * sc - s / 2, s, s); ctx.globalAlpha = 1;
+  const vals = [...HM.flux.values()].filter(v => v > 0), lmax = Math.log10(Math.max(...vals)), lmin = lmax - 6;
+  for (const [j, f] of HM.flux) { const t = f > 0 ? Math.max(0, (Math.log10(f) - lmin) / (lmax - lmin)) : 0; ctx.fillStyle = `hsl(${40 - 40 * (1 - t)},95%,${12 + 58 * t}%)`; ctx.fillRect(w / 2 + L.X[j] * sc - s / 2, h / 2 - L.Y[j] * sc - s / 2, s, s); }
+  ctx.font = "12px system-ui"; ctx.fillStyle = col("--muted"); ctx.textAlign = "left"; ctx.fillText("bright: most walkers arrive · dark: screened (six decades of colour)", 8, h - 8);
+  const sorted = [...HM.flux.entries()].sort((a, b) => b[1] - a[1]), P = sorted.length, share = f => sorted.slice(0, Math.max(1, Math.round(P * f))).reduce((a, e) => a + e[1], 0) / HM.tot;
+  const byR = [...HM.flux.entries()].sort((a, b) => L.R[b[0]] - L.R[a[0]]), outer = byR.slice(0, Math.max(1, Math.round(P * .1))).reduce((a, e) => a + e[1], 0) / HM.tot;
+  $("hmTab").innerHTML = `<tr><td>sites touching the cluster</td><td>${P.toLocaleString()}</td></tr><tr><td>share of walkers caught by the busiest 1% of them</td><td>${(100 * share(.01)).toFixed(1)}%</td></tr>` +
+    `<tr><td>…by the busiest 10%</td><td>${(100 * share(.1)).toFixed(1)}%</td></tr><tr><td>…by the outermost 10%, the tips</td><td>${(100 * outer).toFixed(1)}%</td></tr>` +
+    `<tr><td>busiest site compared with the average</td><td>${(sorted[0][1] / (HM.tot / P)).toFixed(0)} ×</td></tr><tr><td>sites receiving less than a millionth of the average</td><td>${sorted.filter(e => e[1] < 1e-6 * HM.tot / P).length.toLocaleString()}</td></tr>`;
+}
+// ---------------- the glowing cluster ----------------
+let G = null, glowOn = false;
+function glowSteps(budget) {
+  if (!HM || !G) return; const z = L.z, nb = L.nb, P = HM.perim;
+  for (let s = 0; s < budget; s++) {
+    if (G.walker < 0) { G.from = P[(Math.random() * P.length) | 0]; G.walker = G.from; G.emitted++; if (!G.perSite.has(G.from)) G.perSite.set(G.from, [0, 0]); G.perSite.get(G.from)[0]++; }
+    const j = nb[G.walker * z + ((Math.random() * z) | 0)];
+    if (j < 0 || L.R[j] >= HM.Rout) { G.escaped++; G.perSite.get(G.from)[1]++; G.walker = -1; continue; }
+    if (HM.absorb(j)) { G.walker = -1; continue; }
+    G.walker = j;
+  }
+}
+function drawGlow() {
+  { const { ctx, w, h } = ctxOf("glow"); ctx.fillStyle = col("--canvas"); ctx.fillRect(0, 0, w, h);
+    if (!HM) { ctx.fillStyle = col("--muted"); ctx.font = "13px system-ui"; ctx.textAlign = "center"; ctx.fillText("Solve for the harmonic measure first", w / 2, h / 2); }
+    else { const sc = (Math.min(w, h) / 2 - 8) / (HM.Rout * .9), s = Math.max(1.4, sc * 1.1);
+      ctx.fillStyle = col("--muted"); ctx.globalAlpha = .25; for (const i of HM.order) ctx.fillRect(w / 2 + L.X[i] * sc - s / 2, h / 2 - L.Y[i] * sc - s / 2, s, s); ctx.globalAlpha = 1;
+      let mx = 1; for (const [, v] of G.perSite) mx = Math.max(mx, v[1]);
+      for (const [j, v] of G.perSite) if (v[1] > 0) { const t = Math.sqrt(v[1] / mx); ctx.fillStyle = `rgba(255,${190 + 60 * t | 0},${120 + 120 * t | 0},${.25 + .75 * t})`; ctx.beginPath(); ctx.arc(w / 2 + L.X[j] * sc, h / 2 - L.Y[j] * sc, 1 + 4 * t, 0, 2 * PI); ctx.fill(); }
+      ctx.font = "12px system-ui"; ctx.fillStyle = col("--muted"); ctx.textAlign = "left"; ctx.fillText("glow: escaped photons from each site of the skin", 8, h - 8); } }
+  const { ctx, w, h } = ctxOf("recip"), Lm = 52, B = 30, T = 10;
+  $("gN").textContent = G ? G.emitted.toLocaleString() : "0";
+  if (!HM || !G) { $("gE").textContent = "–"; $("gP").textContent = "–"; return; }
+  const z = HM.z, sites = [...HM.flux.entries()].map(([j, f]) => ({ j, e: f / z })).sort((a, b) => a.e - b.e), pred = sites.reduce((a, s) => a + s.e, 0) / sites.length;
+  $("gP").textContent = (100 * pred).toPrecision(3) + "%"; $("gE").textContent = G.emitted ? (100 * G.escaped / G.emitted).toPrecision(3) + "%" : "–";
+  const bins = []; const nb = 10; for (let q = 0; q < nb; q++) { const part = sites.slice(Math.floor(q * sites.length / nb), Math.floor((q + 1) * sites.length / nb)); let em = 0, es = 0, pe = 0;
+    for (const s of part) { pe += s.e; const v = G.perSite.get(s.j); if (v) { em += v[0]; es += v[1]; } } bins.push({ pred: pe / part.length, sim: em ? es / em : NaN, em }); }
+  const lo = Math.log10(Math.max(1e-6, Math.min(...bins.map(b => b.pred)) * .5)), hi = Math.log10(Math.max(...bins.map(b => b.pred)) * 2);
+  const px = v => Lm + (Math.log10(v) - lo) / (hi - lo) * (w - Lm - 10), py = v => h - B - (Math.log10(v) - lo) / (hi - lo) * (h - B - T);
+  ctx.strokeStyle = col("--edge"); ctx.fillStyle = col("--muted"); ctx.font = "11px system-ui"; ctx.textAlign = "center";
+  for (let e = Math.ceil(lo); e <= hi; e++) { ctx.beginPath(); ctx.moveTo(px(10 ** e), T); ctx.lineTo(px(10 ** e), h - B); ctx.stroke(); ctx.fillText(e === 0 ? "1" : "10⁻" + "⁰¹²³⁴⁵⁶⁷⁸⁹"[-e], px(10 ** e), h - B + 14);
+    ctx.beginPath(); ctx.moveTo(Lm, py(10 ** e)); ctx.lineTo(w - 10, py(10 ** e)); ctx.stroke(); }
+  ctx.fillText("predicted escape probability (current ÷ neighbours)", (Lm + w) / 2, h - 2);
+  ctx.save(); ctx.translate(12, (T + h - B) / 2); ctx.rotate(-PI / 2); ctx.fillText("simulated escape fraction", 0, 0); ctx.restore();
+  ctx.strokeStyle = col("--ink"); ctx.globalAlpha = .5; ctx.setLineDash([6, 4]); ctx.beginPath(); ctx.moveTo(px(10 ** lo), py(10 ** lo)); ctx.lineTo(px(10 ** hi), py(10 ** hi)); ctx.stroke(); ctx.setLineDash([]); ctx.globalAlpha = 1;
+  ctx.fillStyle = col("--gold"); for (const b of bins) if (b.sim > 0) { ctx.beginPath(); ctx.arc(px(b.pred), py(b.sim), 4.5, 0, 2 * PI); ctx.fill(); }
+}
+$("solveHM").onclick = () => { $("hmStatus").textContent = "solving…"; setTimeout(() => { solveHM(); drawHM(); drawGlow(); }, 20); };
+$("glowRun").onclick = () => { if (!HM) { solveHM(); drawHM(); } glowOn = !glowOn; $("glowRun").textContent = glowOn ? "⏸ Pause photons" : "▶ Emit photons"; };
+$("glowReset").onclick = () => { if (HM) G = { emitted: 0, escaped: 0, perSite: new Map(), walker: -1, from: -1 }; drawGlow(); };
+
+// ---------------- controls ----------------
+const outs = { stick: v => (+v).toFixed(2), drift: v => (+v).toFixed(2), noise: v => v, eta: v => (+v).toFixed(1), target: v => (+v).toLocaleString(), speed: v => Math.round(10 ** +v).toLocaleString() };
+for (const id in outs) { const el = $(id); const up = () => $(id + "v").value = outs[id](el.value); el.addEventListener("input", up); up(); }
+$("run").onclick = () => { running = !running; $("run").textContent = running ? "⏸ Pause" : "▶ Run"; };
+$("reset").onclick = newCluster;
+const PRE = { dla: ["walk", 1, 0, 1, 1, 3000], sticky: ["walk", .08, 0, 1, 1, 3000], duffy: ["walk", 1, .9, 1, 1, 3000], arms: ["walk", 1, 0, 8, 1, 3000], eden: ["field", 1, 0, 1, 0, 2500], light: ["field", 1, 0, 1, 2.2, 1500] };
+document.querySelectorAll("[data-pre]").forEach(b => b.onclick = () => { const [eng, st, dr, no, et, tg] = PRE[b.dataset.pre];
+  engSel.set(eng); $("walkCtl").style.display = eng === "walk" ? "" : "none"; $("fieldCtl").style.display = eng === "field" ? "" : "none";
+  $("stick").value = st; $("drift").value = dr; $("noise").value = no; $("eta").value = et; $("target").value = tg;
+  for (const id in outs) $(id + "v").value = outs[id]($(id).value); running = true; $("run").textContent = "⏸ Pause"; newCluster(); });
+let fc = 0;
+function frame() {
+  if (running && C.added < +$("target").value && C.Rmax < capR()) {
+    const budget = Math.floor(10 ** +$("speed").value);
+    if (engSel.get() === "walk") walkSteps(budget); else fieldGrow(Math.max(1, Math.round(budget / 20000)));
+    blit(); if (++fc % 12 === 0) { stats(); drawMR(); }
+  } else if (fc % 30 === 0) { stats(); }
+  if (glowOn) { glowSteps(200000); if (fc % 6 === 0) drawGlow(); }
+  fc++; requestAnimationFrame(frame);
+}
+window.addEventListener("resize", () => { fullRedraw(); drawHM(); drawGlow(); drawMR(); });
+newCluster(); requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

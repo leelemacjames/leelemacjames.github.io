@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Codon Graphs</title>
+<meta name="claude:search" content="An interactive page that builds codon-by-codon matrices from the genetic code and collapses them into amino-acid networks. Choose the point-mutation graph (codons one base apart) or the overlap graph (codons that can follow each other in an overlapping reading), view the 64 by 64 adjacency matrix, its incidence matrix and Laplacian, and the 21 by 21 matrix of transition probabilities between amino acids, drawn as a network. Shows how robust the code is to point mutations by codon position.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,500;8..60,700&family=Inter:wght@400;600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a careful notebook on the genetic code, editorial and exact.
+   IDEA: a matrix collapsing into a network, 64 codons folding into 21 amino acids.
+   PICTURE: the amino-acid network on a ring, edges weighted by mutation probability, self-rings showing robustness.
+   COLOUR and TYPE: slate ground; amino-acid classes in sand, teal, coral, blue, stop in pale ink; gold for selection; Source Serif titles, Inter body, mono labels.
+   LAYOUT: network and controls first, then codon matrix, incidence and Laplacian, amino-acid probability matrix, robustness, notes. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f5f0,#11171a);--card:light-dark(#fff,#182125);--ink:light-dark(#14191c,#e9e5dc);--mut:light-dark(#5d666b,#98a3a6);--line:light-dark(#dcd8cf,#2a363b);--off:light-dark(#ebe8e1,#222d32);--gold:light-dark(#a87412,#e2b14e);--np:light-dark(#c9ac6c,#b39a62);--po:light-dark(#2e9e90,#4fc2b4);--ac:light-dark(#d0604a,#ef7a63);--ba:light-dark(#4a7fc0,#7fa8d8);--st:light-dark(#6b7176,#d8d4cb);--heat:light-dark(#0f6f64,#4fc2b4)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Source Serif 4",Georgia,serif;line-height:1.1;text-wrap:balance;margin:0 0 .45em}h1{font-size:clamp(32px,5vw,48px)}h2{font-size:clamp(23px,3vw,32px)}h3{font-size:19px}
+.band{padding:clamp(22px,4vw,52px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.mono{font-family:"JetBrains Mono",ui-monospace,monospace}.mut{color:var(--mut)}p{max-width:72ch}
+button,select{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 14px}
+button{cursor:pointer}button:hover{border-color:var(--gold)}button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.seg{display:flex;flex-wrap:wrap;border:1px solid var(--line);border-radius:10px;overflow:hidden}.seg button{flex:1;border:0;border-radius:0;white-space:nowrap}.seg button[aria-pressed=true]{background:var(--gold);color:#111;font-weight:600}
+input[type=range]{width:100%;accent-color:var(--gold)}
+.fig{position:relative}.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.gear{position:relative}.gear>button{width:44px;padding:0;font-size:20px}
+.pop{position:absolute;right:0;top:52px;z-index:5;width:220px;display:none;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}.pop.on{display:block}
+.pop label{display:flex;justify-content:space-between;align-items:center}
+.hero{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:26px;margin-top:18px;align-items:start}
+.netfig{aspect-ratio:1;max-height:640px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.ctl{display:grid;gap:14px}.ctl label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stats div{border-top:3px solid var(--c);padding-top:6px}.stats b{display:block;font:700 clamp(24px,3vw,32px)/1.1 "Source Serif 4",serif}.stats span{font-size:13px;color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut)}.leg i{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.info{border:1px solid var(--line);border-left:4px solid var(--gold);border-radius:10px;padding:10px 14px;background:var(--card);font-size:15px;min-height:70px}
+@media(max-width:900px){.hero{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr 1fr}}
+</style>
+<header class="band"><div class="wrap">
+ <div class="top"><div>
+  <h1>From a codon matrix to an amino-acid network</h1>
+  <p class="mut" style="font-size:17px;margin:0">Join two of the 64 codons whenever one can turn into the other, divide each row by its total so that it becomes a table of probabilities, then merge the codons that code for the same amino acid. What is left is a 21-node network whose edges say how likely one amino acid is to become another, and whose self-loops say how well the genetic code absorbs a change.</p>
+ </div>
+ <div class="gear"><button id="gearBtn" aria-label="Settings" aria-expanded="false">⚙</button><div class="pop" id="pop"><label>Dark mode <input type="checkbox" id="darkT" style="width:20px;height:20px"></label></div></div></div>
+ <div class="hero">
+  <div class="fig netfig" id="netFig"><svg id="net" role="img" aria-label="Network of 20 amino acids and stop, with edges weighted by transition probability"></svg></div>
+  <div class="ctl">
+   <label>Codon graph <span class="seg" id="gSeg"><button data-g="mut" aria-pressed="true">Point mutation</button><button data-g="ovl" aria-pressed="false">Overlap (successor)</button></span></label>
+   <p class="mut" id="gDesc" style="margin:0;font-size:14px"></p>
+   <label id="kWrap">Transition / transversion ratio κ: <span id="kV" class="mono" style="color:var(--ink)">1</span><input type="range" id="kS" min="1" max="10" step="0.5" value="1"></label>
+   <label id="pWrap">Which codon position may change <span class="seg" id="pSeg"><button data-p="-1" aria-pressed="true">Any</button><button data-p="0" aria-pressed="false">1st</button><button data-p="1" aria-pressed="false">2nd</button><button data-p="2" aria-pressed="false">3rd</button></span></label>
+   <div class="stats" id="stats"></div>
+   <div class="info" id="info">Hover or tap an amino acid to see its row of probabilities.</div>
+   <div class="leg"><span><i style="background:var(--np)"></i>nonpolar</span><span><i style="background:var(--po)"></i>polar</span><span><i style="background:var(--ac)"></i>acidic</span><span><i style="background:var(--ba)"></i>basic</span><span><i style="background:var(--st)"></i>stop</span></div>
+  </div>
+ </div>
+</div></header>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+.mfig{aspect-ratio:1;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.hov{font-size:14px;min-height:46px;margin-top:8px}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap two">
+ <div>
+  <h2>The 64 × 64 codon matrix</h2>
+  <p>Row c, column c′ holds the probability of stepping from codon c to codon c′. The codons are sorted by the amino acid they code for, so the gold blocks along the diagonal are the synonymous families: any weight inside a block is a change the protein never sees. In the point-mutation graph every row has 9 entries; in the overlap graph it has 4.</p>
+  <div class="fig mfig" id="cmFig"><canvas id="cm" aria-label="64 by 64 codon matrix heat map"></canvas></div>
+  <div class="hov mut" id="cmHov">Hover the matrix to read an entry.</div>
+ </div>
+ <div>
+  <h2>The 21 × 21 amino-acid matrix</h2>
+  <p>Merging the rows and columns of each family, and averaging over a family's codons as if each were used equally often, gives P(b | a), the chance that a random step from amino acid a lands on amino acid b. Each row sums to 1, and the diagonal is the fraction of steps that change nothing.</p>
+  <div class="fig mfig" id="amFig"><canvas id="am" aria-label="21 by 21 amino-acid probability matrix heat map"></canvas></div>
+  <div class="hov mut" id="amHov">Hover the matrix to read an entry.</div>
+ </div>
+</div></section>
+
+<style>
+.ifig{height:260px;background:var(--card);border:1px solid var(--line);border-radius:14px}
+.eq{font:600 18px "JetBrains Mono",monospace;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px 14px;display:inline-block}
+</style>
+<section class="band" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
+ <h2>Incidence, adjacency and the Laplacian</h2>
+ <div class="two">
+  <div>
+   <p style="margin-top:0">An incidence matrix B lists the nodes down the side and the edges along the top: each column has a +1 at the codon an edge starts from and a −1 where it ends, so it records <i>which</i> codons each change connects rather than how strongly. The point-mutation graph has 64 codons and 288 edges, since each codon has 9 neighbours and each edge is shared by two codons; the overlap graph is directed, with 256 edges, one for each four-letter word, including the four loops AAA→AAA and so on.</p>
+   <p>Multiplying the incidence matrix by its own transpose gives the graph Laplacian, the same object that governs currents in Kirchhoff's networks and heat flow on a lattice:</p>
+   <div class="eq">L = B Bᵀ = D − A</div>
+   <p>where A is the adjacency matrix above and D holds each codon's number of neighbours on its diagonal. Row-normalising A instead of subtracting it gives the probability matrix P = D⁻¹A, the random walk that a sequence performs under repeated mutation.</p>
+  </div>
+  <div>
+   <div class="fig ifig" id="imFig"><canvas id="im" aria-label="Incidence matrix of the codon graph"></canvas></div>
+   <p class="mut" style="font-size:14px" id="imCap"></p>
+  </div>
+ </div>
+</div></section>
+
+<style>
+.rob{display:grid;gap:6px;margin-top:12px}
+.rob .r{display:grid;grid-template-columns:5.5em minmax(0,1fr) 4em;gap:10px;align-items:center;font-size:14px}
+.rob .bar{height:14px;border-radius:3px;display:flex;overflow:hidden;background:var(--off)}
+.rob .bar i{display:block;height:100%}
+.rob .n{text-align:right;font-family:"JetBrains Mono",monospace}
+</style>
+<section class="band"><div class="wrap two">
+ <div>
+  <h2>How robust is each amino acid?</h2>
+  <p>For the current graph, each bar splits an amino acid's outgoing probability into three parts: staying the same (gold), becoming a different amino acid (its colour), and becoming a stop (pale). Amino acids whose third base can be anything, such as glycine, alanine and proline, keep a third, and leucine and arginine do no better despite six codons each; serine keeps less because its six codons sit in two separate blocks that no single change can bridge. Methionine and tryptophan, each with a single codon, keep none.</p>
+  <div class="rob" id="rob"></div>
+ </div>
+ <div>
+  <h2>Is this useful?</h2>
+  <p>For the code itself, yes. The point-mutation matrix, with κ set to the excess of transitions (A↔G, C↔T) over transversions that real DNA shows, is the skeleton of the codon substitution models used to build evolutionary trees, and its diagonal is the standard way of measuring how well the genetic code tolerates errors. Comparing it with empirical tables such as BLOSUM, which record substitutions actually seen in related proteins, separates what the code makes easy from what natural selection then keeps.</p>
+  <p>For protein shape, no. The matrices AlphaFold works with are indexed by positions along one protein, residue by residue, and record which positions end up close in space; that contact map depends on the whole sequence and its evolutionary relatives, whereas the codon graph is the same for every protein. The two meet only at the level of mutations: the codon graph says which amino-acid changes a single base change can reach, and the contact map says where in the fold such a change would land.</p>
+  <p>The overlap graph answers a historical question. In a fully overlapping triplet code each codon can be followed by only four others, and with the real genetic code that leaves <b id="pairs">80</b> of the 400 ordered pairs of amino acids able to sit side by side, whereas real proteins use nearly all of them; Brenner's 1957 version of this argument, made before the code was known, ruled out every overlapping triplet code.</p>
+ </div>
+</div></section>
+
+<style>footer{border-top:1px solid var(--line);font-size:13px;color:var(--mut);text-align:center}</style>
+<footer class="band" style="padding-block:22px">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+// amino acids in class order, then stop
+const AAT=[['Gly','G','glycine','GGT GGC GGA GGG','np'],['Ala','A','alanine','GCT GCC GCA GCG','np'],['Val','V','valine','GTT GTC GTA GTG','np'],['Leu','L','leucine','CTT CTC CTA CTG TTA TTG','np'],['Ile','I','isoleucine','ATT ATC ATA','np'],['Met','M','methionine','ATG','np'],['Phe','F','phenylalanine','TTT TTC','np'],['Trp','W','tryptophan','TGG','np'],['Pro','P','proline','CCT CCC CCA CCG','np'],['Ser','S','serine','TCT TCC TCA TCG AGT AGC','po'],['Thr','T','threonine','ACT ACC ACA ACG','po'],['Cys','C','cysteine','TGT TGC','po'],['Tyr','Y','tyrosine','TAT TAC','po'],['Asn','N','asparagine','AAT AAC','po'],['Gln','Q','glutamine','CAA CAG','po'],['Asp','D','aspartic acid','GAT GAC','ac'],['Glu','E','glutamic acid','GAA GAG','ac'],['Lys','K','lysine','AAA AAG','ba'],['Arg','R','arginine','CGT CGC CGA CGG AGA AGG','ba'],['His','H','histidine','CAT CAC','ba'],['Stop','*','stop','TAA TAG TGA','st']];
+const NA=AAT.length,AI={},CODS=[];
+AAT.forEach((r,i)=>r[3].split(' ').forEach(c=>{AI[c]=i;CODS.push(c);}));
+const CI={};CODS.forEach((c,i)=>CI[c]=i);
+const CV={np:'var(--np)',po:'var(--po)',ac:'var(--ac)',ba:'var(--ba)',st:'var(--st)'};
+const S={g:'mut',k:1,pos:-1,sel:-1};
+const cs=getComputedStyle(document.documentElement);
+const col=v=>{const d=document.createElement('i');d.style.color=`var(${v})`;document.body.appendChild(d);const c=getComputedStyle(d).color;d.remove();return c;};
+const isTs=(x,y)=>/^(AG|GA|CT|TC)$/.test(x+y);
+
+// weighted codon adjacency, rows normalised to probabilities
+function codonP(){const A=Array.from({length:64},()=>new Float64Array(64)),E=[];
+ CODS.forEach((c,i)=>{
+  if(S.g==='mut'){for(let p=0;p<3;p++){if(S.pos>=0&&p!==S.pos)continue;for(const x of 'ACGT'){if(x===c[p])continue;const d=c.slice(0,p)+x+c.slice(p+1),j=CI[d];A[i][j]=isTs(c[p],x)?S.k:1;if(i<j)E.push([i,j]);}}}
+  else for(const x of 'ACGT'){const j=CI[c.slice(1)+x];A[i][j]+=1;E.push([i,j]);}});
+ const P=A.map(r=>{const s=r.reduce((a,b)=>a+b,0);return r.map(v=>s?v/s:0);});return {A,P,E};}
+function aaP(P){const M=Array.from({length:NA},()=>new Float64Array(NA)),n=new Array(NA).fill(0);
+ CODS.forEach((c,i)=>{n[AI[c]]++;CODS.forEach((d,j)=>{M[AI[c]][AI[d]]+=P[i][j];});});
+ return M.map((r,a)=>r.map(v=>v/n[a]));}
+let C,M;
+
+function compute(){C=codonP();M=aaP(C.P);}
+
+// summary statistics over sense codons
+function stats(){let sil=0,non=0,n=0;CODS.forEach((c,i)=>{if(AI[c]===20)return;n++;CODS.forEach((d,j)=>{const p=C.P[i][j];if(!p)return;if(AI[d]===AI[c])sil+=p;else if(AI[d]===20)non+=p;});});
+ sil/=n;non/=n;
+ if(S.g==='mut')$('stats').innerHTML=`<div style="--c:var(--gold)"><b>${(100*sil).toFixed(1)}%</b><span>of point mutations are silent</span></div><div style="--c:var(--po)"><b>${(100*(1-sil-non)).toFixed(1)}%</b><span>change the amino acid</span></div><div style="--c:var(--st)"><b>${(100*non).toFixed(1)}%</b><span>create a stop codon</span></div>`;
+ else{const pr=new Set();CODS.forEach((c,i)=>CODS.forEach((d,j)=>{if(C.A[i][j]&&AI[c]<20&&AI[d]<20)pr.add(AI[c]*NA+AI[d]);}));$('pairs').textContent=pr.size;
+  $('stats').innerHTML=`<div style="--c:var(--gold)"><b>${pr.size}</b><span>of 400 amino-acid pairs can be neighbours</span></div><div style="--c:var(--po)"><b>${(100*sil).toFixed(1)}%</b><span>of successors repeat the amino acid</span></div><div style="--c:var(--st)"><b>${(100*non).toFixed(1)}%</b><span>of successors are a stop</span></div>`;}
+ $('gDesc').textContent=S.g==='mut'?'Codons are joined when they differ at exactly one base, so each has 9 neighbours (fewer if you restrict the position). Transitions get weight κ, transversions weight 1.':'Codon c is joined to c′ when the last two bases of c are the first two of c′, the de Bruijn graph of an overlapping reading. Each codon has 4 successors, each with probability ¼.';
+ $('kWrap').style.display=$('pWrap').style.display=S.g==='mut'?'':'none';}
+
+// network picture
+function drawNet(){const s=$('net'),W=s.clientWidth,H=s.clientHeight;if(!W)return;const cx=W/2,cy=H/2,R=Math.min(W,H)/2-62,nr=Math.max(13,Math.min(20,R*.08));
+ const pos=AAT.map((_,i)=>{const a=-Math.PI/2+2*Math.PI*i/NA;return [cx+R*Math.cos(a),cy+R*Math.sin(a),a];});
+ let mx=1e-12;for(let a=0;a<NA;a++)for(let b=a+1;b<NA;b++)mx=Math.max(mx,(M[a][b]+M[b][a])/2);
+ let h='';
+ for(let a=0;a<NA;a++)for(let b=a+1;b<NA;b++){const w=(M[a][b]+M[b][a])/2;if(w<1e-9)continue;
+  const [x1,y1]=pos[a],[x2,y2]=pos[b],qx=cx+(x1+x2-2*cx)*.25,qy=cy+(y1+y2-2*cy)*.25;
+  h+=`<path class="ed" data-a="${a}" data-b="${b}" data-w="${(w/mx).toFixed(4)}" d="M${x1.toFixed(1)},${y1.toFixed(1)} Q${qx.toFixed(1)},${qy.toFixed(1)} ${x2.toFixed(1)},${y2.toFixed(1)}" fill="none" stroke-width="${(0.6+7*w/mx).toFixed(2)}" stroke-linecap="round"/>`;}
+ AAT.forEach((r,i)=>{const [x,y,a]=pos[i],self=M[i][i];
+  h+=`<g class="nd" data-i="${i}" style="cursor:pointer"><circle cx="${x}" cy="${y}" r="${nr+2+12*self}" fill="none" stroke="var(--gold)" stroke-width="${(1+9*self).toFixed(1)}" opacity="${self>0?.85:0}"/><circle cx="${x}" cy="${y}" r="${nr}" fill="${CV[r[4]]}" class="dot" stroke="var(--bg)" stroke-width="2"/><text x="${x}" y="${y+5}" text-anchor="middle" font-family="JetBrains Mono" font-weight="700" font-size="${nr*.8}" fill="#111">${r[1]}</text>`+
+   `<text x="${cx+(R+nr+26)*Math.cos(a)}" y="${cy+(R+nr+26)*Math.sin(a)+4}" text-anchor="middle" font-size="12" fill="var(--mut)">${r[0]}</text></g>`;});
+ h+=`<text x="${cx}" y="${cy-4}" text-anchor="middle" font-family="Source Serif 4,serif" font-size="20" font-weight="700" fill="var(--ink)">${S.g==='mut'?'point mutation':'overlap'}</text><text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="12" fill="var(--mut)">gold ring = chance of no change</text>`;
+ s.innerHTML=h;
+ s.querySelectorAll('.nd').forEach(g=>{const i=+g.dataset.i;g.onmouseenter=()=>select(i);g.onclick=e=>{e.stopPropagation();select(i);};});s.onclick=()=>select(-1);styleNet();}
+function styleNet(){const sel=S.sel;$('net').querySelectorAll('.ed').forEach(e=>{const a=+e.dataset.a,b=+e.dataset.b,w=+e.dataset.w,hit=sel===a||sel===b;
+ e.setAttribute('stroke',hit?'var(--gold)':'var(--mut)');e.setAttribute('opacity',sel<0?(.18+.6*w):hit?.9:.05);});
+ $('net').querySelectorAll('.nd').forEach(g=>g.querySelector('.dot').setAttribute('stroke',+g.dataset.i===sel?'var(--ink)':'var(--bg)'));}
+function select(i){S.sel=i;styleNet();
+ if(i<0){$('info').textContent='Hover or tap an amino acid to see its row of probabilities.';return;}
+ const r=AAT[i],row=[...M[i]].map((p,j)=>[p,j]).filter(x=>x[0]>1e-9).sort((a,b)=>b[0]-a[0]);
+ $('info').innerHTML=`<b>${r[0]} (${r[1]})</b>, ${r[3].split(' ').length} codon${r[3].includes(' ')?'s':''}: `+row.map(([p,j])=>`${j===i?'<b>stays</b>':AAT[j][1]} ${(100*p).toFixed(1)}%`).join(', ');}
+
+// heat maps on canvas
+function heat(cv,mat,labels,blocks,hovEl,fmt){const W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+ const n=mat.length,lab=W<480?22:30,cell=(Math.min(W,H)-lab-6)/n,ox=lab,oy=lab;let mx=0;mat.forEach((r,i)=>r.forEach((v,j)=>{mx=Math.max(mx,v);}));
+ const hc=col('--heat'),off=col('--off'),gold=col('--gold'),mut=col('--mut');
+ g.fillStyle=off;g.fillRect(ox,oy,cell*n,cell*n);
+ g.fillStyle=hc;for(let i=0;i<n;i++)for(let j=0;j<n;j++){const v=mat[i][j];if(v>1e-12){g.globalAlpha=Math.max(.12,Math.sqrt(v/mx));g.fillRect(ox+j*cell,oy+i*cell,cell+.3,cell+.3);}}
+ g.globalAlpha=1;g.strokeStyle=gold;g.lineWidth=1.2;blocks.forEach(([a,b])=>g.strokeRect(ox+a*cell,oy+a*cell,(b-a)*cell,(b-a)*cell));
+ g.fillStyle=mut;g.font=`${Math.max(8,Math.min(11,cell*.9))}px JetBrains Mono`;g.textAlign='center';
+ labels.forEach(([t,a,b])=>{const m=(a+b)/2*cell;if((b-a)*cell>=8){g.fillText(t,ox+m,oy-6);g.save();g.translate(ox-8,oy+m+3);g.textAlign='right';g.fillText(t,0,0);g.restore();}});
+ cv.onmousemove=e=>{const r=cv.getBoundingClientRect(),j=Math.floor((e.clientX-r.left-ox)/cell),i=Math.floor((e.clientY-r.top-oy)/cell);if(i<0||j<0||i>=n||j>=n)return;hovEl.innerHTML=fmt(i,j,mat[i][j]);};}
+function drawMats(){
+ const blocks=[],labels=[];let s=0;AAT.forEach(r=>{const k=r[3].split(' ').length;blocks.push([s,s+k]);labels.push([r[1],s,s+k]);s+=k;});
+ heat($('cm'),C.P,labels,blocks,$('cmHov'),(i,j,v)=>`<span class="mono">${CODS[i]} → ${CODS[j]}</span> (${AAT[AI[CODS[i]]][0]} → ${AAT[AI[CODS[j]]][0]}): ${v?'P = '+v.toFixed(3)+(S.g==='mut'?', adjacency weight '+C.A[i][j]:''):'not joined'}`);
+ heat($('am'),M,AAT.map((r,i)=>[r[1],i,i+1]),AAT.map((_,i)=>[i,i+1]),$('amHov'),(i,j,v)=>`P(${AAT[j][0]} | ${AAT[i][0]}) = <b class="mono">${v.toFixed(3)}</b>${i===j?', the chance of no change':''}`);}
+
+// incidence matrix
+function drawInc(){const cv=$('im'),W=cv.clientWidth,H=cv.clientHeight;if(!W)return;const dpr=devicePixelRatio||1;cv.width=W*dpr;cv.height=H*dpr;const g=cv.getContext('2d');g.scale(dpr,dpr);
+ const E=C.E,ne=E.length,cw=(W-12)/ne,ch=(H-12)/64;g.fillStyle=col('--off');g.fillRect(6,6,W-12,H-12);
+ E.forEach(([i,j],e)=>{g.fillStyle=col('--po');g.fillRect(6+e*cw,6+i*ch,Math.max(1,cw),Math.max(1,ch));g.fillStyle=col('--ac');g.fillRect(6+e*cw,6+j*ch,Math.max(1,cw),Math.max(1,ch));});
+ $('imCap').textContent=`B for the ${S.g==='mut'?'point-mutation':'overlap'} graph: 64 rows (codons, sorted by amino acid as above) by ${ne} columns (edges${S.g==='mut'&&S.pos>=0?' at the chosen position':''}). Teal marks +1 at the edge's start, coral −1 at its end${S.g==='ovl'?'; a loop such as AAA→AAA puts both in the same cell':''}.`;}
+
+function all(){compute();stats();drawNet();drawMats();drawInc();drawRob();if(S.sel>=0)select(S.sel);}
+function drawRob(){$('rob').innerHTML=AAT.slice(0,20).map((r,i)=>{const st=M[i][i],stop=M[i][20],ch=1-st-stop;
+ return `<div class="r"><span>${r[0]} <span class="mono mut">${r[1]}</span></span><div class="bar" title="stays ${(100*st).toFixed(1)}%, changes ${(100*ch).toFixed(1)}%, stop ${(100*stop).toFixed(1)}%"><i style="width:${100*st}%;background:var(--gold)"></i><i style="width:${100*ch}%;background:${CV[r[4]]};opacity:.7"></i><i style="width:${100*stop}%;background:var(--st)"></i></div><span class="n">${(100*st).toFixed(0)}%</span></div>`;}).join('');}
+
+$('gSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.g=b.dataset.g;$('gSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));all();});
+$('pSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{S.pos=+b.dataset.p;$('pSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));all();});
+$('kS').oninput=e=>{S.k=+e.target.value;$('kV').textContent=S.k;all();};
+const ro=new ResizeObserver(()=>{if(C){drawNet();drawMats();drawInc();}});[$('netFig'),$('cmFig'),$('amFig'),$('imFig')].forEach(x=>ro.observe(x));
+
+const root=document.documentElement;
+function setTheme(t){root.dataset.theme=t;$('darkT').checked=t==='dark';try{localStorage.setItem('cg-theme',t);}catch(e){}if(C){drawMats();drawInc();}}
+let th='dark';try{th=localStorage.getItem('cg-theme')||'dark';}catch(e){}setTheme(th);
+$('darkT').onchange=e=>setTheme(e.target.checked?'dark':'light');
+$('gearBtn').onclick=()=>{const p=$('pop'),on=!p.classList.contains('on');p.classList.toggle('on',on);$('gearBtn').setAttribute('aria-expanded',on);};
+
+all();
+}
+</script>
+</body>
+</html>
