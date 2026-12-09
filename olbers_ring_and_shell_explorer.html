@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How bright is the night sky? | Ring and shell explorer</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#182438;--edge:#354760;--ink:#f4f7fb;--muted:#b5c3d5;--teal:#70e0cb;--gold:#ffce83}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1120px;margin:auto;padding:42px 24px 60px}h1,h2,h3,p{margin:0 0 .72em}h1{font-size:clamp(2.4rem,6vw,4.25rem);line-height:1.05;letter-spacing:-.045em;max-width:18ch}h2{font-size:1.45rem;line-height:1.2}h3{font-size:1.05rem}
+header{padding-bottom:23px;border-bottom:1px solid var(--edge);margin-bottom:24px}header p{max-width:75ch}
+a{color:var(--teal)}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px;min-width:0}
+.layouts{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,2fr);gap:16px;margin-bottom:18px}
+.geometry{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}figure{margin:0}figcaption,.muted,small{color:var(--muted)}canvas{display:block;width:100%}
+.geomcanvas{height:145px}.chart{height:265px}fieldset{border:0;padding:0;margin:0 0 15px;min-width:0}legend,label.slider{font-weight:650;margin-bottom:5px}
+.check{display:flex;align-items:flex-start;gap:8px;margin:6px 0}.check input{margin-top:7px}input{accent-color:var(--teal)}
+input[type=range]{width:100%;margin:6px 0 10px}label.slider{display:flex;justify-content:space-between;gap:8px}output{color:var(--teal);font-variant-numeric:tabular-nums}
+button{font:inherit;font-size:.88rem;background:#233551;color:var(--ink);border:1px solid #5a6f88;border-radius:8px;padding:6px 9px;cursor:pointer}button:hover{background:#304866}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
+.stat{padding:10px 12px;border:1px solid var(--edge);border-radius:9px}.stat strong{display:block;font-size:1.25rem;font-variant-numeric:tabular-nums}.teal{color:var(--teal)}.gold{color:var(--gold)}
+details{margin-top:13px}summary{cursor:pointer;color:var(--teal)}table{border-collapse:collapse;width:100%;font-size:.9rem}th,td{text-align:left;padding:5px;border-bottom:1px solid var(--edge)}
+.formulas{margin-top:16px}.math{font-family:Georgia,serif;font-size:1.12rem;line-height:1.65}.rule{border-top:1px solid var(--edge);padding-top:12px;margin-top:12px}.legend{display:flex;flex-wrap:wrap;gap:16px;margin-bottom:6px}.key{display:inline-flex;align-items:center;gap:6px}.key::before{content:"";width:12px;height:10px;border-radius:2px;background:currentColor}
+@media(max-width:760px){main{padding:25px 13px 42px}.layouts{grid-template-columns:1fr}.panel{padding:15px}}
+@media(max-width:430px){.geometry{grid-template-columns:1fr}.chart{height:245px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>How bright is the night sky?</h1>
+<p>Imagine an eternal, transparent universe filled evenly with stationary stars. An individual star looks fainter with distance. A spherical shell farther out holds more stars, however, and its extra stars exactly compensate for the inverse-square dimming. Adding shell after shell gives an unbounded total in this idealised sum. This is one way into <strong>Olbers’ paradox</strong>.</p>
+<p>Start with lamps on a plane, as in the Sierpiński lattice picture. Then move to a three-dimensional star field. How fast must the stars’ <em>intrinsic luminosity at emission</em> fall with distance for the two models to add light at the same rate?</p>
+</header>
+<div class="geometry">
+<figure class="panel"><h2 class="teal">Ring · 2D</h2><canvas class="geomcanvas" id="ring" role="img" aria-label="An observer at the centre of two concentric circles on a plane"></canvas><figcaption>A thin ring contains a number of lamps proportional to <i>r</i> d<i>r</i>.</figcaption></figure>
+<figure class="panel"><h2 class="gold">Shell · 3D</h2><canvas class="geomcanvas" id="shell" role="img" aria-label="An observer at the centre of a spherical shell, with its near and far halves indicated"></canvas><figcaption>A thin spherical shell contains a number of stars proportional to <i>r</i><sup>2</sup> d<i>r</i>.</figcaption></figure>
+</div>
+<div class="layouts">
+<section class="panel" aria-labelledby="controls">
+<h2 id="controls">Set the model</h2>
+<div class="presets"><button id="static">Identical lamps</button><button id="threshold">Match the bands</button><button id="redshift">Add both redshift effects</button></div>
+<p class="muted">Intrinsic luminosity varies as <i>r</i><sup>−α</sup>. Set the exponent separately for each geometry.</p>
+<label class="slider" for="alpha2">Ring exponent <output id="value2" for="alpha2"></output></label>
+<input id="alpha2" aria-label="Ring luminosity exponent" type="range" min="0" max="3" step=".05" value="0">
+<label class="slider" for="alpha3">Shell exponent <output id="value3" for="alpha3"></output></label>
+<input id="alpha3" aria-label="Shell luminosity exponent" type="range" min="0" max="3" step=".05" value="1">
+<label class="slider" for="cutoff">Outer radius <output id="radius" for="cutoff"></output></label>
+<input id="cutoff" type="range" min="1" max="7" step="1" value="6">
+<fieldset>
+<legend>Redshift and photon arrival</legend>
+<label class="check"><input type="checkbox" id="energy"><span>Less energy per photon · × 1/(1 + <i>z</i>)</span></label>
+<label class="check"><input type="checkbox" id="arrival"><span>Fewer photons arriving per second · × 1/(1 + <i>z</i>)</span></label>
+<small>Either switch uses the same illustrative redshift law in both geometries.</small>
+</fieldset>
+</section>
+<section class="panel" aria-labelledby="results">
+<h2 id="results">Light from each doubling band</h2>
+<p class="muted">Each bar adds the light from a full band, such as 4 to 8. The two models have the same brightness per unit radius at <i>r</i> = 1 in the static setting.</p>
+<div class="legend"><span class="key teal">Ring</span><span class="key gold">Shell</span></div>
+<canvas class="chart" id="bands" role="img" aria-label="Bar chart of normalised ring and shell contributions by doubling band. Data are available below."></canvas>
+<div class="stats" aria-live="polite">
+<div class="stat"><span>Ring total</span><strong class="teal" id="total2"></strong></div>
+<div class="stat"><span>Shell total</span><strong class="gold" id="total3"></strong></div>
+</div>
+<p class="muted" id="readout"></p>
+<details><summary>Read the chart as a table</summary>
+<table><thead><tr><th scope="col">Radius band</th><th scope="col">Ring light</th><th scope="col">Shell light</th></tr></thead><tbody id="bandrows"></tbody></table>
+</details>
+</section>
+</div>
+<section class="panel">
+<h2>Three things to try</h2>
+<ol>
+<li>Choose <strong>Identical lamps</strong> and increase the outer radius. The ring adds the same light at each doubling. The shell adds twice as much as it did at the previous doubling.</li>
+<li>Choose <strong>Match the bands</strong>. An intrinsic <i>1/r</i> law in the shell cancels its extra factor of <i>r</i>. Raise the shell exponent slightly above 1 and watch its distant bands start to shrink.</li>
+<li>With the bands matched, turn on the photon-energy effect, then the arrival-rate effect. Compare their individual results and their combined result. Each suppresses the distant bands more strongly.</li>
+</ol>
+<details class="formulas" open><summary>Model equations and assumptions</summary>
+<p class="rule math">Ring: d<i>F</i> ∝ <i>r</i><sup>−1−α₂</sup> d<i>r</i>. &nbsp; Shell: d<i>F</i> ∝ <i>r</i><sup>−α₃</sup> d<i>r</i>.</p>
+<p>Both laws combine a count of sources, inverse-square spreading, and the selected luminosity law. In the static model, the ring total converges for α₂ &gt; 0 and the shell total converges for α₃ &gt; 1. At equality each doubling contributes ln 2 in these units. Starting at <i>r</i> = 1 sets a common inner cutoff. These are continuum band sums.</p>
+<p>In the stationary toy universe, distance samples the past at <i>t</i><sub>em</sub> = <i>t</i><sub>0</sub> − <i>r</i>/<i>c</i>. The exponent models how bright the population was then. Farther sources are seen earlier in cosmic history. The power law is an adjustable population assumption.</p>
+<p class="math"><i>a</i><sub>em</sub> = (1 − <i>r</i>/128)<sup>2</sup> = 1/(1 + <i>z</i>).</p>
+<p>The redshift comparison uses comoving distance in a flat, matter-only expanding model with present scale factor 1 and horizon radius 128 in our units. At that outer endpoint <i>z</i> tends to infinity. The same factor is applied to the 2D ring for comparison. Each arriving photon carries a fraction <i>a</i><sub>em</sub> of its emitted energy. The arrival rate also falls by <i>a</i><sub>em</sub> because the time between arrivals is stretched. With both switched on the bolometric flux is multiplied by <i>a</i><sub>em</sub><sup>2</sup>. This models the reduced energy and rate of arrival without imposing absorption or a visible-light filter.</p>
+<p>Real starlight has a finite history. The switches isolate effects in the model. For the cosmological flux convention, see <a href="https://ned.ipac.caltech.edu/level5/Hogg/Hogg7.html">Hogg’s luminosity-distance notes</a>.</p>
+</details>
+</section>
+</main>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const controls = ["alpha2", "alpha3", "cutoff", "energy", "arrival"].map($);
+const horizon = 128;
+const colours = { ring: "#70e0cb", shell: "#ffce83", muted: "#b5c3d5", grid: "#354760" };
+
+function bandFlux(index, dimension, alpha, effects) {
+  // Integrate in log-radius, so a marginal band has constant integrand.
+  const start = index * Math.LN2;
+  const intervals = 48;
+  const step = Math.LN2 / intervals;
+  let sum = 0;
+  for (let i = 0; i <= intervals; i++) {
+    const u = start + i * step;
+    const r = Math.exp(u);
+    const a = Math.max(0, 1 - r / horizon) ** 2;
+    const sample = Math.exp((dimension - 2 - alpha) * u) * a ** effects;
+    sum += sample * (i === 0 || i === intervals ? 1 : i % 2 === 0 ? 2 : 4);
+  }
+  return sum * step / 3;
+}
+
+function canvasContext(id) {
+  const canvas = $(id);
+  const { width, height } = canvas.getBoundingClientRect();
+  const density = window.devicePixelRatio || 1;
+  canvas.width = Math.round(width * density);
+  canvas.height = Math.round(height * density);
+  const ctx = canvas.getContext("2d");
+  ctx.scale(density, density);
+  return {ctx, width, height};
+}
+
+function drawGeometry(id, spherical) {
+  const {ctx, width, height} = canvasContext(id);
+  const x = width / 2;
+  const y = height / 2;
+  ctx.strokeStyle = spherical ? colours.shell : colours.ring;
+  ctx.fillStyle = spherical ? "#ffce8322" : "#70e0cb22";
+  ctx.lineWidth = 1.6;
+  ctx.beginPath();
+  ctx.arc(x, y, 59, 0, 2 * Math.PI);
+  ctx.arc(x, y, 45, 0, 2 * Math.PI, true);
+  ctx.fill("evenodd");
+  ctx.stroke();
+  if (spherical) {
+    ctx.setLineDash([4, 4]);
+    for (const radius of [45, 59]) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius, radius * .27, 0, Math.PI, 2 * Math.PI);
+      ctx.stroke();
+    }
+    ctx.setLineDash([]);
+    for (const radius of [45, 59]) {
+      ctx.beginPath();
+      ctx.ellipse(x, y, radius, radius * .27, 0, 0, Math.PI);
+      ctx.stroke();
+    }
+  }
+  ctx.fillStyle = "#f4f7fb";
+  ctx.beginPath();
+  ctx.arc(x, y, 3.3, 0, 2 * Math.PI);
+  ctx.fill();
+  ctx.font = "12px system-ui";
+  ctx.fillText("observer", x + 8, y - 6);
+}
+
+function drawBands(rows) {
+  const {ctx, width, height} = canvasContext("bands");
+  const left = 46, right = 8, top = 10, base = height - 31;
+  const step = (width - left - right) / rows.length;
+  const bar = Math.min(step * .30, 32);
+  const max = Math.max(...rows.flat());
+  const headroom = max * 1.08;
+  ctx.font = "11px system-ui";
+  for (let i = 0; i <= 4; i++) {
+    const y = base - (base - top) * i / 4;
+    ctx.strokeStyle = colours.grid;
+    ctx.beginPath();
+    ctx.moveTo(left, y);
+    ctx.lineTo(width - right, y);
+    ctx.stroke();
+    ctx.fillStyle = colours.muted;
+    ctx.textAlign = "right";
+    ctx.fillText(Number((headroom * i / 4).toPrecision(2)).toString(), left - 5, y + 4);
+  }
+  rows.forEach(([ring, shell], i) => {
+    const x = left + (i + .5) * step;
+    for (const [offset, flux, colour] of [[-bar, ring, colours.ring], [1, shell, colours.shell]]) {
+      const h = (base - top) * flux / headroom;
+      ctx.fillStyle = colour;
+      ctx.fillRect(x + offset, base - h, bar - 1, h);
+    }
+    ctx.textAlign = "center";
+    ctx.fillStyle = colours.muted;
+    ctx.fillText(2 ** i + "–" + 2 ** (i + 1), x, base + 19);
+  });
+}
+
+function format(value) {
+  return value >= .001 ? value.toPrecision(4) : value.toExponential(2);
+}
+
+function update() {
+  const alpha2 = Number($("alpha2").value);
+  const alpha3 = Number($("alpha3").value);
+  const count = Number($("cutoff").value);
+  const effects = Number($("energy").checked) + Number($("arrival").checked);
+  const radius = 2 ** count;
+  $("value2").value = alpha2.toFixed(2);
+  $("value3").value = alpha3.toFixed(2);
+  $("radius").value = String(radius);
+  const rows = Array.from({length: count}, (_, i) =>
+    [bandFlux(i, 2, alpha2, effects), bandFlux(i, 3, alpha3, effects)]);
+  for (const [i, id] of ["total2", "total3"].entries()) {
+    $(id).textContent = format(rows.reduce((sum, row) => sum + row[i], 0));
+  }
+  $("bandrows").innerHTML = rows.map(([r, s], i) =>
+    "<tr><th scope='row'>" + 2 ** i + " to " + 2 ** (i + 1) + "</th><td>" +
+    format(r) + "</td><td>" + format(s) + "</td></tr>").join("");
+  const midpoint = radius / Math.sqrt(2);
+  const scale = (1 - midpoint / horizon) ** 2;
+  $("readout").textContent = effects
+    ? "At the geometric midpoint of the outer band (r ≈ " + midpoint.toFixed(1) +
+      "), z ≈ " + (1 / scale - 1).toFixed(2) + ". The selected effects retain " +
+      (100 * scale ** effects).toPrecision(3) + "% of the corresponding static flux there."
+    : "Static model. The brightness in successive bands multiplies by " +
+      (2 ** -alpha2).toPrecision(3) + " for the ring and " +
+      (2 ** (1 - alpha3)).toPrecision(3) + " for the shell.";
+  drawBands(rows);
+}
+
+function preset(alpha3, redshift) {
+  $("alpha2").value = "0";
+  $("alpha3").value = String(alpha3);
+  $("energy").checked = redshift;
+  $("arrival").checked = redshift;
+  update();
+}
+
+for (const control of controls) control.addEventListener("input", update);
+$("static").addEventListener("click", () => preset(0, false));
+$("threshold").addEventListener("click", () => preset(1, false));
+$("redshift").addEventListener("click", () => preset(1, true));
+function render() {
+  drawGeometry("ring", false);
+  drawGeometry("shell", true);
+  update();
+}
+window.addEventListener("resize", render);
+render();
+</script>
+</body>
+</html>
