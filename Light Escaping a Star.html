@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How does light get out of a star? | Random walks in a line, a disc and a ball</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#182438;--edge:#354760;--ink:#f4f7fb;--muted:#b5c3d5;--teal:#70e0cb;--gold:#ffce83;--violet:#c3a6ff;--rose:#ff9b8a;--btn:#233551;--btnh:#304866;--btnedge:#5a6f88;--mist:rgba(112,224,203,.10);--dot:#55677f}
+[data-theme=light]{color-scheme:light;--bg:#fbfaf7;--panel:#ffffff;--edge:#d6dee6;--ink:#16202b;--muted:#5a6878;--teal:#00838c;--gold:#b8761b;--violet:#6b4c9a;--rose:#c2412d;--btn:#eef3f6;--btnh:#e1eaf0;--btnedge:#b9c7d3;--mist:rgba(0,131,140,.08);--dot:#b9c4ce}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1160px;margin:auto;padding:42px 24px 60px}h1,h2,h3,p{margin:0 0 .72em}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.05;letter-spacing:-.045em;max-width:19ch}h2{font-size:1.4rem;line-height:1.2}h3{font-size:1.05rem}
+.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+header{padding-bottom:23px;border-bottom:1px solid var(--edge);margin-bottom:24px;position:relative}header p{max-width:82ch}
+.settings{position:absolute;right:0;top:0}.menu{display:none;position:absolute;right:0;top:42px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;min-width:190px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)}.menu.open{display:block}.menu label{display:flex;gap:8px;align-items:center;cursor:pointer}
+a{color:var(--teal)}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.sim{display:grid;grid-template-columns:minmax(270px,1fr) minmax(0,1.9fr);gap:16px;margin-bottom:18px}
+canvas{display:block;width:100%}.muted,small,figcaption{color:var(--muted)}
+label.slider{display:flex;justify-content:space-between;gap:8px;font-weight:650;margin-bottom:2px}output{color:var(--teal);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:4px 0 12px;accent-color:var(--teal)}
+button{font:inherit;font-size:.88rem;background:var(--btn);color:var(--ink);border:1px solid var(--btnedge);border-radius:8px;padding:6px 10px;cursor:pointer}button:hover{background:var(--btnh)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.seg{display:inline-flex;border:1px solid var(--btnedge);border-radius:8px;overflow:hidden;margin:0 0 12px}.seg button{border:none;border-radius:0}.seg button.on{background:var(--teal);color:var(--bg)}
+.lab{font-weight:650;margin:2px 0 4px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.stat{padding:9px 11px;border:1px solid var(--edge);border-radius:9px}.stat strong{display:block;font-size:1.2rem;font-variant-numeric:tabular-nums}.stat small{display:block}
+.teal{color:var(--teal)}.gold{color:var(--gold)}
+.box{background:var(--mist);border-left:3px solid var(--gold);border-radius:8px;padding:12px 14px;margin:10px 0}
+.math{font-family:Georgia,serif;font-size:1.08rem;line-height:1.7}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0;font-size:.9rem;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{text-align:left;padding:5px;border-bottom:1px solid var(--edge)}td+td{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+footer{background:#0b1622;color:#c9d3dc;padding:22px 28px;border-top:3px solid #b8892b}footer .stamp{font:13px/1.5 Georgia,serif;letter-spacing:.04em;color:#d9b25f}footer a{color:#9cc3e6}footer .links{font-size:13px;margin-top:6px}
+@media(max-width:900px){.two,.sim{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">McMurmerings · from Olbers' sky to the solar interior</div>
+<h1>How does light get out of a star?</h1>
+<p>Olbers' paradox imagines a transparent universe, in which light runs straight from every star to the observer. The inside of a star is the opposite case. There light is absorbed and re-emitted, or scattered, after travelling only a mean free path ℓ, and each time it sets off in a random direction, so the light that finally appears at the surface has drunk-walked its way out from the interior. This page follows that walk out of a line, a disc and a ball.</p>
+<div class="settings"><button id="gear" aria-haspopup="true">⚙ Settings</button><div class="menu" id="menu"><label><input type="checkbox" id="lightT"> Light mode</label></div></div>
+</header>
+
+<div class="two">
+<section class="panel">
+<h2>From a transparent sky to an opaque star</h2>
+<p>A photon in gas of density ρ meets an absorber or scatterer after a distance ℓ = 1/(κρ), where the opacity κ is the cross-section per gram. After <i>N</i> random steps its straight-line distance from the start is not <i>N</i>ℓ but about √<i>N</i> ℓ, because the steps point every which way and their cross terms average to zero: ⟨<i>r</i><sup>2</sup>⟩ = <i>N</i>ℓ<sup>2</sup>. To reach the surface at radius <i>R</i> it therefore needs about (<i>R</i>/ℓ)<sup>2</sup> steps, and the time to get out is (<i>R</i>/ℓ) times longer than the light-crossing time <i>R</i>/<i>c</i>, which for the Sun is 2.3 seconds, roughly the time the neutrinos take.</p>
+<p>The opaque case also closes a loophole in Olbers' paradox. An early proposed resolution was dust between the stars that absorbs their light, but in an eternal universe the dust warms until it glows as brightly as it absorbs, and an observer embedded in such a universe would sit as though inside a star, in light as bright as a stellar surface.</p>
+</section>
+<section class="panel">
+<h2>Where the dimension hides</h2>
+<p>The rule ⟨<i>r</i><sup>2</sup>⟩ = <i>N</i>ℓ<sup>2</sup> holds in every dimension, and so the number of steps needed to escape from the centre is about (<i>R</i>/ℓ)<sup>2</sup> on a line, in a disc and in a ball alike. The dimension appears in each Cartesian component, ⟨<i>x</i><sup>2</sup>⟩ = <i>N</i>ℓ<sup>2</sup>/<i>d</i>, and the factor 3 in Mitalas and Sills' 1992 estimate of the photon diffusion time comes from using that one-component form for the distance from the centre, as the Fermat's Library annotation of their paper points out.</p>
+<p>The dimension returns when the photons are born throughout the body, since the average over starting points gives 2/(<i>d</i>+2) of the central value, and on a lattice it decides whether a walk ever comes back to where it started, which a companion page takes up.</p>
+<div class="box math">from the centre: <i>N</i> ≈ (<i>R</i>/ℓ)<sup>2</sup>; &nbsp;born uniformly: <i>N</i> ≈ 2(<i>R</i>/ℓ)<sup>2</sup>/(<i>d</i>+2)<br>
+varying opacity, from radius <i>r</i><sub>0</sub>: &nbsp;<i>ct</i> ≈ ∫<sub><i>r</i><sub>0</sub></sub><sup><i>R</i></sup> 2<i>r</i> d<i>r</i>/ℓ(<i>r</i>), the same in every dimension<br>
+<span style="font-size:.93rem">for steps of fixed length; free paths drawn from an exponential law with mean ℓ halve these, since ⟨<i>s</i><sup>2</sup>⟩ = 2ℓ<sup>2</sup>. When ℓ varies, the number of scatterings does depend on the dimension, because it depends on where the photon spends its time.</span></div>
+</section>
+</div>
+
+<div class="sim">
+<section class="panel">
+<h2>Set the walk</h2>
+<span class="lab">Body</span><div class="seg" id="geo"><button data-v="1">line</button><button data-v="2" class="on">disc</button><button data-v="3">ball</button></div>
+<span class="lab">Free paths</span><div class="seg" id="law"><button data-v="fixed" class="on">fixed length ℓ</button><button data-v="exp">exponential, mean ℓ</button></div>
+<span class="lab">Where the light is made</span><div class="seg" id="src"><button data-v="centre" class="on">centre</button><button data-v="core">core, r &lt; R/4</button><button data-v="uniform">everywhere</button></div>
+<label class="slider" for="RL"><span>Radius in mean free paths, R/ℓ<sub>centre</sub></span><output id="RLv"></output></label>
+<input id="RL" type="range" min="5" max="60" step="1" value="20">
+<label class="slider" for="grad"><span>Opacity gradient, ℓ<sub>surface</sub>/ℓ<sub>centre</sub></span><output id="gradv"></output></label>
+<input id="grad" type="range" min="0" max="1.5" step="0.01" value="0">
+<label class="slider" for="speed"><span>Speed, steps per frame</span><output id="speedv"></output></label>
+<input id="speed" type="range" min="2" max="5" step="0.1" value="4.3">
+<div class="row"><button id="run">⏸ Pause</button><button id="reset">Reset</button></div>
+<p class="muted" style="font-size:.9rem">The mean free path grows smoothly outward as ℓ(<i>r</i>) = ℓ<sub>centre</sub> · <i>g</i><sup><i>r</i>/<i>R</i></sup>, a crude stand-in for density falling towards the surface, and each flight ends after a random optical depth integrated along its path, as a real photon's does. The predictions come from diffusion theory with the edge moved out by the average overshoot of the last step, Milne's extrapolation length, which is about 0.7ℓ for exponential paths in a ball; they agree with the walks to a few per cent.</p>
+<p class="muted" id="warn" style="font-size:.9rem;color:var(--rose)"></p>
+</section>
+<section class="panel">
+<h2>Photons finding the surface</h2>
+<canvas id="walk" style="height:420px"></canvas>
+<div class="stats">
+<div class="stat"><span>escaped</span><strong id="sN">0</strong></div>
+<div class="stat"><span>mean steps</span><strong class="teal" id="sSteps">–</strong><small id="sStepsT"></small></div>
+<div class="stat"><span>mean time, in R/c</span><strong class="gold" id="sTime">–</strong><small id="sTimeT"></small></div>
+<div class="stat"><span>simulated ÷ predicted</span><strong id="sRatio">–</strong><small>steps</small></div>
+</div>
+</section>
+</div>
+
+<div class="two">
+<section class="panel">
+<h2>How long the walks take</h2>
+<p class="muted">Distribution of the number of steps, in units of the prediction for the current settings. A few photons wander for several times the average.</p>
+<canvas id="hist" style="height:230px"></canvas>
+</section>
+<section class="panel">
+<h2>Light at the surface: limb darkening</h2>
+<p class="muted">Brightness of the escaping light against μ = cos θ, its angle to the outward normal, normalised to straight out. Light leaving at a grazing angle comes from shallower, cooler layers, which is why the Sun's disc darkens towards its edge.</p>
+<canvas id="limb" style="height:230px"></canvas>
+<div class="legend"><span><i style="background:var(--teal)"></i>simulated</span><span><i style="background:var(--gold)"></i>exact, H(μ)/H(1)</span><span><i style="background:var(--violet)"></i>Eddington, (1 + 3μ/2)/(5/2)</span></div>
+<p class="muted" id="limbNote" style="font-size:.9rem"></p>
+</section>
+</div>
+
+<div class="two">
+<section class="panel">
+<h2>Scaling up to the Sun</h2>
+<p>Mitalas and Sills took the local mean free path ℓ = 1/(κρ) from a standard solar model (Guenther et al. 1992). It stays below 0.1 cm over almost half the radius and below 0.4 cm everywhere except near the photosphere, so the 0.5 to 1 cm usually assumed had made the textbook times of 3 × 10<sup>3</sup> to 3 × 10<sup>4</sup> years too short. Adding the time shell by shell out to the base of the convection zone, where convection takes over the transport, gives their equation (9), <i>t</i> = 3<i>R</i><sup>2</sup> Σ Δ(<i>f</i><sup>2</sup>)/(ℓ<i>c</i>) with <i>f</i> = <i>r</i>/<i>R</i>, and their equation (10) defines the matching average step by 1/ℓ̄ = Σ Δ(<i>f</i><sup>2</sup>)/ℓ, a harmonic mean weighted by area. Their ℓ̄ = 0.090 cm gives 1.7 × 10<sup>5</sup> years and about 10<sup>25</sup> steps.</p>
+<p>Their sum has the same form as the time integral on this page, <i>ct</i> = ∫ 2<i>r</i> d<i>r</i>/ℓ, so only the coefficient is in question. Their factor 3 treats the distance from the centre as one Cartesian component; without it, steps of fixed length ℓ̄ take <i>R</i><sup>2</sup>/(ℓ̄<i>c</i>), and exponential free paths, which is what ℓ = 1/(κρ) describes, take <i>R</i><sup>2</sup>/(2ℓ̄<i>c</i>), the mean first-passage time for diffusion with <i>D</i> = ℓ<i>c</i>/3, a sixth of their figure.</p>
+<label class="slider" for="ell"><span>Average mean free path ℓ̄</span><output id="ellv"></output></label>
+<input id="ell" type="range" min="-3" max="0.3" step="0.001" value="-1.0458">
+<table id="sun"></table>
+<p class="muted" style="font-size:.9rem;margin-top:10px">Stix pointed out that the time for the Sun to readjust if its energy production changed is the much longer Kelvin–Helmholtz time, about 3 × 10<sup>7</sup> years, because the gas holds far more heat than the radiation does; the annotators' analogy is a garden hose, through which water molecules pass quickly while emptying a swimming pool through it takes far longer. The walker is also a convenient fiction, since the energy is absorbed and re-emitted many times on the way out and never travels as one photon.</p>
+</section>
+<section class="panel">
+<h2>The same walk on a lattice</h2>
+<p>The walks on this page move continuously, in any direction and with any length of flight. On a square, triangular, honeycomb or cubic lattice the photon can only hop between neighbouring sites, and the opacity then has to be written into the graph itself, either as conductances on the bonds or as a chance of scattering at each site that leaves the photon's heading otherwise unchanged.</p>
+<p>The lattice is also where the dimension shows most decisively, in whether a walker ever comes home: on the line and the plane it always does, in the cubic ball only a third of the time, and the plane sits once more on the borderline, with Euler's γ in the constant.</p>
+<p><a href="Light%20on%20a%20Lattice.html">Light on a lattice →</a></p>
+</section>
+</div>
+</main>
+<footer>
+<div class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</div>
+<div class="links">Companion to the Olbers and Sierpiński explorers. Source: R. Mitalas and K. R. Sills, On the photon diffusion time scale for the Sun, <a href="https://ui.adsabs.harvard.edu/abs/1992ApJ...401..759M">ApJ 401 (1992) 759</a>, with the Fermat's Library annotations · M. Stix, On the time scale of energy transport in the Sun, Solar Physics 212 (2003) 3–6.</div>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PI = Math.PI, GAMMA = 0.5772156649015329;
+const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const HTAB = [1.0, 1.136574, 1.247349, 1.350831, 1.450347, 1.54732, 1.642515, 1.736395, 1.829265, 1.921337, 2.012764, 2.10366, 2.194113, 2.284192, 2.37395, 2.463432, 2.552674, 2.641705, 2.730551, 2.819232, 2.907767];
+const Hmu = m => { const x = Math.min(1, Math.max(0, m)) * 20, i = Math.min(19, Math.floor(x)); return HTAB[i] + (HTAB[i + 1] - HTAB[i]) * (x - i); };
+
+// ---------- settings ----------
+$("gear").onclick = e => { e.stopPropagation(); $("menu").classList.toggle("open"); };
+document.addEventListener("click", e => { if (!$("menu").contains(e.target)) $("menu").classList.remove("open"); });
+$("lightT").onchange = () => { document.documentElement.dataset.theme = $("lightT").checked ? "light" : "dark"; drawAll(); };
+function seg(id, cb) { const el = $(id); let v = el.querySelector(".on").dataset.v;
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); v = b.dataset.v; cb(); });
+  return () => v; }
+function ctxOf(id) { const c = $(id); const { width, height } = c.getBoundingClientRect(); const d = window.devicePixelRatio || 1;
+  c.width = Math.round(width * d); c.height = Math.round(height * d); const x = c.getContext("2d"); x.scale(d, d); return { ctx: x, w: width, h: height }; }
+
+// ---------- model ----------
+const geo = seg("geo", reset), law = seg("law", reset), src = seg("src", reset);
+const P = () => ({ d: +geo(), RL: +$("RL").value, g: 10 ** +$("grad").value, expo: law() === "exp", source: src() });
+// units: R = 1
+const ellAt = (p, r) => (1 / p.RL) * Math.pow(p.g, Math.min(r, 1));
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * PI * v); }
+function randDir(d) { if (d === 1) return [Math.random() < .5 ? -1 : 1];
+  const v = []; let n = 0; for (let i = 0; i < d; i++) { const x = gauss(); v.push(x); n += x * x; } n = Math.sqrt(n); return v.map(x => x / n); }
+function startPos(p) { const d = p.d; if (p.source === "centre") return new Array(d).fill(0);
+  const a = p.source === "core" ? .25 : 1; const r = a * Math.pow(Math.random(), 1 / d), u = randDir(d); return u.map(x => x * r); }
+// predictions from Fickian diffusion, D = ℓ/(2d) for fixed steps and ℓ/d for exponential paths (c = R = 1),
+// with the absorbing edge moved out by the mean overshoot z0·ℓ(R) of the last step (Milne's extrapolation length)
+const Z0 = { fixed: [0, 0.35, 0.30], exp: [1.0, 0.85, 0.74] };
+function predict(p) {
+  const d = p.d, M = 1200, lawk = p.expo ? "exp" : "fixed";
+  let z0 = Z0[lawk][d - 1]; if (d === 1 && !p.expo && !(p.source === "centre" && p.g === 1)) z0 = 0.5;
+  const Re = 1 + z0 * ellAt(p, 1), dr = Re / M, rm = [], dN = [], dT = []; let inner = 0;
+  for (let i = 0; i < M; i++) { const r = (i + .5) * dr, l = ellAt(p, r), D = l / (p.expo ? d : 2 * d);
+    inner += Math.pow(r, d - 1) / l * dr; rm.push(r); dN.push(inner / (Math.pow(r, d - 1) * D) * dr); dT.push(r / (d * D) * dr); }
+  const N = new Array(M + 1).fill(0), T = new Array(M + 1).fill(0);
+  for (let i = M - 1; i >= 0; i--) { N[i] = N[i + 1] + dN[i]; T[i] = T[i + 1] + dT[i]; }
+  if (p.source === "centre") return { N: N[0], T: T[0] };
+  const a = p.source === "core" ? .25 : 1; let wN = 0, wT = 0, ws = 0;
+  for (let i = 0; i <= M; i++) { const r = i * dr; if (r > a) break; const w = d === 1 ? 1 : Math.pow(r, d - 1); wN += w * N[i]; wT += w * T[i]; ws += w; }
+  return { N: wN / ws, T: wT / ws };
+}
+
+// ---------- simulation state ----------
+let S, running = true;
+function reset() {
+  const p = P(); $("RLv").value = p.RL; $("gradv").value = p.g.toFixed(p.g < 10 ? 2 : 1);
+  S = { p, pred: predict(p), n: 0, sumN: 0, sumT: 0, steps: [], mu: [], exits: [], cur: null, done: [], };
+  newPhoton(); drawAll();
+}
+function newPhoton() { const pos = startPos(S.p); S.cur = { pos, n: 0, path: 0, trace: [pos.slice()] }; }
+// a flight ends after a random optical depth τ (exponential law) or τ = 1 (fixed law), integrated along the path
+function flight(p, pos, v) {
+  const tau = p.expo ? -Math.log(1 - Math.random()) : 1;
+  if (p.g === 1) { const s = tau / p.RL; return { np: pos.map((x, i) => x + v[i] * s), s }; }
+  let q = pos.slice(), acc = 0, s = 0;
+  for (let k = 0; k < 10000; k++) {
+    const l0 = ellAt(p, Math.hypot(...q)), h = 0.2 * l0, mid = q.map((x, i) => x + v[i] * h / 2), dt = h / ellAt(p, Math.hypot(...mid));
+    if (acc + dt >= tau) { const f = (tau - acc) / dt; q = q.map((x, i) => x + v[i] * h * f); s += h * f; break; }
+    acc += dt; q = q.map((x, i) => x + v[i] * h); s += h; if (Math.hypot(...q) >= 1) break;
+  }
+  return { np: q, s };
+}
+function stepPhoton() {
+  const p = S.p, c = S.cur, v = randDir(p.d), fl = flight(p, c.pos, v), np = fl.np, s = fl.s; c.n++;
+  const nr = Math.hypot(...np);
+  if (nr >= 1) { // exit point on the surface
+    let b = 0, cc = -1; for (let i = 0; i < p.d; i++) { b += c.pos[i] * v[i]; cc += c.pos[i] * c.pos[i]; }
+    const t = -b + Math.sqrt(b * b - cc); const ex = c.pos.map((x, i) => x + v[i] * t);
+    let mu = 0; for (let i = 0; i < p.d; i++) mu += v[i] * ex[i];
+    c.path += t; c.trace.push(ex);
+    S.n++; S.sumN += c.n; S.sumT += c.path; S.steps.push(c.n); S.mu.push(mu); S.exits.push(ex);
+    if (S.exits.length > 3000) S.exits.shift();
+    S.done.push(c.trace); if (S.done.length > 3) S.done.shift();
+    newPhoton(); return;
+  }
+  c.path += s; c.pos = np; if (c.trace.length < 20000) c.trace.push(np.slice());
+}
+function frame() {
+  if (running) { const B = Math.floor(10 ** +$("speed").value); for (let i = 0; i < B; i++) stepPhoton(); drawAll(); }
+  requestAnimationFrame(frame);
+}
+
+// ---------- drawing ----------
+function project(pt, d) { return d === 3 ? [pt[0] + .18 * pt[2], pt[1] + .1 * pt[2]] : d === 2 ? [pt[0], pt[1]] : [pt[0], 0]; }
+function drawWalk() {
+  const { ctx, w, h } = ctxOf("walk"), p = S.p, d = p.d;
+  if (d === 1) { // space-time picture: position across, steps down
+    const x0 = w / 2, sc = (w / 2 - 30), top = 24, bot = h - 24;
+    ctx.strokeStyle = col("--edge"); ctx.beginPath(); ctx.moveTo(x0 - sc, top); ctx.lineTo(x0 - sc, bot); ctx.moveTo(x0 + sc, top); ctx.lineTo(x0 + sc, bot); ctx.stroke();
+    ctx.fillStyle = col("--muted"); ctx.font = "12px system-ui"; ctx.textAlign = "center"; ctx.fillText("−R", x0 - sc, 14); ctx.fillText("+R", x0 + sc, 14); ctx.fillText("steps run downwards", x0, h - 6);
+    const traces = S.done.concat([S.cur.trace]); const maxN = Math.max(...traces.map(t => t.length), 10);
+    traces.forEach((t, k) => { ctx.strokeStyle = k === traces.length - 1 ? col("--teal") : col("--violet"); ctx.globalAlpha = k === traces.length - 1 ? 1 : .45; ctx.lineWidth = 1.2; ctx.beginPath();
+      t.forEach((pt, i) => { const X = x0 + pt[0] * sc, Y = top + (bot - top) * i / maxN; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.stroke(); });
+    ctx.globalAlpha = 1; return;
+  }
+  const cx = w / 2, cy = h / 2, sc = Math.min(w, h) / 2 - 18;
+  ctx.fillStyle = col("--mist"); ctx.beginPath(); ctx.arc(cx, cy, sc, 0, 2 * PI); ctx.fill();
+  ctx.strokeStyle = col("--gold"); ctx.lineWidth = 1.6; ctx.beginPath(); ctx.arc(cx, cy, sc, 0, 2 * PI); ctx.stroke();
+  if (d === 3) { ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.ellipse(cx, cy, sc, sc * .27, 0, PI, 2 * PI); ctx.stroke(); ctx.setLineDash([]); ctx.beginPath(); ctx.ellipse(cx, cy, sc, sc * .27, 0, 0, PI); ctx.stroke(); }
+  if (p.source !== "centre") { ctx.strokeStyle = col("--rose"); ctx.setLineDash([3, 4]); ctx.beginPath(); ctx.arc(cx, cy, sc * (p.source === "core" ? .25 : 1), 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]); }
+  // exit marks
+  ctx.fillStyle = col("--gold"); ctx.globalAlpha = .55;
+  for (const e of S.exits) { const [X, Y] = d === 3 ? [e[0], e[1]] : e; if (d === 3 && e[2] < 0) continue; ctx.beginPath(); ctx.arc(cx + X * sc, cy - Y * sc, 1.6, 0, 2 * PI); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  const traces = S.done.concat([S.cur.trace]);
+  traces.forEach((t, k) => { const last = k === traces.length - 1; ctx.strokeStyle = last ? col("--teal") : col("--violet"); ctx.globalAlpha = last ? .95 : .35; ctx.lineWidth = last ? 1.1 : .8; ctx.beginPath();
+    const stride = Math.max(1, Math.floor(t.length / 4000));
+    for (let i = 0; i < t.length; i += stride) { const [X, Y] = project(t[i], d); i ? ctx.lineTo(cx + X * sc, cy - Y * sc) : ctx.moveTo(cx + X * sc, cy - Y * sc); }
+    ctx.stroke(); });
+  ctx.globalAlpha = 1; ctx.fillStyle = col("--ink"); ctx.beginPath(); ctx.arc(cx, cy, 3, 0, 2 * PI); ctx.fill();
+  ctx.font = "12px system-ui"; ctx.fillStyle = col("--muted"); ctx.textAlign = "left";
+  ctx.fillText(d === 3 ? "ball seen from an angle; gold dots: exits on the near side" : "gold dots: where photons crossed the surface", 8, h - 8);
+}
+function drawHist() {
+  const { ctx, w, h } = ctxOf("hist"), L = 40, B = 26, T = 8, bins = 30, top = 3;
+  const cnt = new Array(bins).fill(0); for (const n of S.steps) { const x = n / S.pred.N; const i = Math.floor(x / top * bins); if (i < bins) cnt[i]++; }
+  const mx = Math.max(...cnt, 1), bw = (w - L - 8) / bins;
+  ctx.strokeStyle = col("--edge"); ctx.fillStyle = col("--muted"); ctx.font = "11px system-ui"; ctx.textAlign = "center";
+  for (let v = 0; v <= top; v += .5) { const X = L + v / top * (w - L - 8); ctx.beginPath(); ctx.moveTo(X, T); ctx.lineTo(X, h - B); ctx.stroke(); ctx.fillText(v, X, h - B + 14); }
+  ctx.fillText("steps ÷ predicted mean", (L + w) / 2, h - 2);
+  ctx.fillStyle = col("--teal"); cnt.forEach((c, i) => { const hh = (h - B - T) * c / mx; ctx.fillRect(L + i * bw + 1, h - B - hh, bw - 2, hh); });
+  const X1 = L + 1 / top * (w - L - 8); ctx.strokeStyle = col("--gold"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X1, T); ctx.lineTo(X1, h - B); ctx.stroke();
+}
+function drawLimb() {
+  const { ctx, w, h } = ctxOf("limb"), L = 40, B = 26, T = 8, d = S.p.d, bins = 10;
+  ctx.font = "11px system-ui";
+  if (d === 1) { ctx.fillStyle = col("--muted"); ctx.textAlign = "center"; ctx.fillText("On a line every photon leaves straight out, μ = 1.", w / 2, h / 2); $("limbNote").textContent = ""; return; }
+  const cnt = new Array(bins).fill(0); for (const m of S.mu) { const i = Math.min(bins - 1, Math.floor(m * bins)); if (i >= 0) cnt[i]++; }
+  const I = cnt.map((c, i) => { const m = (i + .5) / bins, jac = d === 3 ? m : m / Math.sqrt(1 - m * m); return c / jac; });
+  const norm = I[bins - 1] || 1, Ir = I.map(v => v / norm);
+  const px = m => L + m * (w - L - 8), py = v => h - B - v / 1.3 * (h - B - T);
+  ctx.strokeStyle = col("--edge"); ctx.fillStyle = col("--muted"); ctx.textAlign = "center";
+  for (let m = 0; m <= 1.001; m += .2) { ctx.beginPath(); ctx.moveTo(px(m), T); ctx.lineTo(px(m), h - B); ctx.stroke(); ctx.fillText(m.toFixed(1), px(m), h - B + 14); }
+  ctx.textAlign = "right"; for (let v = 0; v <= 1.2; v += .4) { ctx.beginPath(); ctx.moveTo(L, py(v)); ctx.lineTo(w - 8, py(v)); ctx.stroke(); ctx.fillText(v.toFixed(1), L - 4, py(v) + 4); }
+  ctx.textAlign = "center"; ctx.fillText("μ = cos θ  (0 at the limb, 1 straight out)", (L + w) / 2, h - 2);
+  const curve = (f, c) => { ctx.strokeStyle = col(c); ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i <= 50; i++) { const m = i / 50; i ? ctx.lineTo(px(m), py(f(m))) : ctx.moveTo(px(m), py(f(m))); } ctx.stroke(); };
+  curve(m => Hmu(m) / HTAB[20], "--gold"); curve(m => (1 + 1.5 * m) / 2.5, "--violet");
+  ctx.fillStyle = col("--teal"); if (S.n > 20) Ir.forEach((v, i) => { const m = (i + .5) / bins; ctx.beginPath(); ctx.arc(px(m), py(v), 4, 0, 2 * PI); ctx.fill(); });
+  $("limbNote").textContent = d === 3
+    ? (S.p.expo ? "The exact curve belongs to exponential free paths in a deep, flat atmosphere, so the dots settle onto it as R/ℓ grows; at the limb the exact ratio is 1/2.9078 = 0.344 and Eddington's is 0.4." : "Switch to exponential free paths to compare with the exact curve, which assumes them; fixed steps darken the limb a little differently.")
+    : "In a disc the light escapes through a circle in the plane, and the curves drawn are the sphere's, for comparison.";
+}
+const fmt = v => v >= 1e4 ? v.toExponential(2) : v.toPrecision(4);
+function drawStats() {
+  const ls = ellAt(S.p, 1); $("warn").textContent = ls > 0.2 ? "With ℓ at the surface " + (ls).toFixed(2) + " R, the outer layers are too thin for diffusion theory, so expect the prediction to drift." : "";
+  $("sN").textContent = S.n.toLocaleString();
+  if (S.n) { const mN = S.sumN / S.n, mT = S.sumT / S.n;
+    $("sSteps").textContent = fmt(mN); $("sTime").textContent = fmt(mT); $("sRatio").textContent = (mN / S.pred.N).toFixed(3); }
+  else { $("sSteps").textContent = $("sTime").textContent = $("sRatio").textContent = "–"; }
+  $("sStepsT").textContent = "predicted " + fmt(S.pred.N); $("sTimeT").textContent = "predicted " + fmt(S.pred.T);
+}
+function drawAll() { drawWalk(); drawHist(); drawLimb(); drawStats(); }
+
+for (const id of ["RL", "grad"]) $(id).addEventListener("input", reset);
+$("speed").oninput = () => $("speedv").value = Math.round(10 ** +$("speed").value).toLocaleString();
+$("run").onclick = () => { running = !running; $("run").textContent = running ? "⏸ Pause" : "▶ Run"; };
+$("reset").onclick = reset;
+
+// ---------- the Sun ----------
+const Rsun = 6.957e10, c = 2.998e10, yr = 3.156e7;
+function drawSun() {
+  const l = 10 ** +$("ell").value; $("ellv").value = l < 0.1 ? (l * 10).toPrecision(2) + " mm" : l.toPrecision(2) + " cm";
+  const yrs = s => { const y = s / yr; return y >= 1 ? (y >= 1e4 ? y.toExponential(2) : y.toPrecision(3)) + " years" : (s / 86400).toPrecision(3) + " days"; };
+  const tMS = 3 * Rsun * Rsun / (l * c), tF = Rsun * Rsun / (l * c), tE = Rsun * Rsun / (2 * l * c);
+  const rows = [["light crossing R/c (and the neutrinos)", (Rsun / c).toFixed(2) + " s"],
+    ["Mitalas and Sills' formula 3R²/(ℓ̄c)", yrs(tMS)],
+    ["fixed steps, R²/(ℓ̄c)", yrs(tF)],
+    ["exponential free paths, R²/(2ℓ̄c)", yrs(tE)],
+    ["steps with one average ℓ̄, R²/(2ℓ̄²); the true count is larger, set by the short paths near the centre", (Rsun * Rsun / (2 * l * l)).toExponential(2)],
+    ["average outward speed on their formula, 0.75R/t", (0.75 * Rsun / tMS).toPrecision(2) + " cm/s"],
+    ["published: ℓ̄ = 0.090 cm", "1.7 × 10⁵ years, 1.0 × 10²⁵ steps"],
+    ["textbook ℓ = 0.5–1 cm (as they report it)", "3 × 10³ – 3 × 10⁴ years"],
+    ["Kelvin–Helmholtz time (Stix 2003)", "≈ 3 × 10⁷ years"]];
+  $("sun").innerHTML = rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td></tr>").join("");
+}
+$("ell").oninput = drawSun;
+
+
+
+window.addEventListener("resize", () => { drawAll(); });
+$("speed").oninput(); reset(); drawSun(); requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>

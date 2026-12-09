@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Light on a lattice | Random walks on graphs, from the disc to the ball</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#182438;--edge:#354760;--ink:#f4f7fb;--muted:#b5c3d5;--teal:#70e0cb;--gold:#ffce83;--violet:#c3a6ff;--rose:#ff9b8a;--btn:#233551;--btnh:#304866;--btnedge:#5a6f88;--mist:rgba(112,224,203,.10);--dot:#55677f;--bond:rgba(181,195,213,.28)}
+[data-theme=light]{color-scheme:light;--bg:#fbfaf7;--panel:#ffffff;--edge:#d6dee6;--ink:#16202b;--muted:#5a6878;--teal:#00838c;--gold:#b8761b;--violet:#6b4c9a;--rose:#c2412d;--btn:#eef3f6;--btnh:#e1eaf0;--btnedge:#b9c7d3;--mist:rgba(0,131,140,.08);--dot:#b9c4ce;--bond:rgba(90,104,120,.25)}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:42px 24px 60px}h1,h2,h3,p{margin:0 0 .72em}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.05;letter-spacing:-.045em;max-width:18ch}h2{font-size:1.4rem;line-height:1.2}
+.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+header{padding-bottom:23px;border-bottom:1px solid var(--edge);margin-bottom:24px;position:relative}header p{max-width:84ch}
+.settings{position:absolute;right:0;top:0}.menu{display:none;position:absolute;right:0;top:42px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;min-width:190px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)}.menu.open{display:block}.menu label{display:flex;gap:8px;align-items:center;cursor:pointer}
+a{color:var(--teal)}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:18px}
+.sim{display:grid;grid-template-columns:minmax(280px,1fr) minmax(0,1.9fr);gap:16px;margin-bottom:18px}
+canvas{display:block;width:100%}.muted,small{color:var(--muted)}
+label.slider{display:flex;justify-content:space-between;gap:8px;font-weight:650;margin-bottom:2px}output{color:var(--teal);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:4px 0 12px;accent-color:var(--teal)}
+button{font:inherit;font-size:.86rem;background:var(--btn);color:var(--ink);border:1px solid var(--btnedge);border-radius:8px;padding:6px 10px;cursor:pointer}button:hover{background:var(--btnh)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--btnedge);border-radius:8px;overflow:hidden;margin:0 0 12px}.seg button{border:none;border-radius:0}.seg button.on{background:var(--teal);color:var(--bg)}
+.lab{font-weight:650;margin:2px 0 4px;display:block}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:12px 0}.stat{padding:9px 11px;border:1px solid var(--edge);border-radius:9px}.stat strong{display:block;font-size:1.15rem;font-variant-numeric:tabular-nums}.stat small{display:block}
+.box{background:var(--mist);border-left:3px solid var(--gold);border-radius:8px;padding:12px 14px;margin:10px 0}
+.math{font-family:Georgia,serif;font-size:1.06rem;line-height:1.7}
+.inset{font-size:.92rem;color:var(--muted);min-height:1.5em}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{text-align:left;padding:5px;border-bottom:1px solid var(--edge)}td+td{text-align:right;font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0;font-size:.9rem;color:var(--muted)}.legend span{display:inline-flex;align-items:center;gap:6px}.legend i{display:inline-block;width:14px;height:3px;border-radius:2px}
+footer{background:#0b1622;color:#c9d3dc;padding:22px 28px;border-top:3px solid #b8892b}footer .stamp{font:13px/1.5 Georgia,serif;letter-spacing:.04em;color:#d9b25f}footer a{color:#9cc3e6}footer .links{font-size:13px;margin-top:6px}
+@media(max-width:900px){.two,.sim{grid-template-columns:1fr}.stats{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">McMurmerings · random walks on graphs, from the disc to the ball</div>
+<h1>Light on a lattice</h1>
+<p>A lattice is a graph: its sites are vertices, its bonds are edges, and a photon hopping from site to site is a Markov chain on that graph. Put the chain inside a disc or a ball, make every site outside absorbing, and the walk becomes light finding its way out of a body built from a square, triangular, honeycomb or cubic lattice. The opacity of the material then has to be written into the graph itself.</p>
+<div class="settings"><button id="gear" aria-haspopup="true">⚙ Settings</button><div class="menu" id="menu"><label><input type="checkbox" id="lightT"> Light mode</label></div></div>
+</header>
+
+<div class="two">
+<section class="panel">
+<h2>What the lattice changes, and what it does not</h2>
+<p>All four lattices have nearest neighbours at distance <i>a</i> and choose among them evenly, so a single hop has mean square length <i>a</i><sup>2</sup> on every one of them, and after <i>N</i> hops ⟨<i>r</i><sup>2</sup>⟩ = <i>Na</i><sup>2</sup>. Escape from the centre of a disc or ball of radius <i>R</i> therefore takes about (<i>R</i>/<i>a</i>)<sup>2</sup> hops whatever the lattice and whatever the dimension; the exact answers below come to within a per cent of it by <i>R</i> = 80.</p>
+<p>The lattice shows itself in four other places: in the staircase rim that stands in for the circle, in a thin boundary layer one hop deep, in the directions along which light can leave, and in whether a walker ever comes home. The last of these has an electrical form, because a lattice of unit resistors conducts badly to infinity exactly when its random walk keeps returning, and the resistance from the centre to the rim grows like a logarithm in the plane, with Euler's γ in its constant, and stays finite in the cubic ball.</p>
+</section>
+<section class="panel">
+<h2>Two ways to give a lattice an opacity</h2>
+<p><b>A · Conductances on an undirected graph.</b> Give each bond a conductance proportional to the local diffusion coefficient, which is proportional to the mean free path ℓ at the bond's midpoint. The walker hops along a bond with probability proportional to its conductance and waits a time inversely proportional to their total. Where ℓ grows outward the outward bonds conduct better, so a step out is more likely than a step in, but the bias is fixed by the gradient of ℓ and comes paired with a faster clock.</p>
+<p><b>B · A directed line graph.</b> Let the state be a directed bond, the site together with the heading. At each site the photon scatters with probability <i>q</i> = <i>a</i>/ℓ into a random bond, and otherwise carries straight on, so it remembers its direction between scatterings, as a real photon does, and can stream freely through thin outer layers.</p>
+<div class="box">Both constructions keep a uniform bath of radiation uniform: the conductances are symmetric, and the transitions between directed bonds form a doubly stochastic matrix. Out-versus-in probabilities that break this rule describe a drift, such as a wind or convection carrying the gas, and no longer describe an opacity.</div>
+</section>
+</div>
+
+<div class="sim">
+<section class="panel">
+<h2>Set the lattice</h2>
+<span class="lab">Lattice</span><div class="seg" id="latSeg"><button data-v="sq" class="on">square</button><button data-v="tri">triangular</button><button data-v="hon">honeycomb</button><button data-v="cub">cubic</button></div>
+<span class="lab">Opacity model</span><div class="seg" id="modSeg"><button data-v="A" class="on">A · conductances</button><button data-v="B">B · directed bonds</button></div>
+<span class="lab">Where the light is made</span><div class="seg" id="srcSeg"><button data-v="centre" class="on">centre</button><button data-v="uniform">everywhere</button></div>
+<label class="slider" for="R"><span>Radius in lattice spacings, R/a</span><output id="Rv"></output></label>
+<input id="R" type="range" min="4" max="40" step="1" value="14">
+<label class="slider" for="ell"><span>Mean free path at the centre, ℓ/a</span><output id="ellv"></output></label>
+<input id="ell" type="range" min="-0.6" max="1" step="0.01" value="0">
+<label class="slider" for="grad"><span>Opacity gradient, ℓ<sub>surface</sub>/ℓ<sub>centre</sub></span><output id="gradv"></output></label>
+<input id="grad" type="range" min="0" max="1.3" step="0.01" value="0">
+<label class="slider" for="speed"><span>Speed, hops per frame</span><output id="speedv"></output></label>
+<input id="speed" type="range" min="0" max="4.5" step="0.1" value="2.5">
+<div class="row"><button id="run">⏸ Pause</button><button id="reset">Reset</button></div>
+<p class="muted" style="font-size:.9rem" id="modelNote"></p>
+</section>
+<section class="panel">
+<h2>The walk on the graph</h2>
+<canvas id="walk" style="height:440px"></canvas>
+<p class="inset" id="inset"></p>
+<div class="stats">
+<div class="stat"><span>escaped</span><strong id="sN">0</strong></div>
+<div class="stat"><span>mean hops</span><strong style="color:var(--teal)" id="sH">–</strong><small id="sHp"></small></div>
+<div class="stat"><span>mean time, in a/c</span><strong style="color:var(--gold)" id="sT">–</strong><small id="sTp"></small></div>
+<div class="stat"><span id="sXl">exact, Kirchhoff</span><strong id="sX">–</strong><small id="sXs"></small></div>
+</div>
+</section>
+</div>
+
+<div class="two">
+<section class="panel">
+<h2>The exact answer, site by site</h2>
+<p class="muted">For model A the mean escape time from every site solves a discrete Poisson equation on the graph, Σ<sub><i>j</i></sub> <i>w</i><sub><i>ij</i></sub>(<i>T</i><sub><i>j</i></sub> − <i>T</i><sub><i>i</i></sub>) = −1 with <i>T</i> = 0 outside, which is Kirchhoff's law with a unit current drawn from every site. The map shades each site by its escape time; the cubic lattice shows its central slice.</p>
+<canvas id="heat" style="height:300px"></canvas>
+<canvas id="radial" style="height:200px"></canvas>
+<p class="muted" style="font-size:.9rem">Dots: exact escape time against distance from the centre. Line: continuum diffusion with the same mean free path, whose edge sits a fraction of a spacing beyond the last row of sites.</p>
+</section>
+<section class="panel">
+<h2>Resistance to the rim, and coming home</h2>
+<p>Replace every bond by a unit resistor, earth every site outside the radius, and feed a unit current in at the centre: the voltage there is the resistance to the rim. A walker that starts at the centre comes back before escaping with a probability set by the same number, so a resistance that grows without limit means a walker that always comes home (Doyle and Snell).</p>
+<canvas id="res" style="height:240px"></canvas>
+<table id="resTab"></table>
+<p class="muted" style="font-size:.9rem;margin-top:8px">The plane's constants come from the lattice's potential kernel: (1/2π)(ln <i>R</i> + γ + <sup>3</sup>⁄<sub>2</sub> ln 2) for the square lattice and (1/(2π√3))(ln <i>R</i> + γ + ln 2√3) for the triangular one, which the computed values approach as <i>R</i> grows; the honeycomb's constant is shown as computed. The cubic resistance tends to Watson's integral divided by six, 1.51639/6 = 0.25273, and a walker returns with probability 1 − 1/1.51639 = 0.3405 (Pólya).</p>
+</section>
+</div>
+<div class="two">
+<section class="panel">
+<h2>A flat surface: Catalan and Motzkin</h2>
+<p>Near the surface of a large body the rim is nearly flat, so take a surface lying along a lattice row, start a photon in the top row of sites, and follow only its depth. On the square lattice each hop moves it up with weight 1, along the row with weight 2 and down with weight 1, and the depth paths that return to the top row without ever crossing the surface are counted by the Catalan numbers <i>C</i><sub><i>n</i>+1</sub> = 1, 2, 5, 14, 42, …, the ballot triangle's reflection argument in disguise. On the triangular lattice up, along and down are equally likely, two directions each, and the count is 2<sup><i>n</i></sup> times the Motzkin numbers 1, 1, 2, 4, 9, 21, …. The photon escapes at hop <i>n</i> + 1 by stepping up from the top row, so</p>
+<div class="box math">square: P(escape at hop <i>N</i>) = <i>C</i><sub><i>N</i></sub>/4<sup><i>N</i></sup>; &nbsp; triangular: P = <i>M</i><sub><i>N</i>−1</sub>/3<sup><i>N</i></sup>; &nbsp; cubic: the Motzkin walk with flat weight 4, divided by 6<sup><i>N</i></sup></div>
+<span class="lab">Lattice under the surface</span><div class="seg" id="surfSeg"><button data-v="sq" class="on">square</button><button data-v="tri">triangular</button><button data-v="cub">cubic</button></div>
+<canvas id="surf" style="height:170px"></canvas>
+<canvas id="surfHist" style="height:210px"></canvas>
+<div class="legend"><span><i style="background:var(--teal)"></i>simulated walks on the lattice</span><span><i style="background:var(--gold)"></i>exact, from the path counts</span></div>
+<table id="surfTab"></table>
+<p class="muted" style="font-size:.9rem;margin-top:8px" id="surfNote">Every photon escapes eventually, because a walk in one dimension always returns, but the chance of still being inside after <i>N</i> hops falls only as <i>N</i><sup>−1/2</sup>, so the average escape time from a flat surface of unlimited depth is infinite. A finite body cuts the tail off, which is why the disc and the ball have finite averages.</p>
+</section>
+<section class="panel">
+<h2>Where <i>n</i> hops can reach: Delannoy</h2>
+<p>A walk of <i>n</i> hops can only reach sites within graph distance <i>n</i>. On the square and cubic lattices that set is a diamond or an octahedron, and its size is the Delannoy number <i>D</i>(<i>d</i>, <i>n</i>): row 2 of the Delannoy triangle, 1, 5, 13, 25, 41, …, for the square lattice and row 3, 1, 7, 25, 63, 129, …, for the cubic one, so each row of the triangle is a dimension and each column a number of hops. The triangular lattice reaches a hexagon of 3<i>n</i><sup>2</sup> + 3<i>n</i> + 1 sites and the honeycomb (3<i>n</i><sup>2</sup> + 3<i>n</i> + 2)/2.</p>
+<canvas id="reach" style="height:340px"></canvas>
+<label class="slider" for="hopN"><span>Hops <i>n</i></span><output id="hopNv"></output></label>
+<input id="hopN" type="range" min="0" max="40" step="1" value="6">
+<table id="reachTab"></table>
+<p class="muted" style="font-size:.9rem;margin-top:8px">The graph distance sets the earliest possible escape, and it depends on direction: along a lattice axis the rim is about <i>R</i> hops away, while across the lattice it is further, because the walk must zigzag. The simulated walks above can never escape sooner, and the free-streaming photons of model B, which run along the lattice's own directions, spread as this shape rather than as a circle.</p>
+</section>
+</div>
+<section class="panel" style="margin-top:0">
+<h2>Coming home: the plane on the borderline</h2>
+<p>On a lattice, a walker is back at its start after 2<i>n</i> steps with probability falling as <i>n</i><sup>−<i>d</i>/2</sup>, so the expected number of visits home is a sum of <i>n</i><sup>−<i>d</i>/2</sup>, the same rule that decided whether the lamps of the Olbers and Sierpiński pages added up. On the line the visits grow like √<i>n</i>, and in the cubic ball they stay finite, 1.5164…, so a walker comes back with probability 0.3405… and two thirds escape for good (Pólya). The square plane sits exactly on the borderline: the chance of being home after 2<i>n</i> steps is about 1/(π<i>n</i>), a harmonic series, so the visits grow like a logarithm, and what remains once the logarithm is taken away is (γ + 4 ln 2)/π, with Euler's γ in it once more.</p>
+<canvas id="polya" style="height:230px"></canvas>
+<div class="legend"><span><i style="background:var(--violet)"></i>line</span><span><i style="background:var(--teal)"></i>square plane</span><span><i style="background:var(--gold)"></i>cubic lattice</span></div>
+<label class="slider" for="pn"><span>Steps 2<i>n</i></span><output id="pnv"></output></label>
+<input id="pn" type="range" min="1" max="6" step="0.01" value="4">
+<table id="ptab"></table>
+<p class="muted" style="font-size:.9rem;margin-top:8px">The plane's return probabilities have a generating function (2/π) <i>K</i>, Gauss's complete elliptic integral, which the arithmetic–geometric mean computes and which at modulus 1/√2 equals ϖ/√2, the lemniscate constant divided by √2. The cubic total is Watson's integral, √6 Γ(1/24) Γ(5/24) Γ(7/24) Γ(11/24)/(32π<sup>3</sup>).</p>
+</section>
+</main>
+<footer>
+<div class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</div>
+<div class="links">Companion to <i>How does light get out of a star?</i> and the Olbers and Sierpiński explorers. P. G. Doyle and J. L. Snell, <i>Random Walks and Electric Networks</i> (1984); R. Mitalas and K. R. Sills, <a href="https://ui.adsabs.harvard.edu/abs/1992ApJ...401..759M">ApJ 401 (1992) 759</a>.</div>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const PI = Math.PI, S3 = Math.sqrt(3), GAMMA = 0.5772156649015329;
+const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+$("gear").onclick = e => { e.stopPropagation(); $("menu").classList.toggle("open"); };
+document.addEventListener("click", e => { if (!$("menu").contains(e.target)) $("menu").classList.remove("open"); });
+$("lightT").onchange = () => { document.documentElement.dataset.theme = $("lightT").checked ? "light" : "dark"; rebuild(false); drawPolya(); };
+function seg(id, cb) { const el = $(id); let v = el.querySelector(".on").dataset.v;
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x === b)); v = b.dataset.v; cb(); });
+  return () => v; }
+function ctxOf(id) { const c = $(id); const { width, height } = c.getBoundingClientRect(); const d = window.devicePixelRatio || 1;
+  c.width = Math.round(width * d); c.height = Math.round(height * d); const x = c.getContext("2d"); x.scale(d, d); return { ctx: x, w: width, h: height, dpr: d }; }
+
+// ---------------- lattices (nearest-neighbour distance 1) ----------------
+const HA = [90, 210, 330].map(t => t * PI / 180), HB = [270, 30, 150].map(t => t * PI / 180);
+const LAT = {
+  sq: { d: 2, z: 4, sigma: 1, origin: [0, 0], dirs: [[1, 0], [0, 1], [-1, 0], [0, -1]],
+        pos: s => [s[0], s[1], 0], nbr: (s, k) => [s[0] + LAT.sq.dirs[k][0], s[1] + LAT.sq.dirs[k][1]], cont: (s, k) => k },
+  tri: { d: 2, z: 6, sigma: S3, origin: [0, 0], dirs: [[1, 0], [1, 1], [0, 1], [-1, 0], [-1, -1], [0, -1]],
+        pos: s => [s[0] - .5 * s[1], s[1] * S3 / 2, 0], nbr: (s, k) => [s[0] + LAT.tri.dirs[k][0], s[1] + LAT.tri.dirs[k][1]], cont: (s, k) => k },
+  hon: { d: 2, z: 3, sigma: 1 / S3, origin: [0, 0, 0],
+        pos: s => [s[0] * S3 + s[1] * S3 / 2, 1.5 * s[1] + (s[2] ? 1 : 0), 0],
+        nbr: (s, k) => s[2] === 0 ? [[s[0], s[1], 1], [s[0], s[1] - 1, 1], [s[0] + 1, s[1] - 1, 1]][k] : [[s[0], s[1], 0], [s[0], s[1] + 1, 0], [s[0] - 1, s[1] + 1, 0]][k] },
+  cub: { d: 3, z: 6, sigma: 1, origin: [0, 0, 0], dirs: [[1, 0, 0], [0, 1, 0], [0, 0, 1], [-1, 0, 0], [0, -1, 0], [0, 0, -1]],
+        pos: s => [s[0], s[1], s[2]], nbr: (s, k) => s.map((x, i) => x + LAT.cub.dirs[k][i]), cont: (s, k) => k }
+};
+const rOf = (L, s) => { const p = L.pos(s); return Math.hypot(p[0], p[1], p[2]); };
+const keyOf = s => s.join(",");
+function sitesInside(L, R) {
+  const out = [], M = Math.ceil(R * 1.25) + 2;
+  if (L === LAT.hon) { for (let a = -2 * M; a <= 2 * M; a++) for (let b = -M; b <= M; b++) for (let c = 0; c < 2; c++) { const s = [a, b, c]; if (rOf(L, s) <= R + 1e-9) out.push(s); } }
+  else if (L.d === 3) { for (let a = -M; a <= M; a++) for (let b = -M; b <= M; b++) for (let c = -M; c <= M; c++) { const s = [a, b, c]; if (rOf(L, s) <= R + 1e-9) out.push(s); } }
+  else { for (let a = -M; a <= M; a++) for (let b = -M; b <= M; b++) { const s = [a, b]; if (rOf(L, s) <= R + 1e-9) out.push(s); } }
+  return out;
+}
+
+// ---------------- state ----------------
+const latSel = seg("latSeg", () => rebuild(true)), modSel = seg("modSeg", () => rebuild(true)), srcSel = seg("srcSeg", () => rebuild(true));
+let G, S, running = true;
+const ellC = () => 10 ** +$("ell").value, gradG = () => 10 ** +$("grad").value;
+function ellAt(r) { return G.ellc * Math.pow(G.g, Math.min(r / G.R, 1)); }
+function qAt(r) { return Math.min(1, 1 / ellAt(r)); }
+
+function rebuild(resetWalk) {
+  const L = LAT[latSel()];
+  $("R").max = L.d === 3 ? 16 : 40; if (+$("R").value > +$("R").max) $("R").value = $("R").max;
+  if (modSel() === "B" && +$("ell").value < 0) $("ell").value = 0;
+  $("ell").min = modSel() === "B" ? 0 : -0.6;
+  const R = +$("R").value;
+  G = { L, R, model: modSel(), src: srcSel(), ellc: ellC(), g: gradG() };
+  $("Rv").value = R; $("ellv").value = G.ellc.toFixed(2); $("gradv").value = G.g.toFixed(G.g < 10 ? 2 : 1);
+  G.sites = sitesInside(L, R); G.index = new Map(G.sites.map((s, i) => [keyOf(s), i]));
+  $("modelNote").innerHTML = G.model === "A"
+    ? "Model A: each bond's conductance is proportional to ℓ at its midpoint, the hop is chosen in proportion and the wait at a site is <i>z</i>/Σℓ in units of <i>a</i>/<i>c</i>, so a lattice with ℓ = <i>a</i> everywhere hops once per <i>a</i>/<i>c</i>. Here a hop is a step of the discretised diffusion, and becomes a scattering only when ℓ = <i>a</i>."
+    : "Model B: every hop takes <i>a</i>/<i>c</i>; at each site the photon scatters with probability <i>q</i> = <i>a</i>/ℓ and otherwise keeps its heading. The honeycomb has no straight line through a site, so an unscattered photon there turns left and right alternately and runs along a zigzag chain.";
+  solveExact(); drawLattice(); drawResistance(); buildBFS(); drawReach();
+  if (resetWalk) resetSim(); else { drawWalk(); drawHeat(); drawRadial(); }
+}
+// ---------------- model A transition data at a site ----------------
+function bondsA(s) {
+  const L = G.L, p = L.pos(s), out = [];
+  for (let k = 0; k < L.z; k++) { const t = L.nbr(s, k), pt = L.pos(t), mid = Math.hypot((p[0] + pt[0]) / 2, (p[1] + pt[1]) / 2, (p[2] + pt[2]) / 2);
+    out.push({ t, w: ellAt(mid), r: Math.hypot(pt[0], pt[1], pt[2]) }); }
+  return out;
+}
+// ---------------- exact solution for model A (conjugate gradients) ----------------
+function cg(n, diag, nb, w, z, b) {
+  const x = new Float64Array(n), r = Float64Array.from(b), p = Float64Array.from(b), Ap = new Float64Array(n);
+  let rr = 0; for (let i = 0; i < n; i++) rr += r[i] * r[i]; const tol = rr * 1e-22;
+  for (let it = 0; it < 8000 && rr > tol; it++) {
+    for (let i = 0; i < n; i++) { let s = diag[i] * p[i]; for (let k = 0; k < z; k++) { const j = nb[i * z + k]; if (j >= 0) s -= w[i * z + k] * p[j]; } Ap[i] = s; }
+    let pAp = 0; for (let i = 0; i < n; i++) pAp += p[i] * Ap[i]; const al = rr / pAp; let rn = 0;
+    for (let i = 0; i < n; i++) { x[i] += al * p[i]; r[i] -= al * Ap[i]; rn += r[i] * r[i]; }
+    const be = rn / rr; rr = rn; for (let i = 0; i < n; i++) p[i] = r[i] + be * p[i];
+  }
+  return x;
+}
+function system(L, sites, index, weightFn) {
+  const n = sites.length, z = L.z, nb = new Int32Array(n * z), w = new Float64Array(n * z), diag = new Float64Array(n);
+  sites.forEach((s, i) => { const p = L.pos(s);
+    for (let k = 0; k < z; k++) { const t = L.nbr(s, k), j = index.has(keyOf(t)) ? index.get(keyOf(t)) : -1, pt = L.pos(t);
+      const ww = weightFn(Math.hypot((p[0] + pt[0]) / 2, (p[1] + pt[1]) / 2, (p[2] + pt[2]) / 2)); nb[i * z + k] = j; w[i * z + k] = ww; diag[i] += ww; } });
+  return { n, z, nb, w, diag };
+}
+function solveExact() {
+  const L = G.L, sys = system(L, G.sites, G.index, m => ellAt(m) / L.z);
+  const T = cg(sys.n, sys.diag, sys.nb, sys.w, sys.z, new Float64Array(sys.n).fill(1));
+  const Hh = cg(sys.n, sys.diag, sys.nb, sys.w, sys.z, sys.diag);
+  G.T = T; G.H = Hh; G.o = G.index.get(keyOf(L.origin));
+  const avg = a => a.reduce((x, y) => x + y, 0) / a.length;
+  G.exactT = G.src === "centre" ? T[G.o] : avg(T); G.exactH = G.src === "centre" ? Hh[G.o] : avg(Hh);
+  G.cont = continuum();
+}
+// continuum diffusion estimate (units a = c = 1); D = ℓ/(2d) for model A, ℓ·f(q)/(2d) for model B
+function corr(q) { const rho = 1 - q; return G.L === LAT.hon ? 1 + 2 * rho * (rho + .5) / (1 - rho * rho + 1e-12) : (1 + rho) / (1 - rho + 1e-12); }
+function continuum() {
+  const L = G.L, d = L.d, R = G.R, B = G.model === "B";
+  const qs = qAt(R), ls = ellAt(R), Re = R + (B ? (0.72 - 0.31 * qs) * ls : 0.35), M = 1500, dr = Re / M;
+  const Dof = r => B ? ellAt(r) * corr(qAt(r)) / (2 * d) * qAt(r) : ellAt(r) / (2 * d);
+  // for B: D = (a²/τ)(1+2Σρ^m c_m)/(2d) per hop with τ = 1; ℓ = 1/q, so D = f(q)/(2d)
+  const D = r => B ? corr(qAt(r)) / (2 * d) : ellAt(r) / (2 * d);
+  const rate = r => B ? qAt(r) : ellAt(r);          // scatterings per unit time (B), hops per unit time (A)
+  const Tr = new Float64Array(M + 1), Nr = new Float64Array(M + 1); let inner = 0; const dT = [], dN = [];
+  for (let i = 0; i < M; i++) { const r = (i + .5) * dr; inner += Math.pow(r, d - 1) * rate(r) * dr; dT.push(r / (d * D(r)) * dr); dN.push(inner / (Math.pow(r, d - 1) * D(r)) * dr); }
+  for (let i = M - 1; i >= 0; i--) { Tr[i] = Tr[i + 1] + dT[i]; Nr[i] = Nr[i + 1] + dN[i]; }
+  G.contCurve = { dr, Tr };
+  if (G.src === "centre") return { T: Tr[0], N: Nr[0] };
+  let wT = 0, wN = 0, ws = 0; for (let i = 0; i <= M; i++) { const r = i * dr; if (r > R) break; const ww = Math.pow(r, d - 1); wT += ww * Tr[i]; wN += ww * Nr[i]; ws += ww; }
+  return { T: wT / ws, N: wN / ws };
+}
+
+// ---------------- simulation ----------------
+function resetSim() { S = { n: 0, sumH: 0, sumT: 0, sumS: 0, done: [], exits: [], cur: null, minH: Infinity }; newPhoton(); drawWalk(); drawHeat(); drawRadial(); stats(); }
+function newPhoton() {
+  const s = G.src === "centre" ? G.L.origin.slice() : G.sites[Math.floor(Math.random() * G.sites.length)].slice();
+  S.cur = { s, k: Math.floor(Math.random() * G.L.z), turn: 0, hops: 0, t: 0, sc: 0, trace: [s.slice()] };
+}
+function hopB(c) {
+  const L = G.L, r = rOf(L, c.s);
+  if (Math.random() < qAt(r)) { c.k = Math.floor(Math.random() * L.z); c.sc++; c.turn = 0; }
+  else if (L === LAT.hon) { // zigzag: at the new site the back bond has the same index; pick the other two by alternating turn
+    const here = c.s[2] === 0 ? HA : HB, came = (c.s[2] === 0 ? HB : HA)[c.k];
+    const opts = [0, 1, 2].filter(j => j !== c.k).map(j => { let dt = here[j] - came; while (dt > PI) dt -= 2 * PI; while (dt < -PI) dt += 2 * PI; return { j, sgn: Math.sign(dt) }; });
+    const want = c.turn ? -c.turn : (Math.random() < .5 ? 1 : -1); const o = opts.find(x => x.sgn === want) || opts[0]; c.k = o.j; c.turn = o.sgn;
+  }
+  c.s = L.nbr(c.s, c.k); c.hops++; c.t += 1;
+}
+function hopA(c) {
+  const bs = bondsA(c.s); let W = 0; for (const b of bs) W += b.w; let u = Math.random() * W, j = 0; while (u > bs[j].w && j < bs.length - 1) { u -= bs[j].w; j++; }
+  c.t += G.L.z / W; c.s = bs[j].t; c.hops++;
+}
+function step() {
+  const c = S.cur; if (G.model === "A") hopA(c); else hopB(c);
+  if (c.trace.length < 30000) c.trace.push(c.s.slice());
+  if (!G.index.has(keyOf(c.s))) { S.n++; if (c.hops < S.minH) S.minH = c.hops; S.sumH += c.hops; S.sumT += c.t; S.sumS += c.sc; S.exits.push(c.s.slice()); if (S.exits.length > 4000) S.exits.shift();
+    S.done.push(c.trace); if (S.done.length > 2) S.done.shift(); newPhoton(); }
+}
+let fc = 0;
+function frame() { if (running) { const B = Math.floor(10 ** +$("speed").value); for (let i = 0; i < B; i++) step(); for (let i = 0; i < 20000; i++) stepSurf(); drawWalk(); stats(); if (++fc % 10 === 0) { drawSurf(); drawReach(); } } requestAnimationFrame(frame); }
+
+// ---------------- drawing ----------------
+let latImg = null;
+function view(w, h) { const sc = (Math.min(w, h) / 2 - 16) / (G.R + 1.2); return { cx: w / 2, cy: h / 2, sc }; }
+function proj(p) { return G.L.d === 3 ? [p[0] + .32 * p[2], p[1] + .2 * p[2]] : [p[0], p[1]]; }
+function drawLattice() {
+  const c = $("walk"), { width: w, height: h } = c.getBoundingClientRect(), d = window.devicePixelRatio || 1;
+  latImg = document.createElement("canvas"); latImg.width = Math.round(w * d); latImg.height = Math.round(h * d);
+  const ctx = latImg.getContext("2d"); ctx.scale(d, d); const { cx, cy, sc } = view(w, h), L = G.L;
+  ctx.fillStyle = col("--mist"); ctx.beginPath(); ctx.arc(cx, cy, G.R * sc, 0, 2 * PI); ctx.fill();
+  const show = L.d === 3 ? G.sites.filter(s => s[2] === 0) : G.sites;
+  const lmin = ellAt(0), lmax = ellAt(G.R);
+  ctx.lineWidth = Math.max(.5, Math.min(1.6, sc * .07));
+  for (const s of show) { const p = L.pos(s);
+    for (let k = 0; k < L.z; k++) { const t = L.nbr(s, k); if (L.d === 3 && t[2] !== 0) continue; const pt = L.pos(t);
+      if (keyOf(t) < keyOf(s) && G.index.has(keyOf(t))) continue;
+      const m = Math.hypot((p[0] + pt[0]) / 2, (p[1] + pt[1]) / 2), f = lmax > lmin ? (ellAt(m) - lmin) / (lmax - lmin) : 0;
+      ctx.strokeStyle = f > 0 ? `rgba(112,224,203,${.18 + .5 * f})` : col("--bond");
+      ctx.beginPath(); ctx.moveTo(cx + p[0] * sc, cy - p[1] * sc); ctx.lineTo(cx + pt[0] * sc, cy - pt[1] * sc); ctx.stroke(); } }
+  ctx.fillStyle = col("--muted"); const rad = Math.max(1, Math.min(3, sc * .12));
+  for (const s of show) { const p = L.pos(s); ctx.beginPath(); ctx.arc(cx + p[0] * sc, cy - p[1] * sc, rad, 0, 2 * PI); ctx.fill(); }
+  // absorbing rim: sites just outside
+  const rim = new Set(); for (const s of show) for (let k = 0; k < L.z; k++) { const t = L.nbr(s, k); if (L.d === 3 && t[2] !== 0) continue; if (!G.index.has(keyOf(t))) rim.add(keyOf(t)); }
+  ctx.strokeStyle = col("--rose"); ctx.lineWidth = 1.2;
+  for (const k of rim) { const p = L.pos(k.split(",").map(Number)); ctx.beginPath(); ctx.arc(cx + p[0] * sc, cy - p[1] * sc, rad + 1.2, 0, 2 * PI); ctx.stroke(); }
+  ctx.strokeStyle = col("--gold"); ctx.setLineDash([5, 4]); ctx.lineWidth = 1.2; ctx.beginPath(); ctx.arc(cx, cy, G.R * sc, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]);
+}
+function drawWalk() {
+  const { ctx, w, h } = ctxOf("walk"); if (latImg) ctx.drawImage(latImg, 0, 0, w, h);
+  const { cx, cy, sc } = view(w, h), L = G.L;
+  ctx.fillStyle = col("--gold"); ctx.globalAlpha = .7;
+  for (const e of S.exits) { const [x, y] = proj(L.pos(e)); ctx.beginPath(); ctx.arc(cx + x * sc, cy - y * sc, Math.max(1.6, sc * .1), 0, 2 * PI); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  const traces = S.done.concat([S.cur.trace]);
+  traces.forEach((t, i) => { const last = i === traces.length - 1; ctx.strokeStyle = last ? col("--teal") : col("--violet"); ctx.globalAlpha = last ? .95 : .4; ctx.lineWidth = last ? 1.6 : 1;
+    ctx.beginPath(); const st = Math.max(1, Math.floor(t.length / 6000)); for (let j = 0; j < t.length; j += st) { const [x, y] = proj(L.pos(t[j])); j ? ctx.lineTo(cx + x * sc, cy - y * sc) : ctx.moveTo(cx + x * sc, cy - y * sc); } ctx.stroke(); });
+  ctx.globalAlpha = 1; const [x, y] = proj(L.pos(S.cur.s)); ctx.fillStyle = col("--ink"); ctx.beginPath(); ctx.arc(cx + x * sc, cy - y * sc, 4, 0, 2 * PI); ctx.fill();
+  ctx.font = "12px system-ui"; ctx.fillStyle = col("--muted"); ctx.textAlign = "left";
+  ctx.fillText(L.d === 3 ? "central slice of the cubic ball; the walk is drawn in oblique projection" : "rose rings: absorbing sites just outside; brighter bonds: longer mean free path", 8, h - 8);
+  // inset: out versus in at the walker's site
+  const s = S.cur.s, r = rOf(L, s);
+  if (G.model === "A") { const bs = bondsA(s); let W = 0, E = 0, E0 = 0; for (const b of bs) W += b.w; for (const b of bs) { E += b.w / W * (b.r - r); E0 += (b.r - r) / bs.length; }
+    const pout = bs.filter(b => b.r > r + .5).reduce((a, b) => a + b.w, 0) / W, pin = bs.filter(b => b.r < r - .5).reduce((a, b) => a + b.w, 0) / W;
+    $("inset").innerHTML = `At the walker's site, r = ${r.toFixed(2)}a: P(clearly outward) = ${pout.toFixed(3)}, P(clearly inward) = ${pin.toFixed(3)}; expected change in r per hop ${E.toFixed(4)}a, of which ${E0.toFixed(4)}a is geometry (more room further out) and ${(E - E0).toFixed(4)}a is the opacity gradient.`; }
+  else $("inset").innerHTML = `At the walker's site, r = ${r.toFixed(2)}a: ℓ = ${ellAt(r).toFixed(2)}a, so it scatters with probability q = ${qAt(r).toFixed(3)} and otherwise keeps its heading.` + (ellAt(G.R) > G.R / 4 ? ` <span style="color:var(--rose)">With ℓ = ${ellAt(G.R).toFixed(1)}a at the surface of a body ${G.R}a in radius, light streams out of the outer layers almost freely, so the continuum diffusion estimate no longer applies.</span>` : "");
+}
+const fmt = v => v >= 1e4 ? v.toExponential(2) : v.toPrecision(4);
+function stats() {
+  $("sN").textContent = S.n.toLocaleString();
+  $("sH").textContent = S.n ? fmt(S.sumH / S.n) : "–"; $("sT").textContent = S.n ? fmt(S.sumT / S.n) : "–";
+  if (G.model === "A") { $("sHp").textContent = "continuum " + fmt(G.cont.N); $("sTp").textContent = "continuum " + fmt(G.cont.T);
+    $("sXl").textContent = "exact, Kirchhoff"; $("sX").textContent = fmt(G.exactH) + " hops"; $("sXs").textContent = fmt(G.exactT) + " a/c"; }
+  else { $("sHp").textContent = "continuum " + fmt(G.cont.T); $("sTp").textContent = "continuum " + fmt(G.cont.T);
+    $("sXl").textContent = "scatterings"; $("sX").textContent = S.n ? fmt(S.sumS / S.n) : "–"; $("sXs").textContent = "continuum " + fmt(G.cont.N); }
+}
+function heatColour(f) { const h = 260 - 220 * f; return `hsl(${h},70%,${38 + 22 * f}%)`; }
+function drawHeat() {
+  const { ctx, w, h } = ctxOf("heat"), L = G.L, sc = (Math.min(w, h) / 2 - 10) / (G.R + 1), cx = w / 2, cy = h / 2;
+  const idx = G.sites.map((s, i) => i).filter(i => L.d !== 3 || G.sites[i][2] === 0);
+  const Tm = G.T[G.o] || 1, rad = Math.max(1.5, sc * (L === LAT.hon ? .55 : .52));
+  for (const i of idx) { const p = L.pos(G.sites[i]); ctx.fillStyle = heatColour(Math.min(1, G.T[i] / Tm)); ctx.beginPath(); ctx.arc(cx + p[0] * sc, cy - p[1] * sc, rad, 0, 2 * PI); ctx.fill(); }
+  ctx.font = "12px system-ui"; ctx.fillStyle = col("--muted"); ctx.textAlign = "left";
+  ctx.fillText("model A, escape time from each site; centre " + fmt(G.T[G.o]) + " a/c", 8, h - 6);
+}
+function drawRadial() {
+  const { ctx, w, h } = ctxOf("radial"), L = 46, B = 26, T = 8, Rm = G.R + 1, Tm = Math.max(G.T[G.o], G.contCurve.Tr[0]) * 1.08;
+  const px = r => L + r / Rm * (w - L - 8), py = v => h - B - v / Tm * (h - B - T);
+  ctx.strokeStyle = col("--edge"); ctx.fillStyle = col("--muted"); ctx.font = "11px system-ui"; ctx.textAlign = "center";
+  for (let r = 0; r <= Rm; r += Rm > 20 ? 10 : 5) { ctx.beginPath(); ctx.moveTo(px(r), T); ctx.lineTo(px(r), h - B); ctx.stroke(); ctx.fillText(r, px(r), h - B + 14); }
+  ctx.fillText("distance from the centre, in lattice spacings", (L + w) / 2, h - 2);
+  ctx.fillStyle = col("--teal"); G.sites.forEach((s, i) => { ctx.beginPath(); ctx.arc(px(rOf(G.L, s)), py(G.T[i]), 1.5, 0, 2 * PI); ctx.fill(); });
+  // continuum curve for model A (always drawn with model A's D)
+  const save = G.model; G.model = "A"; const keep = G.contCurve; continuum(); const cc = G.contCurve; G.contCurve = keep; G.model = save;
+  ctx.strokeStyle = col("--gold"); ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i < cc.Tr.length; i += 5) { const r = i * cc.dr; i ? ctx.lineTo(px(r), py(cc.Tr[i])) : ctx.moveTo(px(r), py(cc.Tr[i])); } ctx.stroke();
+}
+
+// ---------------- flat surface: Catalan and Motzkin ----------------
+const surfSel = seg("surfSeg", () => resetSurf());
+const SURF = { sq: { L: LAT.sq, z: 4, w: [1, 2, 1], depth: s => s[1] }, tri: { L: LAT.tri, z: 6, w: [2, 2, 2], depth: s => s[1] }, cub: { L: LAT.cub, z: 6, w: [1, 4, 1], depth: s => s[2] } };
+let SF;
+function exactSurf(key, Nmax) { // probabilities of escape at hop N, and exact BigInt return counts
+  const { z, w } = SURF[key]; let v = [1], cnt = [1n], out = [], counts = [];
+  for (let n = 0; n < Nmax; n++) {
+    out.push(v[0] * w[0] / z); counts.push(cnt[0]);
+    const nv = new Array(v.length + 1).fill(0), nc = new Array(v.length + 1).fill(0n);
+    for (let h = 0; h < v.length; h++) { // depth h ≥ 0 measured downward; up = toward surface
+      nv[h + 1] += v[h] * w[2] / z; nc[h + 1] += cnt[h] * BigInt(w[2]);
+      nv[h] += v[h] * w[1] / z; nc[h] += cnt[h] * BigInt(w[1]);
+      if (h > 0) { nv[h - 1] += v[h] * w[0] / z; nc[h - 1] += cnt[h] * BigInt(w[0]); } }
+    v = nv; cnt = nc; }
+  return { P: out, counts };
+}
+function resetSurf() { const key = surfSel(); SF = { key, ex: exactSurf(key, 60), hist: new Array(61).fill(0), n: 0, still: 0, cur: null, last: [] }; newSurf(); drawSurf(); }
+function newSurf() { const L = SURF[SF.key].L; SF.cur = { s: L.d === 3 ? [0, 0, 0] : [0, 0], hops: 0, trace: [[0, 0, 0]] }; }
+function stepSurf() {
+  const S0 = SURF[SF.key], L = S0.L, c = SF.cur, k = Math.floor(Math.random() * L.z);
+  c.s = L.nbr(c.s, k); c.hops++; if (c.trace.length < 4000) c.trace.push(L.pos(c.s));
+  if (S0.depth(c.s) > 0) { SF.n++; if (c.hops <= 60) SF.hist[c.hops]++; SF.last = c.trace; newSurf(); }
+  else if (c.hops >= 5000) { SF.n++; SF.still++; SF.last = c.trace; newSurf(); }
+}
+function drawSurf() {
+  const S0 = SURF[SF.key], L = S0.L;
+  { const { ctx, w, h } = ctxOf("surf"), sc = 13, x0 = w / 2, y0 = 22;
+    ctx.fillStyle = col("--mist"); ctx.fillRect(0, y0, w, h - y0);
+    ctx.strokeStyle = col("--gold"); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(0, y0 - sc * (L === LAT.tri ? S3 / 4 : .5)); ctx.lineTo(w, y0 - sc * (L === LAT.tri ? S3 / 4 : .5)); ctx.stroke();
+    ctx.fillStyle = col("--muted"); for (let b = 0; b >= -14; b--) for (let a = -60; a <= 60; a++) { const p = L === LAT.cub ? [a, 0, b] : L.pos([a + (L === LAT.tri ? Math.floor(b / 2) : 0), b]);
+      const X = x0 + p[0] * sc, Y = y0 - (L === LAT.cub ? p[2] : p[1]) * sc; if (X < 0 || X > w || Y > h) continue; ctx.beginPath(); ctx.arc(X, Y, 1.3, 0, 2 * PI); ctx.fill(); }
+    const tr = SF.cur.trace.length > 3 ? SF.cur.trace : SF.last; ctx.strokeStyle = col("--teal"); ctx.lineWidth = 1.5; ctx.beginPath();
+    tr.forEach((p, i) => { const X = x0 + p[0] * sc, Y = y0 - (L === LAT.cub ? p[2] : p[1]) * sc; i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }); ctx.stroke();
+    ctx.font = "12px system-ui"; ctx.textAlign = "left"; ctx.fillStyle = col("--muted"); ctx.fillText("surface (gold); the photon starts in the top row" + (L === LAT.cub ? "; cubic walk seen side on" : ""), 8, 14); }
+  { const { ctx, w, h } = ctxOf("surfHist"), Lm = 46, B = 26, T = 8, Nm = 30, P = SF.ex.P, sim = SF.hist.map(c => SF.n ? c / SF.n : 0);
+    const ymax = Math.max(P[0], sim[1] || 0) * 1.12, bw = (w - Lm - 8) / Nm, px = N => Lm + (N - .5) * bw, py = v => h - B - v / ymax * (h - B - T);
+    ctx.strokeStyle = col("--edge"); ctx.fillStyle = col("--muted"); ctx.font = "11px system-ui"; ctx.textAlign = "center";
+    for (let N = 1; N <= Nm; N += N < 10 ? 1 : 5) ctx.fillText(N, px(N), h - B + 14); ctx.fillText("hop N at which the photon escapes", (Lm + w) / 2, h - 2);
+    ctx.textAlign = "right"; for (let i = 0; i <= 4; i++) { const v = ymax * i / 4; ctx.beginPath(); ctx.moveTo(Lm, py(v)); ctx.lineTo(w - 8, py(v)); ctx.stroke(); ctx.fillText(v.toFixed(3), Lm - 4, py(v) + 4); }
+    ctx.fillStyle = col("--teal"); for (let N = 1; N <= Nm; N++) { const y = py(sim[N] || 0); ctx.fillRect(px(N) - bw * .38, y, bw * .76, h - B - y); }
+    ctx.fillStyle = col("--gold"); for (let N = 1; N <= Nm; N++) { ctx.beginPath(); ctx.arc(px(N), py(P[N - 1]), 3, 0, 2 * PI); ctx.fill(); } }
+  const name = { sq: ["Catalan C<sub>N</sub>", N => SF.ex.counts[N - 1] * 1n, N => "4<sup>" + N + "</sup>"], tri: ["2<sup>N−1</sup> M<sub>N−1</sub>", N => SF.ex.counts[N - 1], N => "6<sup>" + N + "</sup>/2"], cub: ["flat-weight-4 Motzkin", N => SF.ex.counts[N - 1], N => "6<sup>" + N + "</sup>"] }[SF.key];
+  let rows = "<tr><td>N</td><td>paths kept to the top row, " + name[0] + "</td><td>exact P</td><td>simulated</td></tr>";
+  for (let N = 1; N <= 8; N++) rows += "<tr><td>" + N + "</td><td>" + name[1](N).toString() + "</td><td>" + SF.ex.P[N - 1].toFixed(5) + "</td><td>" + (SF.n ? (SF.hist[N] / SF.n).toFixed(5) : "–") + "</td></tr>";
+  rows += "<tr><td colspan=2>photons followed; still inside after 5000 hops</td><td>" + SF.n.toLocaleString() + "</td><td>" + (SF.n ? (SF.still / SF.n).toFixed(4) : "–") + "</td></tr>";
+  $("surfTab").innerHTML = rows;
+}
+// ---------------- Delannoy: sites within n hops ----------------
+let BFS = null;
+function buildBFS() {
+  const L = G.L, maxN = Math.min(2 * G.R + 6, L.d === 3 ? 40 : 90), dist = new Map([[keyOf(L.origin), 0]]); let fr = [L.origin], shells = [1];
+  for (let n = 1; n <= maxN; n++) { const nf = []; for (const s of fr) for (let k = 0; k < L.z; k++) { const t = L.nbr(s, k), kk = keyOf(t); if (!dist.has(kk)) { dist.set(kk, n); nf.push(t); } } fr = nf; shells.push(nf.length); }
+  const cum = []; shells.reduce((a, b, i) => (cum[i] = a + b), 0);
+  // earliest escapes: graph distance to rim sites just outside the radius, along an axis and across the lattice
+  const rim = []; for (const s of G.sites) for (let k = 0; k < L.z; k++) { const t = L.nbr(s, k); if (!G.index.has(keyOf(t)) && dist.has(keyOf(t))) rim.push(t); }
+  const ang = s => { const p = L.pos(s); return Math.atan2(p[1], p[0]); };
+  const axisA = 0, diagA = { sq: PI / 4, tri: PI / 6, hon: PI / 2, cub: PI / 4 }[latSel()];
+  const near = a => rim.filter(s => L.d < 3 || s[2] === 0).reduce((best, s) => { const da = Math.abs(Math.atan2(Math.sin(ang(s) - a), Math.cos(ang(s) - a))); return !best || da < best.da - 1e-9 || (Math.abs(da - best.da) < 1e-9 && dist.get(keyOf(s)) < best.d) ? { da, d: dist.get(keyOf(s)) } : best; }, null);
+  BFS = { dist, cum, maxN, minEsc: Math.min(...rim.map(s => dist.get(keyOf(s)))), axis: near(axisA).d, diag: near(diagA).d };
+  $("hopN").max = maxN;
+}
+function formula(key, n) { return key === "sq" ? delannoy(2, n) : key === "cub" ? delannoy(3, n) : key === "tri" ? 3 * n * n + 3 * n + 1 : (3 * n * n + 3 * n + 2) / 2; }
+function delannoy(m, n) { let s = 0, c1 = 1, c2 = 1; for (let k = 0; k <= Math.min(m, n); k++) { s += c1 * c2 * 2 ** k; c1 = c1 * (m - k) / (k + 1); c2 = c2 * (n - k) / (k + 1); } return Math.round(s); }
+function drawReach() {
+  if (!BFS) return; const L = G.L, n = +$("hopN").value; $("hopNv").value = n;
+  const { ctx, w, h } = ctxOf("reach"), ext = Math.max(G.R + 1.5, 4), sc = (Math.min(w, h) / 2 - 12) / ext, cx = w / 2, cy = h / 2;
+  ctx.strokeStyle = col("--gold"); ctx.setLineDash([5, 4]); ctx.beginPath(); ctx.arc(cx, cy, G.R * sc, 0, 2 * PI); ctx.stroke(); ctx.setLineDash([]);
+  const rad = Math.max(1.3, Math.min(4, sc * .3));
+  for (const [k, d] of BFS.dist) { const s = k.split(",").map(Number); if (L.d === 3 && s[2] !== 0) continue; const p = L.pos(s); if (Math.abs(p[0]) > ext || Math.abs(p[1]) > ext) continue;
+    ctx.fillStyle = d <= n ? `hsl(${170 - 120 * d / Math.max(n, 1)},65%,${50}%)` : col("--dot"); ctx.globalAlpha = d <= n ? 1 : .55; ctx.beginPath(); ctx.arc(cx + p[0] * sc, cy - p[1] * sc, d <= n ? rad : rad * .6, 0, 2 * PI); ctx.fill(); }
+  ctx.globalAlpha = 1; ctx.font = "12px system-ui"; ctx.fillStyle = col("--muted"); ctx.textAlign = "left";
+  ctx.fillText(L.d === 3 ? "central slice of the octahedron of sites within n hops" : "sites within n hops, shaded by hop count; dashed: the disc", 8, h - 8);
+  const key = latSel(), f = formula(key, n), lab = { sq: "Delannoy D(2, n)", cub: "Delannoy D(3, n)", tri: "3n² + 3n + 1", hon: "(3n² + 3n + 2)/2" }[key];
+  $("reachTab").innerHTML = "<tr><td>sites within " + n + " hops, counted</td><td>" + BFS.cum[n].toLocaleString() + "</td></tr><tr><td>" + lab + "</td><td>" + f.toLocaleString() + "</td></tr>" +
+    "<tr><td>fewest hops to escape the disc of radius " + G.R + "</td><td>" + BFS.minEsc + "</td></tr><tr><td>" + (key === "hon" ? "…along a zigzag chain / along the bonds" : "…along a lattice direction / across the lattice") + "</td><td>" + BFS.axis + " / " + BFS.diag + "</td></tr>" +
+    "<tr><td>fewest hops seen in the simulation above</td><td>" + (S && S.minH < Infinity ? S.minH : "–") + "</td></tr>";
+}
+// ---------------- resistance ----------------
+const resCache = {};
+function resistance(key, R) {
+  const id = key + R; if (resCache[id]) return resCache[id];
+  const L = LAT[key], sites = sitesInside(L, R), index = new Map(sites.map((s, i) => [keyOf(s), i])), sys = system(L, sites, index, () => 1);
+  const b = new Float64Array(sys.n); const o = index.get(keyOf(L.origin)); b[o] = 1;
+  return resCache[id] = cg(sys.n, sys.diag, sys.nb, sys.w, sys.z, b)[o];
+}
+function drawResistance() {
+  const key = latSel(), L = LAT[key], Rs = L.d === 3 ? [3, 4, 6, 8, 11, 16] : [4, 8, 16, 32, 64], vals = Rs.map(R => resistance(key, R));
+  const cst = { sq: 1.5 * Math.LN2, tri: Math.log(2 * S3), hon: 0.6924 }[key];
+  const asym = R => L.d === 3 ? 0.252731 : (Math.log(R) + GAMMA + cst) / (2 * PI * L.sigma);
+  const { ctx, w, h } = ctxOf("res"), Lm = 50, B = 26, T = 8, x0 = Math.log(2), x1 = Math.log(80);
+  const ymax = Math.max(...vals, asym(80)) * 1.1, px = R => Lm + (Math.log(R) - x0) / (x1 - x0) * (w - Lm - 8), py = v => h - B - v / ymax * (h - B - T);
+  ctx.strokeStyle = col("--edge"); ctx.fillStyle = col("--muted"); ctx.font = "11px system-ui"; ctx.textAlign = "center";
+  for (const R of [2, 4, 8, 16, 32, 64]) { ctx.beginPath(); ctx.moveTo(px(R), T); ctx.lineTo(px(R), h - B); ctx.stroke(); ctx.fillText(R, px(R), h - B + 14); }
+  ctx.fillText("radius R (log scale)", (Lm + w) / 2, h - 2); ctx.textAlign = "right";
+  for (let i = 0; i <= 4; i++) { const v = ymax * i / 4; ctx.beginPath(); ctx.moveTo(Lm, py(v)); ctx.lineTo(w - 8, py(v)); ctx.stroke(); ctx.fillText(v.toFixed(2), Lm - 4, py(v) + 4); }
+  ctx.strokeStyle = col("--gold"); ctx.setLineDash([6, 4]); ctx.lineWidth = 1.6; ctx.beginPath(); for (let i = 0; i <= 60; i++) { const R = Math.exp(x0 + (x1 - x0) * i / 60); i ? ctx.lineTo(px(R), py(asym(R))) : ctx.moveTo(px(R), py(asym(R))); } ctx.stroke(); ctx.setLineDash([]);
+  ctx.fillStyle = col("--teal"); Rs.forEach((R, i) => { ctx.beginPath(); ctx.arc(px(R), py(vals[i]), 4, 0, 2 * PI); ctx.fill(); });
+  const name = { sq: "square", tri: "triangular", hon: "honeycomb", cub: "cubic" }[key];
+  $("resTab").innerHTML = "<tr><td><b>" + name + "</b>, radius</td><td>resistance</td><td>" + (L.d === 3 ? "limit 0.25273" : "minus ln R/(2πσ)") + "</td></tr>" +
+    Rs.map((R, i) => "<tr><td>" + R + "</td><td>" + vals[i].toFixed(5) + "</td><td>" + (L.d === 3 ? (vals[i] - 0.252731).toFixed(5) : (vals[i] - Math.log(R) / (2 * PI * L.sigma)).toFixed(5)) + "</td></tr>").join("") +
+    "<tr><td>" + (L.d === 3 ? "Watson's u/6" : "large-R constant (γ + " + { sq: "³⁄₂ ln 2", tri: "ln 2√3", hon: "0.692…" }[key] + ")/(2πσ)") + "</td><td></td><td>" + (L.d === 3 ? "0.25273" : ((GAMMA + cst) / (2 * PI * L.sigma)).toFixed(5)) + "</td></tr>";
+}
+for (const id of ["R", "ell", "grad"]) $(id).addEventListener("input", () => rebuild(true));
+$("speed").oninput = () => $("speedv").value = Math.round(10 ** +$("speed").value).toLocaleString();
+$("run").onclick = () => { running = !running; $("run").textContent = running ? "⏸ Pause" : "▶ Run"; };
+$("reset").onclick = () => resetSim();
+window.addEventListener("resize", () => { rebuild(false); drawPolya(); drawSurf(); });
+// ---------- Polya: expected visits home ----------
+const NP = 1000000; const V1 = new Float64Array(NP + 1), V2 = new Float64Array(NP + 1), V3 = new Float64Array(NP + 1);
+(function () { let q = 1, b0 = 1, b1 = 6 / 36; V1[0] = V2[0] = V3[0] = 1; let s3 = 1 + b1;
+  for (let n = 1; n <= NP; n++) { q *= (2 * n - 1) / (2 * n); V1[n] = V1[n - 1] + q; V2[n] = V2[n - 1] + q * q;
+    if (n === 1) V3[1] = s3; else if (n > 1) { const b2 = (2 * (2 * n - 1) * (10 * n * n - 10 * n + 3) * b1 / 36 - 36 * (n - 1) * (2 * n - 1) * (2 * n - 3) * b0 / 1296) / (n * n * n);
+      b0 = b1; b1 = b2; s3 += b2; V3[n] = s3; } } })();
+const U3 = 1.516386059151978;
+function drawPolya() {
+  const n = Math.round(10 ** +$("pn").value); $("pnv").value = (2 * n).toLocaleString();
+  const { ctx, w, h } = ctxOf("polya"), L = 40, B = 26, T = 8, ymax = 8;
+  const px = k => L + Math.log10(k) / 6 * (w - L - 8), py = v => h - B - v / ymax * (h - B - T);
+  ctx.strokeStyle = col("--edge"); ctx.fillStyle = col("--muted"); ctx.font = "11px system-ui"; ctx.textAlign = "center";
+  for (let e = 0; e <= 6; e++) { ctx.beginPath(); ctx.moveTo(px(10 ** e), T); ctx.lineTo(px(10 ** e), h - B); ctx.stroke(); ctx.fillText("10" + "⁰¹²³⁴⁵⁶"[e], px(10 ** e), h - B + 14); }
+  ctx.fillText("n (the walk has taken 2n steps)", (L + w) / 2, h - 2);
+  ctx.textAlign = "right"; for (let v = 0; v <= ymax; v += 2) { ctx.beginPath(); ctx.moveTo(L, py(v)); ctx.lineTo(w - 8, py(v)); ctx.stroke(); ctx.fillText(v, L - 4, py(v) + 4); }
+  const line = (V, cc) => { ctx.strokeStyle = col(cc); ctx.lineWidth = 2; ctx.beginPath(); for (let i = 0; i <= 300; i++) { const k = Math.max(1, Math.round(10 ** (6 * i / 300))); i ? ctx.lineTo(px(k), py(V[k])) : ctx.moveTo(px(k), py(V[k])); } ctx.stroke(); };
+  ctx.save(); ctx.beginPath(); ctx.rect(L, T, w - L - 8, h - B - T); ctx.clip(); line(V1, "--violet"); line(V2, "--teal"); line(V3, "--gold"); ctx.restore();
+  ctx.fillStyle = col("--violet"); ctx.textAlign = "left"; ctx.fillText("line leaves the chart, growing like √n", px(40), T + 12);
+  ctx.strokeStyle = col("--muted"); ctx.beginPath(); ctx.moveTo(px(n), T); ctx.lineTo(px(n), h - B); ctx.stroke();
+  const rows = [["line: visits home, counting the start", V1[n].toFixed(3), "grows like 2√(n/π) = " + (2 * Math.sqrt(n / PI)).toFixed(3)],
+    ["square plane: visits home", V2[n].toFixed(5), "minus (1/π) ln n: " + (V2[n] - Math.log(n) / PI).toFixed(5)],
+    ["", "", "→ (γ + 4 ln 2)/π = " + ((GAMMA + 4 * Math.LN2) / PI).toFixed(5)],
+    ["cubic lattice: visits home", V3[n].toFixed(5), "→ 1.51639, so P(return) = 1 − 1/1.51639 = 0.34054"]];
+  $("ptab").innerHTML = rows.map(r => "<tr><td>" + r[0] + "</td><td>" + r[1] + "</td><td>" + r[2] + "</td></tr>").join("");
+}
+$("pn").oninput = drawPolya;
+$("hopN").oninput = drawReach;
+$("speed").oninput(); resetSurf(); rebuild(true); drawPolya(); requestAnimationFrame(frame);
+
+</script>
+</body>
+</html>
