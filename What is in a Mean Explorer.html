@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What is in a mean? | Four means for four triangles</title>
+<style>
+:root{color-scheme:dark;--bg:#101827;--panel:#182438;--edge:#354760;--ink:#f4f7fb;--muted:#b5c3d5;--gold:#ffce83;--teal:#70e0cb;--btn:#233551;--btnh:#304866;--btnedge:#5a6f88;--mist:rgba(112,224,203,.10);--grid:#2a3a50;--A:#5aa9ff;--Q:#ff9f43;--G:#5fd068;--H:#b98cff;--sq:#7fb2ff;--dom:#ffb067}
+[data-theme=light]{color-scheme:light;--bg:#fbfaf7;--panel:#ffffff;--edge:#d6dee6;--ink:#16202b;--muted:#5a6878;--gold:#a8741b;--teal:#00838c;--btn:#eef3f6;--btnh:#e1eaf0;--btnedge:#b9c7d3;--mist:rgba(0,131,140,.08);--grid:#e3e9ef;--A:#1f6fd1;--Q:#d96d00;--G:#2e9e3f;--H:#7b4fc9;--sq:#3d7fe0;--dom:#e08a2a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,sans-serif}
+main{max-width:1180px;margin:auto;padding:42px 24px 60px}h1,h2,h3,p{margin:0 0 .72em}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.05;letter-spacing:-.045em}h2{font-size:1.4rem;line-height:1.2}
+.kicker{font-size:.75rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:10px}
+header{padding-bottom:23px;border-bottom:1px solid var(--edge);margin-bottom:24px;position:relative}header p{max-width:84ch}
+.settings{position:absolute;right:0;top:0}.menu{display:none;position:absolute;right:0;top:42px;background:var(--panel);border:1px solid var(--edge);border-radius:10px;padding:12px 14px;min-width:190px;z-index:10;box-shadow:0 10px 30px rgba(0,0,0,.25)}.menu.open{display:block}.menu label{display:flex;gap:8px;align-items:center;cursor:pointer}
+a{color:var(--teal)}.panel{background:var(--panel);border:1px solid var(--edge);border-radius:16px;padding:20px;min-width:0;margin-bottom:18px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}.two>.panel{margin-bottom:18px}
+canvas{display:block;width:100%}.muted,small{color:var(--muted)}
+label.slider{display:flex;justify-content:space-between;gap:8px;font-weight:650;margin-bottom:2px}output{color:var(--teal);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;margin:4px 0 12px;accent-color:var(--teal)}
+button{font:inherit;font-size:.86rem;background:var(--btn);color:var(--ink);border:1px solid var(--btnedge);border-radius:8px;padding:6px 10px;cursor:pointer}button:hover{background:var(--btnh)}:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.seg{display:inline-flex;flex-wrap:wrap;border:1px solid var(--btnedge);border-radius:8px;overflow:hidden;margin:0 8px 12px 0}.seg button{border:none;border-radius:0}.seg button.on{background:var(--teal);color:var(--bg)}
+.box{background:var(--mist);border-left:3px solid var(--gold);border-radius:8px;padding:12px 14px;margin:10px 0}
+.math{font-family:Georgia,serif;font-size:1.05rem;line-height:1.7}
+table{border-collapse:collapse;width:100%;font-size:.92rem}td,th{text-align:left;padding:5px;border-bottom:1px solid var(--edge)}td+td,th+th{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0;font-size:.9rem;color:var(--muted)}.legend label{display:inline-flex;align-items:center;gap:6px;cursor:pointer}.legend i{display:inline-block;width:14px;height:4px;border-radius:2px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:6px 0 10px}
+input[type=number],input[type=text]{width:92px;padding:5px 8px;border:1px solid var(--edge);border-radius:6px;background:var(--panel);color:var(--ink);font:inherit;font-size:.92rem}
+.mA{color:var(--A)}.mQ{color:var(--Q)}.mG{color:var(--G)}.mH{color:var(--H)}
+footer{background:#0b1622;color:#c9d3dc;padding:22px 28px;border-top:3px solid #b8892b}footer .stamp{font:13px/1.5 Georgia,serif;letter-spacing:.04em;color:#d9b25f}footer a{color:#9cc3e6}footer .links{font-size:13px;margin-top:6px}
+@media(max-width:900px){.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="kicker">McMurmerings · companion to What is in a mean?</div>
+<h1>What is in a mean?</h1>
+<p>Read Pascal's triangle along its shallow diagonals and the sums are the Fibonacci numbers. Replace the sum by an average, arithmetic, root-mean-square, geometric or harmonic, and follow how fast each average grows from one diagonal to the next; then do the same for the Catalan, Motzkin and Delannoy triangles. Pascal oscillates for ever while the other three settle, and the reason lies in how each triangle builds its rows and where its largest and smallest entries sit.</p>
+<div class="settings"><button id="gear" aria-haspopup="true">⚙ Settings</button><div class="menu" id="menu"><label><input type="checkbox" id="lightT"> Light mode</label></div></div>
+</header>
+
+<section class="panel">
+<h2>Pascal's diagonals as tilings</h2>
+<p>Fill a strip of <i>n</i> cells with squares and dominoes. With <i>k</i> dominoes there are <i>n</i> − <i>k</i> tiles in a row, and choosing which of them are dominoes gives C(<i>n</i> − <i>k</i>, <i>k</i>) tilings, the entries of the shallow diagonal <i>X</i><sub><i>n</i></sub>. Group the tilings instead by their last tile and the two groups are exactly the tilings of lengths <i>n</i> − 1 and <i>n</i> − 2, which is the Fibonacci rule <i>T</i><sub><i>n</i></sub> = <i>T</i><sub><i>n</i>−1</sub> + <i>T</i><sub><i>n</i>−2</sub>.</p>
+<div class="row"><span class="seg" id="tileMode"><button data-v="k" class="on">group by number of dominoes</button><button data-v="last">group by the last tile</button></span></div>
+<label class="slider" for="tn"><span>Strip length <i>n</i></span><output id="tnv"></output></label>
+<input id="tn" type="range" min="2" max="8" step="1" value="4">
+<canvas id="tiles" style="height:300px"></canvas>
+<p class="math" id="tileText"></p>
+</section>
+
+<div class="two">
+<section class="panel">
+<h2>Four triangles</h2>
+<span class="seg famSeg" id="famA"><button data-v="pascal" class="on">Pascal diagonals</button><button data-v="catalan">Catalan ballot</button><button data-v="motzkin">Motzkin</button><button data-v="delannoy">Delannoy</button></span>
+<canvas id="tri" style="height:300px"></canvas>
+<label class="slider" for="rn"><span>Row (or diagonal) <i>n</i></span><output id="rnv"></output></label>
+<input id="rn" type="range" min="0" max="12" step="1" value="4">
+<p class="muted" id="famText" style="font-size:.93rem"></p>
+</section>
+<section class="panel">
+<h2>Peak, bulk and boundary</h2>
+<p class="muted" style="font-size:.93rem">The row's entries on a logarithmic line, with the four means marked. The geometric mean is the centre of the dots on this line, since it averages logarithms; the arithmetic and RMS means are pulled up towards the largest entry, the peak, and the harmonic mean down towards the smallest, the boundary.</p>
+<canvas id="logline" style="height:150px"></canvas>
+<table id="meanTab"></table>
+<p class="math" id="shares" style="margin-top:8px"></p>
+</section>
+</div>
+
+<section class="panel">
+<h2>How fast does each mean grow?</h2>
+<p class="muted">For each mean <i>M</i>, plot <i>R</i><sub><i>n</i></sub> = <i>M</i><sub><i>n</i>+1</sub>/<i>M</i><sub><i>n</i></sub>, or the root rate <i>M</i><sub><i>n</i></sub><sup>1/<i>n</i></sup>, which smooths away polynomial factors and parity ripples. Dashed lines mark the long-run levels: the peak scale for the arithmetic and RMS means, the bulk level for the geometric mean and one for the harmonic mean.</p>
+<div class="row"><span class="seg famSeg" id="famB"><button data-v="pascal" class="on">Pascal diagonals</button><button data-v="catalan">Catalan ballot</button><button data-v="motzkin">Motzkin</button><button data-v="delannoy">Delannoy</button><button data-v="toy">toy row (1, 2ⁿ, 4ⁿ)</button></span>
+<span class="seg" id="mode"><button data-v="ratio" class="on">ratio Mₙ₊₁/Mₙ</button><button data-v="root">root rate Mₙ^(1/n)</button></span></div>
+<div class="legend" id="toggles"><label><input type="checkbox" data-m="A" checked><i style="background:var(--A)"></i>arithmetic A</label><label><input type="checkbox" data-m="Q" checked><i style="background:var(--Q)"></i>RMS Q</label><label><input type="checkbox" data-m="G" checked><i style="background:var(--G)"></i>geometric G</label><label><input type="checkbox" data-m="H" checked><i style="background:var(--H)"></i>harmonic H</label></div>
+<canvas id="ratio" style="height:360px"></canvas>
+<label class="slider" for="nmax"><span>Rows shown</span><output id="nmaxv"></output></label>
+<input id="nmax" type="range" min="12" max="150" step="1" value="80">
+<div class="two" style="gap:16px"><div><table id="limTab"></table></div><div><p class="muted" id="ratioText" style="font-size:.93rem"></p></div></div>
+</section>
+
+<div class="two">
+<section class="panel">
+<h2>Rules into generating functions</h2>
+<span class="seg famSeg" id="famC"><button data-v="pascal" class="on">Pascal</button><button data-v="catalan">Catalan</button><button data-v="motzkin">Motzkin</button><button data-v="delannoy">Delannoy</button></span>
+<div class="box math" id="gfBox"></div>
+<table id="gfTab"></table>
+<p class="muted" id="gfText" style="font-size:.93rem;margin-top:8px"></p>
+</section>
+<section class="panel">
+<h2>Try a row of your own</h2>
+<p class="muted" style="font-size:.93rem">Change one entry at a time and watch which means respond: the RMS to a large entry, the harmonic mean to a small one, the geometric mean to multiplicative changes anywhere in the row.</p>
+<div class="row" id="ownRow"></div>
+<div class="row"><button data-p="1,2,4,8,16">1, 2, 4, 8, 16</button><button data-p="1,2,4,8,64">1, 2, 4, 8, 64</button><button data-p="0.1,2,4,8,16">0.1, 2, 4, 8, 16</button><button data-p="1,9,41,129,321">Delannoy row 4</button><button data-p="1,7,15,10,1">Pascal diagonal 8</button></div>
+<canvas id="ownLine" style="height:150px"></canvas>
+<table id="ownTab"></table>
+</section>
+</div>
+
+<div class="two">
+<section class="panel">
+<h2>Two means feeding each other</h2>
+<p>Delannoy's peak scale is 3 + 2√2 = (1 + √2)<sup>2</sup>, the square of the silver ratio <i>s</i> = 1 + √2. Start from the pair <i>s</i> and 1/<i>s</i> and replace it, again and again, by its arithmetic and geometric means. One step already gives (√2, 1), and the pair then closes on a common limit with the number of correct digits roughly doubling each time.</p>
+<div class="row"><span>a₀</span><input type="text" id="a0" value="1+√2" style="width:150px"><span>b₀</span><input type="text" id="b0" value="√2-1" style="width:150px"><button id="silver">s, 1/s</button><button id="rt2">√2, 1</button><button id="other">1, 1/√2</button></div>
+<table id="agmTab"></table>
+<div class="box math" id="agmBox"></div>
+</section>
+<section class="panel">
+<h2>What survives the iteration</h2>
+<p>Gauss found that the iteration leaves the elliptic integral <i>I</i>(<i>a</i>, <i>b</i>) = ∫<sub>0</sub><sup>∞</sup> d<i>x</i>/√((<i>x</i><sup>2</sup> + <i>a</i><sup>2</sup>)(<i>x</i><sup>2</sup> + <i>b</i><sup>2</sup>)) unchanged, so at the common limit <i>I</i> = π/(2<i>M</i>). For the lemniscate, one loop has length ϖ = 2<i>I</i>(√2, 1), and so <i>M</i>(<i>s</i>, 1/<i>s</i>) = π/ϖ. Sierpiński's constant, the remainder of a lattice sum, then reads</p>
+<div class="box math">K = 2π ln( e<sup>γ</sup> <i>M</i>(<i>s</i>, 1/<i>s</i>) ∕ √2 )</div>
+<table id="survTab"></table>
+<p class="muted" style="font-size:.9rem;margin-top:8px">The link is an exact identity through the silver ratio. It does not claim that Delannoy paths themselves generate elliptic integrals, and the reciprocal-weighted lattice sum behind <i>K</i> is not a harmonic mean.</p>
+</section>
+</div>
+<p class="math" style="text-align:center;margin-top:6px"><b>Observe it. Perturb it. Compare it. Explain it.</b></p>
+</main>
+<footer>
+<div class="stamp">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</div>
+<div class="links">Companion to <i>What is in a mean? From Pascal's oscillations to Gauss's lemniscate and Sierpiński's constant</i>. Related: <a href="https://leelemacjames.github.io/pascal_diagonal_means_learner.html">Interactive triangle means learner</a> · <a href="https://leelemacjames.github.io/gamma_andpartitions.pdf">From the Lemniscate to Gamma, and Back</a> · NIST DLMF <a href="https://dlmf.nist.gov/19.8">§19.8</a> and <a href="https://dlmf.nist.gov/5">Chapter 5</a>.</div>
+</footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const col = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const PHI = (1 + Math.sqrt(5)) / 2, S = 1 + Math.SQRT2, GAMMA = 0.5772156649015329, VARPI = 2.6220575542921198;
+$("gear").onclick = e => { e.stopPropagation(); $("menu").classList.toggle("open"); };
+document.addEventListener("click", e => { if (!$("menu").contains(e.target)) $("menu").classList.remove("open"); });
+$("lightT").onchange = () => { document.documentElement.dataset.theme = $("lightT").checked ? "light" : "dark"; drawAll(); };
+function seg(id, cb) { const el = $(id); let v = el.querySelector(".on").dataset.v;
+  const api = { get: () => v, set: nv => { v = nv; el.querySelectorAll("button").forEach(x => x.classList.toggle("on", x.dataset.v === nv)); } };
+  el.querySelectorAll("button").forEach(b => b.onclick = () => { api.set(b.dataset.v); cb(v); }); return api; }
+function ctxOf(id) { const c = $(id); const { width, height } = c.getBoundingClientRect(); const d = window.devicePixelRatio || 1;
+  c.width = Math.round(width * d); c.height = Math.round(height * d); const x = c.getContext("2d"); x.scale(d, d); return { ctx: x, w: width, h: height }; }
+const f = (v, d = 3) => Math.abs(v) >= 1e6 ? v.toExponential(3) : (+v).toFixed(d);
+
+// ---------------- the four triangles (rows up to N) ----------------
+const N = 152;
+const FAM = {};
+(function build() {
+  const pas = [[1]]; for (let r = 1; r <= N; r++) { const p = pas[r - 1], q = [1]; for (let k = 1; k < r; k++) q.push(p[k - 1] + p[k]); q.push(1); pas.push(q); }
+  FAM.pascal = { rows: [], name: "Pascal diagonals" }; for (let n = 0; n <= N; n++) { const x = []; for (let k = 0; k <= n / 2; k++) x.push(pas[n - k][k]); FAM.pascal.rows.push(x); }
+  FAM.pascal.full = pas;
+  const cat = []; for (let n = 0; n <= N; n++) { const r = [1]; for (let k = 1; k <= n; k++) r.push((cat[n - 1] && cat[n - 1][k] !== undefined ? cat[n - 1][k] : 0) + r[k - 1]); cat.push(r); }
+  FAM.catalan = { rows: cat, name: "Catalan ballot" };
+  const mot = [[1]]; for (let n = 1; n <= N; n++) { const p = mot[n - 1], r = []; for (let k = 0; k <= n; k++) r.push((p[k - 1] || 0) + (p[k] || 0) + (p[k + 1] || 0)); mot.push(r); }
+  FAM.motzkin = { rows: mot, name: "Motzkin" };
+  const D = []; for (let n = 0; n <= N; n++) { D.push([]); for (let k = 0; k <= N; k++) D[n].push(n === 0 || k === 0 ? 1 : D[n - 1][k] + D[n][k - 1] + D[n - 1][k - 1]); }
+  FAM.delannoy = { rows: D.map((r, n) => r.slice(0, n + 1)), name: "Delannoy" };
+  FAM.toy = { rows: Array.from({ length: N + 1 }, (_, n) => [1, 2 ** n, 4 ** n]), name: "toy row" };
+})();
+// log-space means: returns {A,Q,G,H} as natural logs
+function lse(a) { const m = Math.max(...a); return m + Math.log(a.reduce((s, x) => s + Math.exp(x - m), 0)); }
+function logMeans(x) { const lx = x.map(Math.log), L = x.length;
+  return { A: lse(lx) - Math.log(L), Q: .5 * (lse(lx.map(v => 2 * v)) - Math.log(L)), G: lx.reduce((s, v) => s + v, 0) / L, H: Math.log(L) - lse(lx.map(v => -v)) }; }
+const MEANS = {}; for (const k in FAM) MEANS[k] = FAM[k].rows.map(logMeans);
+// long-run levels (verified separately: profile integrals and large-n ratios)
+const LEVELS = {
+  pascal: { ratio: [[PHI, "φ: A and Q"], [2, "G and H, even step: 2"], [1, "G, odd step: 1"], [0.5, "H, odd step: ½"]], root: [[PHI, "φ: A and Q"], [Math.SQRT2, "G: √2"], [1, "H: 1"]],
+            lim: { A: "φ = 1.6180", Q: "φ = 1.6180", G: "alternates 2, 1", H: "alternates 2, ½" } },
+  catalan: { ratio: [[4, "peak 4"], [4 / Math.sqrt(Math.E), "bulk 4/√e"], [1, "boundary 1"]], lim: { A: "4", Q: "4", G: "4/√e = 2.4261", H: "1" } },
+  motzkin: { ratio: [[3, "peak 3"], [2.230665, "bulk ≈ 2.2307"], [1, "boundary 1"]], lim: { A: "3", Q: "3", G: "≈ 2.2307", H: "1" } },
+  delannoy: { ratio: [[3 + 2 * Math.SQRT2, "peak 3 + 2√2"], [3.049427, "bulk ≈ 3.0494"], [1, "boundary 1"]], lim: { A: "3 + 2√2 = 5.8284", Q: "3 + 2√2 = 5.8284", G: "≈ 3.0494", H: "1" } },
+  toy: { ratio: [[4, "peak 4"], [2, "bulk 2"], [1, "boundary 1"]], lim: { A: "4", Q: "4", G: "2 exactly", H: "1" } }
+};
+LEVELS.catalan.root = LEVELS.catalan.ratio; LEVELS.motzkin.root = LEVELS.motzkin.ratio; LEVELS.delannoy.root = LEVELS.delannoy.ratio; LEVELS.toy.root = LEVELS.toy.ratio;
+
+// ---------------- tilings ----------------
+const tileMode = seg("tileMode", () => drawTiles());
+function tilings(n) { if (n === 0) return [[]]; if (n < 0) return []; return tilings(n - 1).map(t => t.concat(["S"])).concat(tilings(n - 2).map(t => t.concat(["D"]))); }
+function drawTiles() {
+  const n = +$("tn").value; $("tnv").value = n; const all = tilings(n), byK = (n === 0 ? [] : []);
+  const groups = tileMode.get() === "k" ? Array.from({ length: Math.floor(n / 2) + 1 }, (_, k) => ({ label: k + (k === 1 ? " domino" : " dominoes"), list: all.filter(t => t.filter(x => x === "D").length === k) }))
+    : [{ label: "ends in a square: tilings of " + (n - 1), list: all.filter(t => t[t.length - 1] === "S") }, { label: "ends in a domino: tilings of " + (n - 2), list: all.filter(t => t[t.length - 1] === "D") }];
+  const c = $("tiles"), rowsMax = Math.max(...groups.map(g => g.list.length)), cell = Math.min(22, (c.getBoundingClientRect().width - 20) / (groups.length * (n + 2.2)));
+  c.style.height = Math.max(120, 46 + rowsMax * (cell * .9 + 6)) + "px";
+  const { ctx, w } = ctxOf("tiles"), colW = (w - 10) / groups.length;
+  groups.forEach((g, gi) => { const x0 = 6 + gi * colW; ctx.fillStyle = col("--gold"); ctx.font = "12px system-ui"; ctx.textAlign = "left";
+    ctx.fillText(g.label + " (" + g.list.length + ")", x0, 16);
+    g.list.forEach((t, ri) => { let x = x0; const y = 28 + ri * (cell * .9 + 6), hgt = cell * .9;
+      t.forEach((tile, ti) => { const wd = tile === "S" ? cell : 2 * cell, last = ti === t.length - 1 && tileMode.get() === "last";
+        ctx.fillStyle = col(tile === "S" ? "--sq" : "--dom"); ctx.globalAlpha = last ? 1 : (tileMode.get() === "last" ? .38 : .75);
+        ctx.fillRect(x + 1, y, wd - 2, hgt); ctx.globalAlpha = 1; ctx.strokeStyle = col("--edge"); ctx.strokeRect(x + 1, y, wd - 2, hgt); x += wd; }); }); });
+  const X = FAM.pascal.rows[n], F = X.reduce((a, b) => a + b, 0);
+  $("tileText").innerHTML = tileMode.get() === "k"
+    ? `Grouped by dominoes the counts are X<sub>${n}</sub> = (${X.join(", ")}), and together they make T<sub>${n}</sub> = ${F}, a Fibonacci number.`
+    : `Cover the highlighted last tile in each group: the squares-last group is the list of length ${n - 1}, the dominoes-last group the list of length ${n - 2}, so T<sub>${n}</sub> = ${n >= 1 ? FAM.pascal.rows[Math.max(n - 1, 0)].reduce((a, b) => a + b, 0) : 0} + ${n >= 2 ? FAM.pascal.rows[n - 2].reduce((a, b) => a + b, 0) : 0} = ${F}.`;
+}
+$("tn").oninput = drawTiles;
+
+// ---------------- triangle view, log line ----------------
+let famA = seg("famA", v => { syncFam(v); }), famB = seg("famB", v => { syncFam(v); }), famC = seg("famC", v => { syncFam(v); });
+function syncFam(v) { for (const s of [famA, famB, famC]) if (v !== "toy" || s === famB) s.set(v); drawAll(); }
+const TXT = {
+  pascal: "Shallow diagonal n collects C(n − k, k) for k ≤ n/2, the tilings of a strip of length n with k dominoes. A new entry joins only every second step, and the last entry alternates between 1 and a growing number.",
+  catalan: "C(n, k) counts right/up walks to (n, k) that never rise above the diagonal: C(n, k) = C(n − 1, k) + C(n, k − 1). The last entry of row n is the Catalan number, and the row sums to the next one.",
+  motzkin: "T(n, k) counts paths of n up, flat and down steps that stay on or above the axis and end at height k, built from the three heights below. The first column holds the Motzkin numbers.",
+  delannoy: "D(n, k) counts king's routes to (n, k) using east, north and north-east steps: D(n, k) = D(n − 1, k) + D(n, k − 1) + D(n − 1, k − 1). The last entry of row n is the central number D(n, n).",
+  toy: "A miniature triangle of three entries, 1, 2ⁿ and 4ⁿ, growing at three different rates: the geometric mean is exactly 2ⁿ, the arithmetic and RMS means are dominated by 4ⁿ, and the harmonic mean tends to 3."
+};
+function drawTri() {
+  const fam = famA.get(), n = +$("rn").value; $("rnv").value = n; $("famText").textContent = TXT[fam];
+  const { ctx, w, h } = ctxOf("tri"), rowsShown = 10, fs = Math.min(12, w / 50);
+  ctx.font = fs + "px ui-monospace,Consolas,monospace"; ctx.textAlign = "center";
+  if (fam === "pascal") { // full Pascal triangle with the shallow diagonal r + k = n highlighted
+    const R = Math.max(n, 10), dy = (h - 20) / (R + 1), dx = Math.min(w / (R + 2), 3.2 * fs);
+    for (let r = 0; r <= R; r++) for (let k = 0; k <= r; k++) { const x = w / 2 + (k - r / 2) * dx, y = 14 + r * dy, hit = r + k === n;
+      ctx.fillStyle = hit ? col("--gold") : col("--muted"); ctx.globalAlpha = hit ? 1 : .55; ctx.fillText(FAM.pascal.full[r][k], x, y + 4); }
+    ctx.globalAlpha = 1; return; }
+  const lo = Math.max(0, n - rowsShown + 1), rows = FAM[fam].rows, dy = (h - 16) / rowsShown;
+  for (let r = lo; r <= lo + rowsShown - 1 && r <= N; r++) { const y = 14 + (r - lo) * dy, x0 = 40, dx = Math.min((w - 50) / (lo + rowsShown), 4.6 * fs);
+    ctx.textAlign = "right"; ctx.fillStyle = col("--muted"); ctx.fillText(r, 24, y + 4); ctx.textAlign = "center";
+    rows[r].forEach((v, k) => { const s = v >= 1e5 ? v.toExponential(1) : String(v); ctx.fillStyle = r === n ? col("--gold") : col("--muted"); ctx.globalAlpha = r === n ? 1 : .55; ctx.fillText(s, x0 + k * dx + dx / 2, y + 4); }); }
+  ctx.globalAlpha = 1;
+}
+function logLine(id, x, M) {
+  const { ctx, w, h } = ctxOf(id), lx = x.map(Math.log), lo = Math.min(...lx, M.H) - .3, hi = Math.max(...lx, M.Q) + .3, L = 20, R = 20;
+  const px = v => L + (v - lo) / (hi - lo) * (w - L - R), y0 = h * .55;
+  ctx.strokeStyle = col("--edge"); ctx.beginPath(); ctx.moveTo(L, y0); ctx.lineTo(w - R, y0); ctx.stroke();
+  ctx.fillStyle = col("--muted"); ctx.font = "11px system-ui"; ctx.textAlign = "center";
+  const span = hi - lo, step = span > 25 ? 10 : span > 8 ? 2 : span > 3 ? 1 : .5; for (let d = Math.ceil(lo / Math.LN10 / step) * step; d <= hi / Math.LN10; d += step) { const X = px(d * Math.LN10); ctx.fillRect(X, y0 - 3, 1, 6); ctx.fillText("10" + (d === 0 ? "⁰" : sup(d)), X, h - 6); }
+  ctx.fillStyle = col("--ink"); for (const v of lx) { ctx.globalAlpha = .85; ctx.beginPath(); ctx.arc(px(v), y0, 4, 0, 2 * Math.PI); ctx.fill(); } ctx.globalAlpha = 1;
+  [["H", 18], ["G", 30], ["A", 18], ["Q", 30]].forEach(([m, dy]) => { const X = px(M[m]); ctx.strokeStyle = col("--" + m); ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(X, y0 - 14); ctx.lineTo(X, y0 + 14); ctx.stroke();
+    ctx.fillStyle = col("--" + m); ctx.font = "bold 12px system-ui"; ctx.fillText(m, X, y0 - dy); });
+}
+function sup(d) { const s = String(Math.round(d * 10) / 10); return s.split("").map(c => ({ "-": "⁻", ".": "·" })[c] || "⁰¹²³⁴⁵⁶⁷⁸⁹"[+c]).join(""); }
+function drawRowMeans() {
+  const fam = famA.get(), n = +$("rn").value, x = FAM[fam].rows[n], M = MEANS[fam][n];
+  logLine("logline", x, M);
+  const sum = x.reduce((a, b) => a + b, 0);
+  $("meanTab").innerHTML = "<tr><th>row " + n + "</th><th>value</th></tr>" +
+    `<tr><td>entries (${x.length})</td><td>${x.length <= 8 ? x.join(", ") : x.slice(0, 3).join(", ") + ", …, " + x.slice(-2).map(v => v >= 1e6 ? v.toExponential(2) : v).join(", ")}</td></tr><tr><td>sum</td><td>${f(sum, 0)}</td></tr>` +
+    ["A", "Q", "G", "H"].map(m => `<tr><td class="m${m}">${{ A: "arithmetic A", Q: "RMS Q", G: "geometric G", H: "harmonic H" }[m]}</td><td>${f(Math.exp(M[m]))}</td></tr>`).join("");
+  const mx = Math.max(...x), mn = Math.min(...x), sq = x.reduce((a, b) => a + (b / mx) ** 2, 0), rc = x.reduce((a, b) => a + mn / b, 0);
+  $("shares").innerHTML = `The largest entry carries ${(100 * mx / sum).toFixed(0)}% of the sum and ${(100 / sq).toFixed(0)}% of the sum of squares; the smallest carries ${(100 / rc).toFixed(0)}% of the sum of reciprocals. Three ways of looking at the same row.`;
+}
+$("rn").oninput = () => { drawTri(); drawRowMeans(); };
+
+// ---------------- ratio plot ----------------
+const mode = seg("mode", () => drawRatio());
+document.querySelectorAll("#toggles input").forEach(i => i.onchange = drawRatio);
+function drawRatio() {
+  const fam = famB.get(), nmax = +$("nmax").value, md = mode.get(); $("nmaxv").value = nmax;
+  const M = MEANS[fam], on = {}; document.querySelectorAll("#toggles input").forEach(i => on[i.dataset.m] = i.checked);
+  const series = {}; for (const m of ["A", "Q", "G", "H"]) { series[m] = []; for (let n = (md === "root" ? 1 : 0); n < nmax; n++) series[m].push([n, md === "ratio" ? Math.exp(M[n + 1][m] - M[n][m]) : Math.exp(M[n][m] / n)]); }
+  const lv = LEVELS[fam][md];
+  let ymin = Math.min(...lv.map(l => l[0]), ...Object.keys(series).filter(m => on[m]).flatMap(m => series[m].filter(p => p[0] > 2).map(p => p[1]))), ymax = Math.max(...lv.map(l => l[0]), ...Object.keys(series).filter(m => on[m]).flatMap(m => series[m].filter(p => p[0] > 2).map(p => p[1])));
+  ymin = Math.max(0, Math.floor((ymin - .15) * 5) / 5); ymax = Math.ceil((ymax + .15) * 5) / 5;
+  const { ctx, w, h } = ctxOf("ratio"), L = 46, R = 150, T = 10, B = 28, px = n => L + n / nmax * (w - L - R), py = v => h - B - (v - ymin) / (ymax - ymin) * (h - T - B);
+  ctx.font = "11px system-ui"; ctx.strokeStyle = col("--grid"); ctx.fillStyle = col("--muted");
+  const ys = (ymax - ymin) > 3 ? 1 : (ymax - ymin) > 1.2 ? .5 : .2; ctx.textAlign = "right";
+  for (let v = Math.ceil(ymin / ys) * ys; v <= ymax + 1e-9; v += ys) { ctx.beginPath(); ctx.moveTo(L, py(v)); ctx.lineTo(w - R, py(v)); ctx.stroke(); ctx.fillText(v.toFixed(1), L - 5, py(v) + 4); }
+  ctx.textAlign = "center"; const xs = nmax > 100 ? 20 : nmax > 40 ? 10 : 5; for (let n = 0; n <= nmax; n += xs) { ctx.beginPath(); ctx.moveTo(px(n), T); ctx.lineTo(px(n), h - B); ctx.stroke(); ctx.fillText(n, px(n), h - B + 14); }
+  ctx.fillText("n", (L + w - R) / 2, h - 2);
+  ctx.setLineDash([6, 4]); ctx.lineWidth = 1.2; ctx.textAlign = "left";
+  for (const [v, lab] of lv) { ctx.strokeStyle = col("--ink"); ctx.globalAlpha = .6; ctx.beginPath(); ctx.moveTo(L, py(v)); ctx.lineTo(w - R, py(v)); ctx.stroke(); ctx.globalAlpha = 1; ctx.fillStyle = col("--muted"); ctx.fillText(lab, w - R + 6, py(v) + 4); }
+  ctx.setLineDash([]);
+  for (const m of ["A", "Q", "G", "H"]) { if (!on[m]) continue; ctx.strokeStyle = col("--" + m); ctx.lineWidth = 1.8; ctx.beginPath(); series[m].forEach(([n, v], i) => { const Y = Math.max(T - 4, Math.min(h - B + 4, py(v))); i ? ctx.lineTo(px(n), Y) : ctx.moveTo(px(n), Y); }); ctx.stroke(); }
+  const last = m => series[m][series[m].length - 1][1], prev = m => series[m][series[m].length - 2][1];
+  $("limTab").innerHTML = `<tr><th>mean</th><th>n = ${nmax - 2}</th><th>n = ${nmax - 1}</th><th>long-run level</th></tr>` + ["A", "Q", "G", "H"].map(m => `<tr><td class="m${m}">${m}</td><td>${prev(m).toFixed(4)}</td><td>${last(m).toFixed(4)}</td><td>${md === "ratio" || fam !== "pascal" ? LEVELS[fam].lim[m] : { A: "φ", Q: "φ", G: "√2", H: "1" }[m]}</td></tr>`).join("");
+  $("ratioText").innerHTML = {
+    pascal: md === "ratio" ? "The arithmetic and RMS ratios settle on the golden ratio with a decaying ripple, but the geometric and harmonic ratios keep two branches for ever. A diagonal of even index ends in 1 and the next in a growing number, so the harmonic mean, held down by its smallest entries, roughly doubles and then halves; the geometric branches approach 2 and 1. The pulse is a parity effect of the construction, not a bifurcation." : "The root rate smooths the parity: the geometric branches average to √2 per step and the harmonic mean, which grows only like a power of n, has root rate tending to 1.",
+    catalan: "Two curves approach the peak scale 4, set by the square-root singularity of the Catalan generating function at 1/4; the geometric mean settles on the bulk level 4/√e from Appendix A, and the harmonic mean, held between 1 and n + 1 by the unit entry, tends to 1.",
+    motzkin: "The peak scale is 3, from the nearest singularity 1/3 of the Motzkin generating function; the geometric mean settles on the bulk level ≈ 2.2307, computed from the growth profile of the rows, and the harmonic mean tends to 1.",
+    delannoy: "The peak scale is 3 + 2√2 = (1 + √2)², the reciprocal of the nearest singularity 3 − 2√2 of 1/√(1 − 6z + z²); the geometric mean settles on the bulk level ≈ 3.0494, computed from the growth profile, and the harmonic mean tends to 1.",
+    toy: "Three entries growing as 1, 2ⁿ and 4ⁿ reproduce the three levels exactly: the arithmetic and RMS ratios approach 4, the geometric ratio is 2 at every step, and the harmonic ratio approaches 1."
+  }[fam] + (md === "ratio" && fam !== "pascal" && fam !== "toy" ? " The slow approach comes from powers of n multiplying the exponentials, which the root rate removes only more slowly still." : "");
+}
+$("nmax").oninput = drawRatio;
+
+// ---------------- generating functions ----------------
+const GF = {
+  pascal: { box: "P(z, t) = 1/(1 − z − t z²) &nbsp;&nbsp; tiles: square = z, domino = t z²<br>at t = 1: 1/(1 − z − z²), nearest pole 1/φ, growth scale φ", seq: n => FAM.pascal.rows[n].reduce((a, b) => a + b, 0), seqName: "Fibonacci T<sub>n</sub> (rule)", closed: n => Math.round((PHI ** (n + 1) - (-1 / PHI) ** (n + 1)) / Math.sqrt(5)), closedName: "Binet (φⁿ⁺¹ − ψⁿ⁺¹)/√5", scale: PHI,
+            text: "Multiplying by z appends a square and by t z² a domino, so the generating function is the recurrence written for every length at once, and its nearest pole at 1/φ fixes the growth φ." },
+  catalan: { box: "c = 1 + z c², &nbsp; c(z) = (1 − √(1 − 4z))/(2z)<br>full triangle: c(t)/(1 − z c(t)); square-root singularity at ¼, growth scale 4", seq: n => FAM.catalan.rows[n][n], seqName: "Catalan c<sub>n</sub> (ballot rule)", closed: n => binom(2 * n, n) / (n + 1), closedName: "C(2n, n)/(n + 1)", scale: 4,
+            text: "A balanced walk splits at its first return into (A)B, so counts convolve and the series squares: c = 1 + z c². Expanding the square root by the binomial theorem gives the direct formula." },
+  motzkin: { box: "m = 1 + z m + z² m², &nbsp; m(z) = (1 − z − √(1 − 2z − 3z²))/(2z²)<br>full triangle: m(z)/(1 − t z m(z)); nearest singularity ⅓, growth scale 3", seq: n => FAM.motzkin.rows[n][0], seqName: "Motzkin m<sub>n</sub> (height rule)", closed: n => { let s = 0; for (let j = 0; 2 * j <= n; j++) s += binom(n, 2 * j) * binom(2 * j, j) / (j + 1); return Math.round(s); }, closedName: "Σ C(n, 2j) c<sub>j</sub>", scale: 3,
+            text: "A return path starts with a flat step, or with an up step whose matching down step encloses another path. Filling the 2j non-flat positions with a Catalan walk gives the explicit sum." },
+  delannoy: { box: "B(x, y) = 1/(1 − x − y − x y); central numbers d(z) = 1/√(1 − 6z + z²)<br>nearest singularity 3 − 2√2, growth scale 3 + 2√2 = (1 + √2)²", seq: n => FAM.delannoy.rows[n][n], seqName: "central D(n, n) (king's rule)", closed: n => { let s = 0; for (let j = 0; j <= n; j++) s += binom(n, j) * binom(n, j) * 2 ** j; return Math.round(s); }, closedName: "Σ C(n, j)² 2ʲ", scale: 3 + 2 * Math.SQRT2,
+            text: "Each step multiplies by x, y or x y, so all routes together form a geometric series in x + y + x y. Selecting equal powers of x and y, not setting x = y, extracts the central numbers. The explicit sum shown counts the same numbers by their diagonal steps." }
+};
+function binom(n, k) { let r = 1; for (let i = 1; i <= k; i++) r = r * (n - k + i) / i; return r; }
+function drawGF() {
+  const fam = famC.get() === "toy" ? "pascal" : famC.get(), g = GF[fam]; $("gfBox").innerHTML = g.box; $("gfText").textContent = g.text;
+  let rows = `<tr><th>n</th><th>${g.seqName}</th><th>${g.closedName}</th><th>ratio aₙ₊₁/aₙ</th></tr>`;
+  for (let n = 0; n <= 10; n++) rows += `<tr><td>${n}</td><td>${g.seq(n)}</td><td>${g.closed(n)}</td><td>${(g.seq(n + 1) / g.seq(n)).toFixed(4)}</td></tr>`;
+  rows += `<tr><td>40</td><td colspan=2 style="text-align:right">ratio at n = 40, heading for ${g.scale.toFixed(4)}</td><td>${(g.seq(41) / g.seq(40)).toFixed(4)}</td></tr>`;
+  $("gfTab").innerHTML = rows;
+}
+
+// ---------------- your own row ----------------
+let own = [1, 2, 4, 8, 16];
+function ownInputs() { $("ownRow").innerHTML = own.map((v, i) => `<input type="number" step="any" min="0.0001" value="${v}" data-i="${i}">`).join("");
+  $("ownRow").querySelectorAll("input").forEach(el => el.oninput = () => { const v = +el.value; if (v > 0) { own[+el.dataset.i] = v; drawOwn(); } }); }
+document.querySelectorAll("[data-p]").forEach(b => b.onclick = () => { own = b.dataset.p.split(",").map(Number); ownInputs(); drawOwn(); });
+function drawOwn() { const M = logMeans(own); logLine("ownLine", own, M);
+  $("ownTab").innerHTML = "<tr>" + ["H", "G", "A", "Q"].map(m => `<th class="m${m}" style="text-align:right">${m}</th>`).join("") + "</tr><tr>" + ["H", "G", "A", "Q"].map(m => `<td style="text-align:right">${f(Math.exp(M[m]), 3)}</td>`).join("") + "</tr>"; }
+
+// ---------------- AGM ----------------
+function parseNum(s) { try { return +Function('"use strict";const sqrt=Math.sqrt;return (' + s.replace(/√/g, "sqrt") + ')')(); } catch (e) { return NaN; } }
+function drawAGM() {
+  let a = parseNum($("a0").value), b = parseNum($("b0").value); if (!(a > 0 && b > 0)) { $("agmTab").innerHTML = "<tr><td>enter two positive numbers</td></tr>"; return; }
+  let rows = "<tr><th>j</th><th>aⱼ (arithmetic)</th><th>bⱼ (geometric)</th><th>gap aⱼ − bⱼ</th></tr>";
+  for (let j = 0; j <= 6; j++) { rows += `<tr><td>${j}</td><td>${a.toFixed(15)}</td><td>${b.toFixed(15)}</td><td>${Math.abs(a - b) < 1e-15 ? "< 10⁻¹⁵" : (a - b).toExponential(2)}</td></tr>`; [a, b] = [(a + b) / 2, Math.sqrt(a * b)]; }
+  $("agmTab").innerHTML = rows; const M = a;
+  const a0 = parseNum($("a0").value), b0 = parseNum($("b0").value);
+  // elliptic integral by substitution x = b tan θ ... use x = tan-type map to [0, π/2): ∫0^{π/2} dθ / sqrt(a² cos² + b² sin²)
+  let I = 0; const K = 4000; for (let i = 0; i < K; i++) { const t = (i + .5) / K * Math.PI / 2; I += 1 / Math.sqrt(a0 * a0 * Math.cos(t) ** 2 + b0 * b0 * Math.sin(t) ** 2); } I *= Math.PI / 2 / K;
+  $("agmBox").innerHTML = `common limit M = ${M.toFixed(12)}; &nbsp; π/(2M) = ${(Math.PI / (2 * M)).toFixed(12)}; &nbsp; I(a₀, b₀) by direct integration = ${I.toFixed(12)}`;
+  const Ms = agm(S, 1 / S);
+  $("survTab").innerHTML = `<tr><td>M(s, 1/s)</td><td>${Ms.toFixed(12)}</td></tr><tr><td>π/ϖ, with ϖ = Γ(¼)²/(2√(2π))</td><td>${(Math.PI / VARPI).toFixed(12)}</td></tr>` +
+    `<tr><td>2π ln(e<sup>γ</sup> M(s, 1/s)/√2)</td><td>${(2 * Math.PI * Math.log(Math.exp(GAMMA) * Ms / Math.SQRT2)).toFixed(10)}</td></tr><tr><td>Sierpiński's K</td><td>2.5849817596</td></tr>`;
+}
+function agm(a, b) { for (let i = 0; i < 40; i++) [a, b] = [(a + b) / 2, Math.sqrt(a * b)]; return a; }
+$("a0").oninput = $("b0").oninput = drawAGM;
+$("silver").onclick = () => { $("a0").value = "1+√2"; $("b0").value = "√2-1"; drawAGM(); };
+$("rt2").onclick = () => { $("a0").value = "√2"; $("b0").value = "1"; drawAGM(); };
+$("other").onclick = () => { $("a0").value = "1"; $("b0").value = "1/√2"; drawAGM(); };
+
+function drawAll() { drawTiles(); drawTri(); drawRowMeans(); drawRatio(); drawGF(); drawOwn(); drawAGM(); }
+window.addEventListener("resize", drawAll);
+ownInputs(); drawAll();
+
+</script>
+</body>
+</html>
