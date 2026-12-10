@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Weighted Trees and Cladograms</title>
-<meta name="claude:search" content="An interactive companion for teaching counting and relatedness. A weighted binary tree of purines and pyrimidines shows permutations as leaves, combinations as colour groups and probabilities by multiplying along branches, with a sampler that tests the predictions. A cladogram lab lets you edit a trait table for five animals, weight traits like an attention mechanism, compare the DNA tree with a tree built from traits, and see where convergent traits such as large ears mislead.">
+<meta name="claude:search" content="An interactive companion for teaching counting and relatedness. A weighted binary tree of purines and pyrimidines shows permutations as leaves, combinations as colour groups and probabilities by multiplying along branches, with a sampler that tests the predictions. A cladogram lab lets you edit a trait table for four mammals and a frog, or for the seven periodical cicadas, weight traits like an attention mechanism, compare the DNA tree with a tree built from traits, and see where convergent traits such as large ears mislead.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
@@ -87,13 +87,15 @@ table{border-collapse:collapse;font-size:14px;width:100%}th,td{padding:6px 8px;b
 .add{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.add input{flex:1;min-width:140px}
 .cfig{height:clamp(380px,52vh,480px);background:var(--card);border:1px solid var(--line);border-radius:14px}
 .stat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}.stat div{border-top:3px solid var(--c);padding-top:6px;font-size:13px;color:var(--mut)}.stat b{display:block;font:700 26px/1.1 "Cormorant Garamond",serif;color:var(--ink)}
-td.bad{color:var(--coral);font-weight:600}td.ok{color:var(--Y)}
+td.bad{color:var(--coral);font-weight:600;white-space:nowrap}td.ok{color:var(--Y)}
 .heat td{font-family:"IBM Plex Mono",monospace;font-size:13px}
 @media(max-width:900px){.lab{grid-template-columns:1fr}}
 </style>
 <section class="band" id="descent" style="background:var(--card);border-block:1px solid var(--line)"><div class="wrap">
  <h2>Cladogram lab</h2>
- <p>Tick the traits each animal has, and set how much attention each trait deserves. The lab draws a cladogram with each branch as long as the trait changes along it, compares the tree's distances with the table's, and turns the table into attention weights. The common ancestor is assumed to lack every trait.</p>
+ <p>Tick the traits each species has, and set how much attention each trait deserves. The lab draws a cladogram with each branch as long as the trait changes along it, compares the tree's distances with the table's, and turns the table into attention weights. The common ancestor is assumed to lack every trait.</p>
+ <label style="display:grid;gap:4px;font-size:14px;color:var(--mut);max-width:620px;margin-bottom:12px">Data set <span class="seg" id="setSeg"><button data-k="mammals" aria-pressed="true">Mammals: large ears</button><button data-k="cicadas" aria-pressed="false">Periodical cicadas: 13 or 17 years</button></span></label>
+ <div class="card" id="cicNote" hidden style="margin-bottom:14px;border-left:4px solid var(--R)"><p style="margin:0">The seven periodical cicada species fall into three species groups, and each group contains both 13-year and 17-year species. In December 2026 Araki and colleagues reported in <i>PNAS</i>, from the genomes of all seven species, that the split between 13 and 17 years arose repeatedly and through largely different genetic changes in each group. The life cycle is therefore a convergent trait: switch to <b>Tree from these traits</b> and the table alone groups all the 13-year species together, needing only one change, while the DNA tree needs four. The lab assumes a 17-year ancestor, which is a choice and not a finding.</p></div>
  <h3>Trait table</h3>
  <div class="scroll"><table class="tt" id="tt"></table></div>
  <div class="add"><input type="text" id="newT" placeholder="Add a trait, e.g. four limbs" aria-label="New trait name"><button id="addT">Add trait</button><button id="resetT">Reset</button></div>
@@ -162,12 +164,18 @@ $('s100').onclick=()=>sample(100);$('s1000').onclick=()=>sample(1000);$('sClr').
 const ro1=new ResizeObserver(drawTree);ro1.observe($('tFig'));
 
 // ---------- cladogram lab ----------
-const SP=['Frog','Hare','Fennec fox','Long-eared bat','Hedgehog'];
+const DATA={
+ mammals:{sp:['Frog','Hare','Fennec fox','Long-eared bat','Hedgehog'],dna:[0,[1,[4,[3,2]]]],nbase:5,
+  traits:()=>[{n:'hair',w:1,v:[0,1,1,1,1]},{n:'large ears',w:1,v:[0,1,1,1,0]},{n:'wings',w:1,v:[0,0,0,1,0]},{n:'spines',w:1,v:[0,0,0,0,1]},{n:'jumping legs',w:1,v:[1,1,0,0,0]}],
+  note:'This is the tree DNA evidence supports: hares sit outside a group of hedgehogs, bats and foxes. '},
+ cicadas:{sp:['M. tredecim (13)','M. neotredecim (13)','M. septendecim (17)','M. tredecassini (13)','M. cassini (17)','M. tredecula (13)','M. septendecula (17)'],dna:[[0,[1,2]],[3,4],[5,6]],nbase:1,
+  traits:()=>[{n:'13-year cycle',w:1,v:[1,1,0,1,0,1,0]}],
+  note:'This tree follows the DNA: three species groups (Decim, Cassini, Decula), drawn as a three-way split because their order is not needed here, each containing both life cycles; M. tredecim split from the rest of the Decim group long ago. The 13-year cycle appears on separate branches, just as large ears do in the mammals. '}};
+let SP=DATA.mammals.sp,DNA=DATA.mammals.dna;
 const TCOL=['var(--leaf)','var(--coral)','var(--navy)','var(--Y)','var(--sand)','var(--vio)','var(--R)','var(--mut)'];
-const DEF=()=>({traits:[{n:'hair',w:1,v:[0,1,1,1,1]},{n:'large ears',w:1,v:[0,1,1,1,0]},{n:'wings',w:1,v:[0,0,0,1,0]},{n:'spines',w:1,v:[0,0,0,0,1]},{n:'jumping legs',w:1,v:[1,1,0,0,0]}],top:'dna',mode:'gain'});
+const DEF=(k='mammals')=>({set:k,traits:DATA[k].traits(),top:'dna',mode:'gain'});
+function useSet(k){SP=DATA[k].sp;DNA=DATA[k].dna;Object.assign(C,DEF(k));['topSeg','modeSeg'].forEach(id=>$(id).querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===0)));$('setSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.k===k));$('cicNote').hidden=k!=='cicadas';}
 const C=DEF();
-// DNA-supported tree: (Frog,(Hare,(Hedgehog,(Bat,Fennec))))
-const DNA=[0,[1,[4,[3,2]]]];
 function dist(a,b){return C.traits.reduce((s,t)=>s+t.w*(t.v[a]!==t.v[b]?1:0),0);}
 function upgma(){let cl=SP.map((_,i)=>({t:i,m:[i]}));const D=(x,y)=>{let s=0;x.m.forEach(a=>y.m.forEach(b=>s+=dist(a,b)));return s/(x.m.length*y.m.length);};
  while(cl.length>1){let best=null;for(let i=0;i<cl.length;i++)for(let j=i+1;j<cl.length;j++){const d=D(cl[i],cl[j]);if(!best||d<best[0]-1e-9)best=[d,i,j];}
@@ -206,23 +214,24 @@ function drawClad(A){const s=$('clad'),W=s.clientWidth,H=s.clientHeight;if(!W)re
  s.innerHTML=h;}
 function renderLab(){const A=analyse();drawClad(A);
  // trait table
- $('tt').innerHTML=`<thead><tr><th>Animal</th>${C.traits.map((t,ti)=>`<th><span class="tn" style="color:${TCOL[ti%TCOL.length]}">${esc(t.n)}</span><input type="range" min="0" max="2" step="0.5" value="${t.w}" data-w="${ti}" aria-label="Attention weight for ${esc(t.n)}"><span class="mono" style="font-size:11px">×${t.w}</span>${ti>4?`<br><button data-x="${ti}">remove</button>`:''}</th>`).join('')}</tr></thead><tbody>${SP.map((s,si)=>`<tr><td>${s}</td>${C.traits.map((t,ti)=>`<td><input type="checkbox" data-s="${si}" data-t="${ti}" ${t.v[si]?'checked':''} aria-label="${s} has ${esc(t.n)}"></td>`).join('')}</tr>`).join('')}</tbody>`;
+ $('tt').innerHTML=`<thead><tr><th>Species</th>${C.traits.map((t,ti)=>`<th><span class="tn" style="color:${TCOL[ti%TCOL.length]}">${esc(t.n)}</span><input type="range" min="0" max="2" step="0.5" value="${t.w}" data-w="${ti}" aria-label="Attention weight for ${esc(t.n)}"><span class="mono" style="font-size:11px">×${t.w}</span>${ti>=DATA[C.set].nbase?`<br><button data-x="${ti}">remove</button>`:''}</th>`).join('')}</tr></thead><tbody>${SP.map((s,si)=>`<tr><td>${s}</td>${C.traits.map((t,ti)=>`<td><input type="checkbox" data-s="${si}" data-t="${ti}" ${t.v[si]?'checked':''} aria-label="${s} has ${esc(t.n)}"></td>`).join('')}</tr>`).join('')}</tbody>`;
  $('tt').querySelectorAll('input[type=checkbox]').forEach(c=>c.onchange=()=>{C.traits[+c.dataset.t].v[+c.dataset.s]=c.checked?1:0;renderLab();});
  $('tt').querySelectorAll('input[type=range]').forEach(r=>r.onchange=()=>{C.traits[+r.dataset.w].w=+r.value;renderLab();});
  $('tt').querySelectorAll('button[data-x]').forEach(b=>b.onclick=()=>{C.traits.splice(+b.dataset.x,1);renderLab();});
  // comparison
- let rows='',flag=0;for(let a=0;a<5;a++)for(let b=a+1;b<5;b++){const td=dist(a,b),pd=leafDist(A.T0,A.br,a,b),bad=pd>td+1e-9;if(bad)flag++;rows+=`<tr><td>${SP[a]} – ${SP[b]}</td><td class="mono">${+td.toFixed(2)}</td><td class="mono">${+pd.toFixed(2)}</td><td class="${bad?'bad':'ok'}">${bad?'tree longer: shared trait not inherited':'agree'}</td></tr>`;}
+ let rows='',flag=0;for(let a=0;a<SP.length;a++)for(let b=a+1;b<SP.length;b++){const td=dist(a,b),pd=leafDist(A.T0,A.br,a,b),bad=pd>td+1e-9;if(bad)flag++;rows+=`<tr><td>${SP[a]} – ${SP[b]}</td><td class="mono">${+td.toFixed(2)}</td><td class="mono">${+pd.toFixed(2)}</td><td class="${bad?'bad':'ok'}">${bad?'tree longer':'agree'}</td></tr>`;}
  $('cmp').innerHTML=`<thead><tr><th>Pair</th><th>Table</th><th>Tree</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody>`;
  const dnaLen=(()=>{const keep=C.top;C.top='dna';const x=analyse().total;C.top=keep;return x;})(),trLen=(()=>{const keep=C.top;C.top='trait';const x=analyse().total;C.top=keep;return x;})();
- $('stat').innerHTML=`<div style="--c:var(--R)"><b>${+A.total.toFixed(2)}</b>weighted changes on this tree</div><div style="--c:var(--Y)"><b>${+dnaLen.toFixed(2)} vs ${+trLen.toFixed(2)}</b>DNA tree vs trait tree</div><div style="--c:var(--coral)"><b>${flag}</b>of 10 pairs flagged</div>`;
- $('cNote').textContent=(C.top==='dna'?'This is the tree DNA evidence supports: hares sit outside a group of hedgehogs, bats and foxes. ':'This tree is built only from the table, by repeatedly joining the most similar animals (UPGMA); it needs fewer changes to explain these traits, which is why traits alone can mislead. ')+(A.amb.length?`Equally short placements exist for ${A.amb.join(', ')}: switch the preference above to see the alternative.`:'');
+ $('stat').innerHTML=`<div style="--c:var(--R)"><b>${+A.total.toFixed(2)}</b>weighted changes on this tree</div><div style="--c:var(--Y)"><b>${+dnaLen.toFixed(2)} vs ${+trLen.toFixed(2)}</b>DNA tree vs trait tree</div><div style="--c:var(--coral)"><b>${flag}</b>of ${SP.length*(SP.length-1)/2} pairs flagged</div>`;
+ $('cNote').textContent=(C.top==='dna'?DATA[C.set].note:'This tree is built only from the table, by repeatedly joining the most similar species (UPGMA); it needs fewer changes to explain these traits, which is why traits alone can mislead. ')+(A.amb.length?`Equally short placements exist for ${A.amb.join(', ')}: switch the preference above to see the alternative.`:'');
  // attention
  const sim=(a,b)=>C.traits.reduce((s,t)=>s+t.w*(t.v[a]===t.v[b]?1:0),0);let hh=`<thead><tr><th>attends to →</th>${SP.map(s=>`<th>${s}</th>`).join('')}<th>row</th></tr></thead><tbody>`;
  SP.forEach((s,a)=>{const tot=SP.reduce((t,_,b)=>t+(a===b?0:sim(a,b)),0);hh+=`<tr><td>${s}</td>${SP.map((_,b)=>{if(a===b)return '<td class="mut">–</td>';const v=tot?sim(a,b)/tot:0;return `<td style="background:color-mix(in srgb,var(--R) ${Math.round(v*160)}%,transparent)">${v.toFixed(2)}</td>`;}).join('')}<td class="mono">1</td></tr>`;});
  $('heat').innerHTML=hh+'</tbody>';}
-$('addT').onclick=()=>{const v=$('newT').value.trim();if(!v||C.traits.length>=8)return;C.traits.push({n:v.slice(0,24),w:1,v:[0,0,0,0,0]});$('newT').value='';renderLab();};
+$('addT').onclick=()=>{const v=$('newT').value.trim();if(!v||C.traits.length>=8)return;C.traits.push({n:v.slice(0,24),w:1,v:SP.map(()=>0)});$('newT').value='';renderLab();};
 $('newT').onkeydown=e=>{if(e.key==='Enter')$('addT').click();};
-$('resetT').onclick=()=>{Object.assign(C,DEF());['topSeg','modeSeg'].forEach(id=>$(id).querySelectorAll('button').forEach((x,i)=>x.setAttribute('aria-pressed',i===0)));renderLab();};
+$('resetT').onclick=()=>{useSet(C.set);renderLab();};
+$('setSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{useSet(b.dataset.k);renderLab();});
 $('topSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{C.top=b.dataset.t;$('topSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLab();});
 $('modeSeg').querySelectorAll('button').forEach(b=>b.onclick=()=>{C.mode=b.dataset.m;$('modeSeg').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLab();});
 const ro2=new ResizeObserver(()=>drawClad(analyse()));ro2.observe($('cFig'));
