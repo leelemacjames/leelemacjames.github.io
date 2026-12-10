@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Configuration, Constitution, Source</title>
+<meta name="claude:search" content="An interactive concept map showing how classical field equations are assembled from configuration variables, constitutive (material) laws and source variables, after Enzo Tonti's classification diagrams. Switch between electrostatics, magnetostatics, gravity, heat conduction, elasticity, particle mechanics and circuits to see the same loop filled with each domain's variables. Dark editorial styling with a light page option.">
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<style>
+:root{
+  --bg:#0e1117; --panel:#161b24; --panel2:#1c2330; --ink:#e8e4d8; --muted:#9aa3b2; --rule:#2a3342;
+  --gold:#d4a845; --navy:#1d3557; --cfg:#3fb6c9; --cfgbg:rgba(63,182,201,.10);
+  --con:#e0b43c; --conbg:rgba(224,180,60,.10); --src:#c9485b; --srcbg:rgba(201,72,91,.10);
+  --nrg:#b583e0; --shadow:0 6px 24px rgba(0,0,0,.35);
+}
+[data-theme="light"]{
+  --bg:#f6f3ea; --panel:#fffdf7; --panel2:#f0ece0; --ink:#1f2430; --muted:#5d6575; --rule:#d9d2c0;
+  --gold:#a87b12; --navy:#1d3557; --cfg:#167f91; --cfgbg:rgba(22,127,145,.08);
+  --con:#9a7406; --conbg:rgba(154,116,6,.09); --src:#a3253a; --srcbg:rgba(163,37,58,.07);
+  --nrg:#7a43a8; --shadow:0 4px 16px rgba(60,50,20,.12);
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;line-height:1.55;transition:background .3s,color .3s}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 10px}
+header.banner{border-bottom:1px solid var(--rule);padding-bottom:18px;margin-bottom:18px;position:relative}
+.kicker{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;font-size:.72rem;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);font-weight:600}
+h1{font-size:2.15rem;margin:.25rem 0 .35rem;font-weight:600;letter-spacing:.005em}
+.sub{color:var(--muted);max-width:820px;margin:0;font-style:italic}
+.settings{position:absolute;top:0;right:0}
+.settings button{background:var(--panel);border:1px solid var(--rule);color:var(--ink);border-radius:8px;padding:6px 10px;cursor:pointer;font-family:system-ui,sans-serif;font-size:.85rem}
+.menu{display:none;position:absolute;right:0;top:40px;background:var(--panel);border:1px solid var(--rule);border-radius:10px;padding:12px 14px;box-shadow:var(--shadow);z-index:20;min-width:200px;font-family:system-ui,sans-serif;font-size:.85rem}
+.menu.open{display:block}
+.menu label{display:flex;gap:8px;align-items:center;cursor:pointer;padding:4px 0}
+nav.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:0 0 16px}
+nav.tabs button{font-family:system-ui,sans-serif;font-size:.86rem;background:transparent;border:1px solid var(--rule);color:var(--muted);padding:7px 14px;border-radius:999px;cursor:pointer}
+nav.tabs button.on{background:var(--gold);color:#16120a;border-color:var(--gold);font-weight:600}
+section.tab{display:none}
+section.tab.on{display:block}
+.lede{max-width:900px;margin:0 0 14px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.chip{font-family:system-ui,sans-serif;font-size:.8rem;border:1px solid var(--rule);background:var(--panel);color:var(--ink);padding:5px 11px;border-radius:999px;cursor:pointer}
+.chip.on{border-color:var(--gold);box-shadow:inset 0 0 0 1px var(--gold);color:var(--gold)}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:18px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.mapbox{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:10px;overflow-x:auto}
+.map{position:relative;width:100%;min-width:720px;aspect-ratio:1000/640}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.node{position:absolute;transform:translate(-50%,-50%);border-radius:12px;padding:8px 12px;text-align:center;cursor:pointer;border:2px solid;background:var(--panel);transition:transform .15s,box-shadow .15s;box-shadow:var(--shadow)}
+.node:hover,.node.sel{transform:translate(-50%,-50%) scale(1.04)}
+.node.sel{outline:2px dashed var(--gold);outline-offset:4px}
+.node .k{font-family:system-ui,sans-serif;font-size:.6rem;letter-spacing:.14em;text-transform:uppercase;opacity:.85}
+.node .t{font-weight:600;font-size:.98rem}
+.node .eq{font-size:1.02rem;margin-top:3px;min-height:1.4em;white-space:nowrap}
+.node .nm{font-size:.74rem;color:var(--muted);font-style:italic}
+.n-cfg{border-color:var(--cfg);background:linear-gradient(var(--cfgbg),var(--cfgbg)),var(--panel)}
+.n-cfg .k{color:var(--cfg)}
+.n-src{border-color:var(--src);background:linear-gradient(var(--srcbg),var(--srcbg)),var(--panel)}
+.n-src .k{color:var(--src)}
+.n-con{border-color:var(--con);background:linear-gradient(var(--conbg),var(--conbg)),var(--panel)}
+.n-con .k{color:var(--con)}
+.n-fund{border-color:var(--gold);border-style:double;border-width:4px}
+.n-fund .k{color:var(--gold)}
+.n-nrg{border-color:var(--nrg);border-style:dashed}
+.n-nrg .k{color:var(--nrg)}
+.tag{position:absolute;transform:translate(-50%,-50%);font-family:system-ui,sans-serif;font-size:.68rem;padding:3px 9px;border-radius:999px;border:1px solid var(--rule);background:var(--panel2);color:var(--muted);cursor:pointer;white-space:nowrap}
+.tag:hover{color:var(--ink);border-color:var(--gold)}
+.tag.cfg{border-color:color-mix(in srgb,var(--cfg) 55%,transparent)}
+.tag.src{border-color:color-mix(in srgb,var(--src) 55%,transparent)}
+.tag.con{border-color:color-mix(in srgb,var(--con) 55%,transparent)}
+.colhead{position:absolute;transform:translate(-50%,0);text-align:center;font-family:system-ui,sans-serif;font-size:.66rem;letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+.colhead i{display:block;font-family:"Iowan Old Style",Georgia,serif;text-transform:none;letter-spacing:0;font-weight:400;font-size:.78rem;color:var(--muted)}
+aside.detail{background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:16px 18px;position:sticky;top:12px}
+aside.detail h3{margin:.2rem 0 .5rem;font-size:1.2rem}
+aside.detail .eqbox{background:var(--panel2);border-left:3px solid var(--gold);padding:8px 12px;margin:10px 0;border-radius:0 8px 8px 0;overflow-x:auto}
+aside.detail p{margin:.5rem 0}
+.small{font-size:.86rem;color:var(--muted)}
+.callout{border:1px solid var(--gold);border-radius:10px;padding:10px 14px;margin:14px 0;background:color-mix(in srgb,var(--gold) 7%,transparent)}
+.callout .kicker{display:block;margin-bottom:3px}
+/* scaling */
+.slider{display:flex;align-items:center;gap:12px;font-family:system-ui,sans-serif;font-size:.86rem;margin:6px 0 12px;flex-wrap:wrap}
+.slider input[type=range]{width:220px;accent-color:var(--gold)}
+.slider label{display:inline-flex;align-items:center;gap:6px}
+.ladder{display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));gap:8px;overflow-x:auto;background:var(--panel);border:1px solid var(--rule);border-radius:14px;padding:12px}
+.rung{border-radius:10px;padding:8px;background:var(--panel2);min-height:300px;border-top:4px solid var(--rule)}
+.rung.int{border-top-color:var(--cfg)}
+.rung.ext{border-top-color:var(--src)}
+.rung.geo{border-top-color:var(--con)}
+.rung h4{margin:0 0 2px;text-align:center;font-size:1.05rem}
+.rung .lab{text-align:center;font-family:system-ui,sans-serif;font-size:.62rem;letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.rung .mult{text-align:center;font-family:system-ui,sans-serif;font-size:.8rem;color:var(--gold);margin-bottom:8px}
+.q{font-size:.76rem;padding:5px 7px;margin:4px 0;border-radius:7px;background:var(--panel);border:1px solid var(--rule);cursor:pointer;position:relative}
+.q:hover,.q.sel{border-color:var(--gold)}
+.q .moved{position:absolute;top:-6px;right:-4px;font-family:system-ui,sans-serif;font-size:.58rem;background:var(--gold);color:#16120a;border-radius:999px;padding:0 6px}
+.thermo .rung.geo{opacity:.45}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-family:system-ui,sans-serif;font-size:.78rem;color:var(--muted);margin:8px 0}
+.legend span::before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px;background:var(--c)}
+/* pairs */
+table.pairs{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--rule);border-radius:12px;overflow:hidden;font-size:.92rem}
+table.pairs th{font-family:system-ui,sans-serif;font-size:.68rem;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);text-align:left;padding:10px;background:var(--panel2);border-bottom:1px solid var(--rule)}
+table.pairs td{padding:8px 10px;border-bottom:1px solid var(--rule);vertical-align:middle}
+.side{font-family:system-ui,sans-serif;font-size:.66rem;padding:2px 7px;border-radius:999px;margin-left:6px;white-space:nowrap}
+.side.c{color:var(--cfg);border:1px solid var(--cfg)}
+.side.s{color:var(--src);border:1px solid var(--src)}
+tr.flip td:first-child{border-left:3px solid var(--nrg)}
+footer{border-top:1px solid var(--rule);margin-top:30px;padding:16px 0 26px;text-align:center;font-family:system-ui,sans-serif;font-size:.78rem;color:var(--muted);letter-spacing:.04em}
+footer b{color:var(--gold);font-weight:600}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="banner">
+  <div class="kicker">McMurmerings · the structure of equations</div>
+  <h1>Configuration, Constitution, Source</h1>
+  <p class="sub">How every classical field equation is assembled from geometry, material and balance, after Enzo Tonti’s classification diagrams.</p>
+  <div class="settings">
+    <button id="gear" aria-label="Settings">⚙ Settings</button>
+    <div class="menu" id="menu">
+      <label><input type="checkbox" id="lightToggle"> Light page</label>
+      <label><input type="checkbox" id="coinToggle" checked> Show the 2019 coinages</label>
+    </div>
+  </div>
+</header>
+
+
+<!-- ============ TAB 1: LOOP ============ -->
+<section id="tab-loop">
+  <p class="lede">Every classical field theory follows the same circuit, in which a configuration variable is differentiated into a field by geometry alone, the field is converted by a material law into its partner on the source side, and the partner is tied by a balance law to the source that produced it. Choose a domain and the same skeleton fills with that domain's variables; click any box, edge or tag to read about it.</p>
+  <div class="chips" id="domainChips"></div>
+  <div class="grid">
+    <div class="mapbox"><div class="map" id="map">
+      <svg viewBox="0 0 1000 640" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--muted)"/></marker>
+          <marker id="ahg" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="var(--gold)"/></marker>
+        </defs>
+        <!-- column washes -->
+        <rect x="20" y="70" width="270" height="555" rx="18" fill="var(--cfgbg)"/>
+        <rect x="710" y="70" width="270" height="555" rx="18" fill="var(--srcbg)"/>
+        <rect x="320" y="400" width="360" height="225" rx="18" fill="var(--conbg)"/>
+        <!-- structure edge: cfgP -> cfgF -->
+        <path d="M155 225 L155 405" stroke="var(--cfg)" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+        <!-- constitutive edge: cfgF -> srcF -->
+        <path d="M275 470 L725 470" stroke="var(--con)" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+        <!-- balance edge: srcF -> srcP -->
+        <path d="M845 405 L845 225" stroke="var(--src)" stroke-width="3" fill="none" marker-end="url(#ah)"/>
+        <!-- fundamental: cfgP -> srcP -->
+        <path d="M240 150 C 380 70, 620 70, 760 150" stroke="var(--gold)" stroke-width="2.5" stroke-dasharray="7 6" fill="none" marker-end="url(#ahg)"/>
+        <!-- energy pairing -->
+        <path d="M265 440 C 380 300, 620 300, 735 440" stroke="var(--nrg)" stroke-width="1.8" stroke-dasharray="3 5" fill="none"/>
+      </svg>
+      <div class="colhead" style="left:15.5%;top:12.5%;color:var(--cfg)">Configuration<i class="coin">mensuration-tensive configurations</i></div>
+      <div class="colhead" style="left:84.5%;top:12.5%;color:var(--src)">Source<i class="coin">commensurate source</i></div>
+      <div class="colhead" style="left:50%;top:91%;color:var(--con)">Constitutive<i class="coin">constituent materiality</i></div>
+
+      <div class="node n-cfg" data-id="cfgP" style="left:15.5%;top:28%"></div>
+      <div class="node n-cfg" data-id="cfgF" style="left:15.5%;top:73.5%"></div>
+      <div class="node n-src" data-id="srcP" style="left:84.5%;top:28%"></div>
+      <div class="node n-src" data-id="srcF" style="left:84.5%;top:73.5%"></div>
+      <div class="node n-con" data-id="con" style="left:50%;top:73.5%"></div>
+      <div class="node n-con" data-id="struct" style="left:15.5%;top:50.5%;padding:5px 10px"></div>
+      <div class="node n-src" data-id="bal" style="left:84.5%;top:50.5%;padding:5px 10px"></div>
+      <div class="node n-fund" data-id="fund" style="left:50%;top:9%"></div>
+      <div class="node n-nrg" data-id="nrg" style="left:50%;top:44%"></div>
+
+      <div class="tag cfg" data-tag="compat" style="left:7.2%;top:60%">compatibility</div>
+      <div class="tag cfg" data-tag="gradients" style="left:24%;top:60%">fields as gradients</div>
+      <div class="tag cfg" data-tag="faraday" style="left:15.5%;top:86%">Faraday circuital</div>
+      <div class="tag src" data-tag="noether" style="left:92.5%;top:60%">conservation</div>
+      <div class="tag src" data-tag="continuity" style="left:76%;top:60%">continuity</div>
+      <div class="tag src" data-tag="ampere" style="left:84.5%;top:86%">Ampère circuital</div>
+      <div class="tag con" data-tag="state" style="left:38%;top:84%">equations of state</div>
+      <div class="tag con" data-tag="suscept" style="left:62%;top:84%">susceptibilities</div>
+    </div></div>
+    <aside class="detail" id="detail"></aside>
+  </div>
+</section>
+
+<div class="callout"><span class="kicker">Lineage</span>The three columns follow the classification diagram that Enzo Tonti developed from the 1970s onwards and set out in full in <i>The Mathematical Structure of Classical and Relativistic Physics</i> (Birkhäuser, 2013), where configuration and source variables sit on opposite sides and only the constitutive link carries material constants. The italic column subtitles are the names from the 2019 McMurmerings post “On the Structure of Equations”, which drew the same triage as configuration, phenomenology and source, and they can be hidden in Settings. A companion page, <a id="sizeLink" href="https://claude.ai/artifact/EW14my2GU1KGSvf8wscVAF" style="color:var(--gold)">Intensive, Extensive and Everything Between</a>, takes up the energy pairings at the centre of the loop and the question of how quantities depend on the size of a body.</div>
+<footer>Constructed by Silicon · <b>Anthropic Claude</b> — Architect Carbon · <b>LeeMcCullochJames</b></footer>
+</div>
+
+<script>
+/* ---------- tiny helpers ---------- */
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+function tex(el, s, display){            // render TeX with KaTeX, plain-text fallback
+  if (window.katex){ try{ katex.render(s, el, {throwOnError:false, displayMode:!!display}); return; }catch(e){} }
+  el.textContent = s;
+}
+function fillTex(root){ root.querySelectorAll('[data-tex]').forEach(e => tex(e, e.dataset.tex, e.dataset.display==='1')); }
+const T = String.raw;
+
+/* ---------- domain data: the same loop in seven domains ---------- */
+const D = {
+ electro:{label:'Electrostatics',
+  cfgP:[T`\varphi`,'electric potential'], cfgF:[T`\mathbf E`,'electric field'],
+  struct:T`\mathbf E=-\nabla\varphi`, con:T`\mathbf D=\varepsilon_0\mathbf E+\mathbf P`,
+  srcF:[T`\mathbf D`,'electric displacement'], bal:T`\nabla\!\cdot\!\mathbf D=\rho`, srcP:[T`\rho`,'charge density'],
+  fund:T`-\nabla\!\cdot(\varepsilon\nabla\varphi)=\rho`, fundName:'Poisson’s equation', nrg:T`w=\tfrac12\,\mathbf E\cdot\mathbf D`,
+  note:'With a linear medium, P = ε₀χₑE, so D = εE and the constitutive edge carries the whole of the material response; in vacuum it collapses to ε₀ alone and Poisson’s equation becomes ∇²φ = −ρ/ε₀.'},
+ magneto:{label:'Magnetostatics',
+  cfgP:[T`\mathbf A`,'vector potential'], cfgF:[T`\mathbf B`,'magnetic flux density'],
+  struct:T`\mathbf B=\nabla\times\mathbf A`, con:T`\mathbf H=\mathbf B/\mu_0-\mathbf M`,
+  srcF:[T`\mathbf H`,'magnetising field'], bal:T`\nabla\times\mathbf H=\mathbf J`, srcP:[T`\mathbf J`,'current density'],
+  fund:T`\nabla\times(\mu^{-1}\nabla\times\mathbf A)=\mathbf J`, fundName:'vector Poisson equation', nrg:T`w=\tfrac12\,\mathbf B\cdot\mathbf H`,
+  note:'Here the structure edge is a curl, so ∇·B = 0 comes free as a compatibility condition, and the balance edge is a curl too, whose integral form is Ampère’s circuital law for H.'},
+ grav:{label:'Newtonian gravity',
+  cfgP:[T`\phi`,'gravitational potential'], cfgF:[T`\mathbf g`,'gravitational field'],
+  struct:T`\mathbf g=-\nabla\phi`, con:T`\mathbf D_g=-\mathbf g/4\pi G`,
+  srcF:[T`\mathbf D_g`,'gravitational flux density'], bal:T`\nabla\!\cdot\!\mathbf D_g=\rho_m`, srcP:[T`\rho_m`,'mass density'],
+  fund:T`\nabla^2\phi=4\pi G\rho_m`, fundName:'Poisson’s equation for gravity', nrg:T`w=-\tfrac{1}{8\pi G}\,|\mathbf g|^2`,
+  note:'The constitutive edge holds only the vacuum constant 1/4πG. There is no gravitational polarisation, because mass comes in one sign and so cannot screen, which is why gravity has no D = εE + P of its own.'},
+ heat:{label:'Heat conduction',
+  cfgP:[T`T`,'temperature'], cfgF:[T`\nabla T`,'temperature gradient'],
+  struct:T`\mathbf G=\nabla T`, con:T`\mathbf q=-k\,\nabla T`,
+  srcF:[T`\mathbf q`,'heat flux'], bal:T`\nabla\!\cdot\!\mathbf q=s-\rho c\,\partial_t T`, srcP:[T`s`,'heat source per volume'],
+  fund:T`\rho c\,\partial_t T=\nabla\!\cdot(k\nabla T)+s`, fundName:'heat equation', nrg:T`\dot\sigma=\mathbf q\cdot\nabla(1/T)`,
+  note:'Fourier’s law is the constitutive edge, and the storage term ρc∂T/∂t enters through the balance edge. Heat flow stores no field energy, so the centre of the loop holds the rate of entropy production in its place.'},
+ elastic:{label:'Elasticity',
+  cfgP:[T`\mathbf u`,'displacement'], cfgF:[T`\boldsymbol\varepsilon`,'strain'],
+  struct:T`\boldsymbol\varepsilon=\tfrac12(\nabla\mathbf u+\nabla\mathbf u^{\mathsf T})`, con:T`\boldsymbol\sigma=\mathsf C:\boldsymbol\varepsilon`,
+  srcF:[T`\boldsymbol\sigma`,'stress'], bal:T`\nabla\!\cdot\!\boldsymbol\sigma+\mathbf f=\rho\ddot{\mathbf u}`, srcP:[T`\mathbf f`,'body force density'],
+  fund:T`\mu\nabla^2\mathbf u+(\lambda+\mu)\nabla(\nabla\!\cdot\mathbf u)+\mathbf f=\rho\ddot{\mathbf u}`, fundName:'Navier–Cauchy equations', nrg:T`w=\tfrac12\,\boldsymbol\sigma:\boldsymbol\varepsilon`,
+  note:'Hooke’s law in tensor form is the constitutive edge, with Young’s modulus and Poisson’s ratio packed into the Lamé constants λ and μ. Strain is a symmetrised gradient, so its compatibility conditions (Saint-Venant’s) are the elastic cousin of curl E = 0.'},
+ particle:{label:'Particle mechanics',
+  cfgP:[T`\mathbf x`,'position'], cfgF:[T`\mathbf v`,'velocity'],
+  struct:T`\mathbf v=\dot{\mathbf x}`, con:T`\mathbf p=m\mathbf v`,
+  srcF:[T`\mathbf p`,'momentum'], bal:T`\dot{\mathbf p}=\mathbf F`, srcP:[T`\mathbf F`,'force'],
+  fund:T`m\ddot{\mathbf x}=\mathbf F`, fundName:'Newton’s second law', nrg:T`T=\tfrac12\,\mathbf p\cdot\mathbf v`,
+  note:'Seen through the loop, mass is the constitutive constant of inertia and Newton’s second law is a composite. The force at the source corner is a placeholder that a further constitutive law fills, Hooke’s F = −kx for the post’s dodgy oscillator or GMm/r² for gravitation, and closing it that way is what makes the spring an interlocutor.'},
+ circuit:{label:'DC circuit network',
+  cfgP:[T`V_i`,'node potential'], cfgF:[T`\Delta V_{ij}`,'branch voltage'],
+  struct:T`\Delta V_{ij}=V_i-V_j`, con:T`I_{ij}=\Delta V_{ij}/R_{ij}`,
+  srcF:[T`I_{ij}`,'branch current'], bal:T`\textstyle\sum_j I_{ij}=I_i^{\text{ext}}`, srcP:[T`I^{\text{ext}}`,'injected current'],
+  fund:T`\mathsf L\,\mathbf V=\mathbf I^{\text{ext}}`, fundName:'nodal (graph Laplacian) equation', nrg:T`P=\textstyle\sum I_{ij}\,\Delta V_{ij}`,
+  note:'The discrete version makes the anatomy plain. Kirchhoff’s voltage law is the compatibility condition of the structure edge, since potential differences round any loop sum to zero, Ohm’s law is the constitutive edge, and Kirchhoff’s current law is the balance edge.'}
+};
+
+/* ---------- general explanations for each slot ---------- */
+const G = {
+ cfgP:{k:'Configuration · primary',t:'Configuration variables',
+  p:'These say where things are and how they are arranged: positions, displacements, potentials, and temperature as a state. They are read by instruments that compare without drawing anything off, such as rulers, clocks, voltmeters and thermometers, and in Poincaré’s terms they record state and mutual distance, since only differences in them are ever physical.'},
+ cfgF:{k:'Configuration · field',t:'Configuration field',
+  p:'Differentiating a configuration variable gives a field such as E, B, strain or velocity. Because it is a derivative of something, it inherits compatibility conditions without any physics being added.'},
+ struct:{k:'Edge · equations of structure',t:'Equations of structure',
+  p:'Pure geometry takes the configuration variable to its field, through a gradient, a curl, a symmetrised gradient or a time derivative, and no material constant appears anywhere on this edge. The equation holds for every substance, which is the mark of a structural law.'},
+ con:{k:'Edge · constitutive equations',t:'Constitutive equations',
+  p:'This is the only edge on which the material enters, through ε, μ, k, the elastic moduli or the mass, and so Hooke, Ohm, Fourier and D = ε₀E + P all belong here. An equation of state such as pV = nRT is of the same kind, since it links configuration variables (V, T) to a source-side response (p). The 2019 post called this edge the copula, the predicate that joins measurable quality to source law.'},
+ srcF:{k:'Source · field',t:'Source field',
+  p:'The partner of the configuration field, measured as a flux or density of something that can be counted: displacement D, H, stress, momentum, heat flux. It is what a balance law keeps account of.'},
+ bal:{k:'Edge · equations of balance',t:'Equations of balance',
+  p:'What leaves a region must be accounted for by what is produced or stored inside it. This is bookkeeping that holds for every material, so conservation laws and their Noether symmetries sit on this edge, along with Gauss’s law and the continuity equation.'},
+ srcP:{k:'Source · primary',t:'Source variables',
+  p:'Charge, current, mass, force and heat: the causes in the post’s table, found by counting, weighing or collecting, and additive when systems are put together.'},
+ fund:{k:'Composite · the field equation',t:'Fundamental equations are composites',
+  p:'Going round the loop composes structure, constitution and balance into a single equation of second order that ties the potential directly to its source. Poisson’s equation, the heat equation, the Navier–Cauchy equations and mẍ = F are all assembled this way, which is the sense in which the 2019 post said that wave-field equations are built from configuration and source variables together.'},
+ nrg:{k:'Pairing · energy',t:'Energy as a product across the loop',
+  p:'Multiplying a configuration field by its source partner gives an energy density or a power, the conjugate composite of the 2019 map. In every pair one member is intensive and the other extensive, which the companion page on size dependency takes up.'}
+};
+const TAGS = {
+ compat:['Compatibility equations',T`\nabla\times\nabla\varphi=0,\quad \nabla\!\cdot\nabla\times\mathbf A=0`,'A field that is the derivative of a potential cannot be arbitrary. The curl of a gradient and the divergence of a curl vanish identically, so curl E = 0 in statics and div B = 0 always, and these hold before any material is specified.'],
+ gradients:['Fields as gradients',T`\mathbf E=-\nabla\varphi,\quad \mathbf g=-\nabla\phi`,'Fields on the configuration side are derivatives of potentials, which is why only potential differences are measurable and why the post’s Poincaré could treat absolute position as unobservable.'],
+ faraday:['Faraday’s circuital law',T`\oint_C\mathbf E\cdot d\boldsymbol\ell=-\frac{d}{dt}\int_S\mathbf B\cdot d\mathbf S`,'This circuital law contains no charge, no current and no material constant, so it belongs on the configuration side. With ∇·B = 0 it forms the configuration half of Maxwell’s equations.'],
+ noether:['Conservation laws',T`\partial_\mu T^{\mu\nu}=0`,'Every continuous symmetry yields a conserved current (Noether), and the resulting conservation law is a balance equation on the source side: energy and momentum from time and space translation, charge from phase symmetry.'],
+ continuity:['Continuity equation',T`\dot\rho+\nabla\!\cdot(\rho\mathbf v)=0`,'The prototype balance equation. Written with the convective derivative it reads ρ̇ + ρ∇·v = 0, the form on the 2019 map, with the dot now meaning a rate following the flow.'],
+ ampere:['Ampère’s circuital law',T`\oint_C\mathbf H\cdot d\boldsymbol\ell=I_{\text{enc}}+\frac{d}{dt}\int_S\mathbf D\cdot d\mathbf S`,'This law counts enclosed current, so it is a balance equation and belongs on the source side. The 2019 map placed it among the configuration-side circuital laws because it was written as ∮B·dℓ = μ₀I, a form that has quietly absorbed the vacuum constitutive law B = μ₀H; separating H from B returns it to the source side.'],
+ state:['Equations of state',T`f(p,V,T)=pV-nRT=0`,'An equation of state is a constitutive relation for a whole sample in equilibrium, linking configuration variables (V, T) to the source-side response p. The post’s copula is most visible here.'],
+ suscept:['Material susceptibilities',T`\mathbf P=\varepsilon_0\chi_e\mathbf E,\quad \mathbf M=\chi_m\mathbf H`,'Susceptibilities and moduli are the numbers a constitutive law needs. They are intensive, belonging to the stuff and not to the sample, which is why they appear in data booklets.']
+};
+
+/* ---------- render the loop ---------- */
+let dom = 'electro', selId = 'fund';
+function renderNodes(){
+  const d = D[dom];
+  const fill = (id, k, title, eq, nm) => {
+    const n = document.querySelector(`.node[data-id="${id}"]`);
+    n.innerHTML = `<div class="k">${k}</div>${title?`<div class="t">${title}</div>`:''}<div class="eq" data-tex="${eq.replace(/"/g,'&quot;')}"></div>${nm?`<div class="nm">${nm}</div>`:''}`;
+  };
+  fill('cfgP','configuration','',d.cfgP[0],d.cfgP[1]);
+  fill('cfgF','configuration field','',d.cfgF[0],d.cfgF[1]);
+  fill('srcP','source','',d.srcP[0],d.srcP[1]);
+  fill('srcF','source field','',d.srcF[0],d.srcF[1]);
+  fill('struct','structure','',d.struct,'');
+  fill('bal','balance','',d.bal,'');
+  fill('con','constitutive','',d.con,'material enters here');
+  fill('fund','field equation','',d.fund,d.fundName);
+  fill('nrg','energy pairing','',d.nrg,'');
+  fillTex($('#map'));
+  showDetail(selId);
+}
+function showDetail(id){
+  selId = id;
+  $$('.node').forEach(n => n.classList.toggle('sel', n.dataset.id===id));
+  const d = D[dom], g = G[id];
+  const eq = {cfgP:d.cfgP[0],cfgF:d.cfgF[0],srcP:d.srcP[0],srcF:d.srcF[0],struct:d.struct,bal:d.bal,con:d.con,fund:d.fund,nrg:d.nrg}[id];
+  const extra = id==='fund' ? `<p class="small">${d.note}</p>` : '';
+  $('#detail').innerHTML = `<div class="kicker">${g.k}</div><h3>${g.t}</h3>
+    <div class="eqbox" data-tex="${eq.replace(/"/g,'&quot;')}" data-display="1"></div>
+    <p>${g.p}</p><p class="small">In ${d.label.toLowerCase()} this slot holds the expression above.</p>${extra}`;
+  fillTex($('#detail'));
+}
+function showTag(key){
+  selId = null; $$('.node').forEach(n => n.classList.remove('sel'));
+  const [t, eq, p] = TAGS[key];
+  $('#detail').innerHTML = `<div class="kicker">Satellite concept</div><h3>${t}</h3>
+    <div class="eqbox" data-tex="${eq.replace(/"/g,'&quot;')}" data-display="1"></div><p>${p}</p>`;
+  fillTex($('#detail'));
+}
+function buildChips(){
+  const box = $('#domainChips');
+  Object.entries(D).forEach(([k,v]) => {
+    const b = document.createElement('button'); b.className='chip'+(k===dom?' on':''); b.textContent=v.label;
+    b.onclick = () => { dom=k; $$('#domainChips .chip').forEach(c=>c.classList.remove('on')); b.classList.add('on'); renderNodes(); };
+    box.appendChild(b);
+  });
+}
+$$('.node').forEach(n => n.addEventListener('click', () => showDetail(n.dataset.id)));
+$$('.tag').forEach(t => t.addEventListener('click', () => showTag(t.dataset.tag)));
+
+/* ---------- settings ---------- */
+$('#gear').onclick = e => { e.stopPropagation(); $('#menu').classList.toggle('open'); };
+document.addEventListener('click', e => { if(!$('#menu').contains(e.target)) $('#menu').classList.remove('open'); });
+function setTheme(light){ document.documentElement.dataset.theme = light?'light':'dark'; try{localStorage.setItem('se-theme', light?'light':'dark');}catch(e){} }
+$('#lightToggle').onchange = e => setTheme(e.target.checked);
+$('#coinToggle').onchange = e => $$('.coin').forEach(c => c.style.display = e.target.checked?'block':'none');
+try{ if(localStorage.getItem('se-theme')==='light'){ $('#lightToggle').checked=true; setTheme(true);} }catch(e){}
+
+/* ---------- boot once KaTeX has loaded (or failed) ---------- */
+function boot(){ buildChips(); renderNodes(); }
+window.addEventListener('load', boot);
+</script>
+</body>
+</html>
