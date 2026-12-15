@@ -1,0 +1,882 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080d16">
+<title>Olbers’ paradox · Cosmology Lab</title>
+<style>
+:root{
+  color-scheme:dark;
+  --sky:#080d16;--surface:#0f1724;--border:#273345;--grid:#263244;--ink:#f5f5f3;--muted:#afbdcf;
+  --quiet:#9aacc2;--gold:#ffc474;--cyan:#5ddae1;--sub:#151f2e;--edge:clamp(1.1rem,5.35vw,6.5rem);
+  --serif:Georgia,'Times New Roman',serif;--mono:ui-monospace,'SFMono-Regular',Consolas,'Liberation Mono',monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sky);color:var(--ink);font:1rem/1.52 Inter,-apple-system,BlinkMacSystemFont,'Segoe UI',Arial,sans-serif;-webkit-font-smoothing:antialiased}
+h1,h2,h3,p,figure,fieldset{margin:0}
+a{color:var(--cyan);text-underline-offset:3px}
+button,select,input{margin:0;color:inherit;font:inherit}
+button,select{cursor:pointer}
+button{display:inline-flex;align-items:center;justify-content:center;gap:.52rem;border:1px solid transparent;background:none;padding:0;font-size:.9rem;font-weight:500;line-height:1.35;white-space:nowrap;border-radius:8px;transition:background .15s,border-color .15s,color .15s}
+button:hover{color:white;background:#ffffff0c}
+button:disabled{opacity:.4;cursor:default;background:none}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible,canvas:focus-visible{outline:2px solid var(--cyan);outline-offset:4px}
+button svg,.icon{width:1.15rem;height:1.15rem;flex:none;stroke:currentColor;stroke-width:1.7;fill:none;stroke-linecap:round;stroke-linejoin:round}
+svg{vertical-align:middle}
+.frame{width:min(1272px,100% - var(--edge)*2);margin-inline:auto}
+nav{border-bottom:1px solid #ffffff17;background:#080d16}
+nav .frame,nav .actions,.brand,.head,.legend,.axis-wrap,.model-top,.row,.results,.result-head,.summary-row,.guide-head,.selects,.presets,.line-key,.preset-list,.companion,.foot{display:flex;align-items:center}
+nav .frame,.head,.row,.model-top,.result-head,.guide-head,.summary-row,.foot{justify-content:space-between}
+nav .frame{height:68px}
+.brand{gap:11px;font-size:1.14rem;letter-spacing:-.035em;font-weight:600}
+.brand svg{width:35px;height:37px;color:var(--gold)}
+.actions{gap:1rem}
+.actions button{font-size:.9rem;color:#d2dbe8;padding:9px 12px}
+.actions .download,.outlined{border:1px solid #344154;background:#101927;padding:9px 15px}
+.actions button:hover,.outlined:hover{color:white;background:#1b2637;border-color:#42526c}
+.hero{position:relative;overflow:hidden;isolation:isolate}
+#universe{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.hero .frame{display:grid;grid-template-columns:53% 47%;align-items:center;position:relative;min-height:250px;padding:2rem 0 2.25rem}
+h1{font:normal clamp(3.1rem,5.15vw,4.7rem)/1.08 var(--serif);letter-spacing:-.043em;color:#fff9ef;margin-bottom:14px}
+.hero p{font-size:clamp(1rem,1.22vw,1.125rem);line-height:1.57;color:#c6d0dd;max-width:61ch;letter-spacing:.001em;text-wrap:pretty}
+.hero strong{font-weight:600;color:#f4f6fa}
+#illustration{position:relative;height:100%;min-height:182px;margin-left:6%}
+.presets{gap:20px;padding-block:19px;border-top:1px solid #26303e}
+.presets h2{font-size:.91rem;font-weight:500;color:#b8c5d6}
+.preset-list{gap:9px;flex-wrap:wrap}
+.preset-list button{padding:9px 16px;color:#c9d3df;font-size:.91rem;line-height:1.25;border:1px solid #2c384b;border-radius:100px;background:#101824}
+.preset-list button:hover{border-color:#8191a9}
+.preset-list button[aria-pressed=true]{background:#342921;border-color:#bb8f52;color:#ffd092}
+.preset-list button svg{display:none;width:1.02rem;height:1.02rem;stroke-width:2}
+.preset-list button[aria-pressed=true] svg{display:inline-block}
+.workspace{display:grid;grid-template-columns:clamp(314px,27vw,364px) minmax(0,1fr);gap:20px;align-items:start}
+.panel{min-width:0;border:1px solid var(--border);background:var(--surface);border-radius:16px;overflow:hidden}
+.head{gap:10px;flex-wrap:wrap}
+h2{font-size:1.23rem;line-height:1.3;letter-spacing:-.025em;font-weight:600}
+.model-top h2{display:flex;align-items:center;gap:11px}
+.model-top .icon{color:var(--gold);width:1.28rem;height:1.28rem}
+.model-top{padding:17px 22px 16px}
+.subtle{color:var(--muted);padding:6px;gap:6px}
+.subtle svg{width:1rem;height:1rem}
+.inputs{border-top:1px solid var(--border);padding:21px 23px 20px}
+.inputs h3{font-size:1rem;line-height:1.4;letter-spacing:-.01em;font-weight:600}
+.inputs p{color:var(--muted);font-size:.9rem;line-height:1.52;margin-top:5px;text-wrap:pretty}
+.equation{font-family:var(--serif);font-size:1.09em;letter-spacing:.01em}
+sup,sub{line-height:0}
+.control{--accent:var(--gold)}
+.control+.control{margin-top:18px}
+.control .row{min-height:25px;gap:6px}
+.control label{font-size:.945rem;font-weight:500;color:#e6ebf2;display:flex;align-items:center;gap:8px}
+.control label i{font:italic 1.06rem var(--serif);color:#bfccdc}
+.control output,.read-val{font:500 .925rem/1.35 var(--mono);color:var(--accent);white-space:nowrap;font-variant-numeric:tabular-nums}
+input[type=range]{appearance:none;display:block;width:100%;height:22px;border-radius:4px;margin-top:6px;background:none;cursor:pointer;accent-color:var(--accent)}
+input[type=range]::-webkit-slider-runnable-track{height:4px;background:linear-gradient(90deg,var(--accent) var(--pct),#344256 var(--pct));border-radius:5px}
+input[type=range]::-moz-range-track{height:4px;background:linear-gradient(90deg,var(--accent) var(--pct),#344256 var(--pct));border-radius:5px}
+input[type=range]::-webkit-slider-thumb{appearance:none;width:14px;height:14px;background:var(--accent);box-shadow:0 0 0 3px #0f1724,0 0 12px #ffffff22;border:0;border-radius:50%;margin-top:-5px}
+input[type=range]::-moz-range-thumb{width:14px;height:14px;background:var(--accent);box-shadow:0 0 0 3px #0f1724;border:0;border-radius:50%}
+input[type=range]:hover::-webkit-slider-thumb{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 18%,transparent)}
+.ends{display:flex;justify-content:space-between;color:var(--quiet);font-size:.8rem;line-height:1.1;padding-top:2px}
+.model-controls .groupfields{padding-top:17px}
+.control.ring{--accent:var(--cyan)}
+.control label .icon{width:1.25rem;height:1.25rem;color:var(--accent)}
+.small-note{font-size:.875rem;color:var(--muted);line-height:1.45}
+.impact{margin-top:18px;border:1px solid var(--border);background:#0a121e;border-radius:9px;padding:12px 13px;font-size:.88rem;color:var(--muted);line-height:1.45}
+.impact strong{font-weight:500;color:#fff}
+#lightLaws p{margin-top:0}
+.charts{display:flex;flex-direction:column;gap:20px;min-width:0}
+.chart{padding:21px 24px 0}
+.axis-wrap{gap:10px}
+.selects{background:#090f19;gap:3px;border:1px solid #2b3647;padding:3px;border-radius:9px}
+.selects button{color:var(--muted);border-radius:6px;padding:5px 12px;font-size:.875rem}
+.selects button[aria-pressed=true]{background:#263447;color:#f8fafc;box-shadow:inset 0 0 0 1px #ffffff0a}
+.zoom,.close{width:34px;height:34px;color:#b8c6d6}
+.zoom{margin-right:-7px}
+.zoom svg{width:17px;height:17px}
+.legend{gap:15px;margin-top:10px;min-height:28px;flex-wrap:wrap}
+.line-key{color:#d1dbe7;gap:8px;font-size:.9rem;font-weight:400;padding:4px;border-radius:4px}
+.line-key:first-child{margin-left:-4px}
+.line-key[aria-pressed=false]{opacity:.56;text-decoration:line-through}
+.line-key .sample{position:relative;width:26px;height:2.5px;background:var(--series);border-radius:5px;display:inline-block}
+.sample:after{content:"";position:absolute;left:50%;top:50%;translate:-50% -50%;width:8px;height:8px;background:var(--series);border-radius:50%}
+[data-d="2"]{--series:var(--cyan)}[data-d="3"]{--series:var(--gold)}
+[data-d="2"] .sample:after{border-radius:1px;rotate:45deg;width:7px;height:7px}
+.line-key.bar .sample{width:11px;height:11px;border-radius:2px}
+.line-key.bar .sample:after{display:none}
+.legend .note{color:var(--quiet);font-size:.82rem;margin-left:auto}
+.plot{position:relative;width:100%;height:clamp(268px,21vw,312px);margin:11px 0 15px}
+.plot canvas{display:block;width:100%;height:100%;touch-action:pan-y;cursor:crosshair;outline-offset:1px}
+.tip{position:absolute;pointer-events:none;top:4px;min-width:148px;padding:10px 12px;border:1px solid #3b4d63;border-radius:9px;background:#080f1cf5;color:var(--ink);font-size:.85rem;box-shadow:0 4px 24px #0005}
+.tip[hidden]{display:none}
+.tip div{display:flex;align-items:center;justify-content:space-between;gap:13px}
+.tip div+div{margin-top:4px}
+.tip .value{color:var(--series);font-size:.86rem;font-family:var(--mono)}
+.results{align-items:stretch;margin:0 -24px;border-top:1px solid var(--border);background:#0d1522}
+.result{flex:1;min-width:0;padding:17px 24px 19px}
+.result+.result{border-left:1px solid var(--border)}
+.result-head{gap:10px;flex-wrap:wrap}
+.result h3{display:flex;align-items:center;gap:8px;font-size:.92rem;color:#d9e3ee;font-weight:500}
+.result .icon{width:21px;height:21px;color:var(--series)}
+.total{font:500 1.45rem/1.2 var(--mono);color:var(--series);letter-spacing:-.04em}
+
+.law{display:flex;align-items:baseline;justify-content:space-between;gap:3px 12px;flex-wrap:wrap;margin-top:5px;font-size:.91rem;color:#b8c7d8;line-height:1.48}
+.law span{color:#f0f3f6}.law .derivative{color:var(--muted)}
+.law .equation{white-space:nowrap}
+#layer .plot{height:258px}
+.layer-foot{border-top:1px solid var(--border);padding:17px 0 18px;color:#c3cfdf;font-size:.94rem;line-height:1.55}
+.layer-foot strong{font-weight:600;color:#f5f5f5}
+.foot{padding:20px 0 40px;color:var(--quiet);font-size:.9rem;gap:16px;align-items:flex-start}
+.foot p{max-width:90ch}
+.foot button{margin-top:-4px}
+.data{border-top:1px solid var(--border);margin-top:22px}
+summary{font-size:.95rem;font-weight:500;color:#d3deec;cursor:pointer;padding:17px 0}
+.tablebox{max-height:380px;overflow:auto}
+table{font-size:.9rem;color:var(--muted);width:100%;border-collapse:collapse;text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+th,td{padding:.6em .8em;border-bottom:1px solid var(--border)}
+th{color:var(--ink);font-weight:500}
+thead th{position:sticky;top:0;background:#142031}
+table :first-child{text-align:left}
+.table-options{display:flex;align-items:center;gap:20px;justify-content:space-between;margin-bottom:14px}
+dialog{background:var(--surface);padding:0;color:var(--ink);border:1px solid #37465c;border-radius:16px;max-height:90dvh;width:min(710px,94vw);max-width:96vw}
+dialog::backdrop{background:#010712cb;backdrop-filter:blur(5px)}
+body:has(dialog[open]){overflow:hidden}
+.guide-head{padding:15px 23px 15px 28px;border-bottom:1px solid var(--border);position:sticky;top:0;background:#0e1725;z-index:1}
+.guide-text{padding:22px 28px 28px;color:#c9d4e1;line-height:1.6}
+.guide-text h3{color:#f2f5fa;line-height:1.3;font-size:1.12rem;margin:25px 0 9px}
+.guide-text h3:first-child{margin-top:0}
+.guide-text p+p{margin-top:10px}
+.guide-text strong{color:#edf2fa;font-weight:600}
+.formula{margin:16px 0;padding:14px 16px;background:#09111c;color:#fff3dc;border-left:2px solid var(--gold);font:1.25rem/1.7 var(--serif)}
+.guide-text ul{padding-left:20px}
+.guide-text li{padding-left:4px;margin-top:8px}
+#enlarged{width:min(1450px,95vw);max-height:95dvh}
+#enlarged .chart{border:none}
+#enlarged .plot{height:clamp(255px,calc(88dvh - 225px),800px)}
+#enlarged .out,.in,.mobile-toggle{display:none}
+#enlarged .in{display:inline-block}
+@media(max-width:1120px){
+  :root{--edge:3.6vw}
+  .workspace{grid-template-columns:301px minmax(0,1fr);gap:16px}
+  .charts{gap:16px}
+  .chart{padding:18px 20px 0}
+  .results{margin-inline:-20px}
+  .result{padding:15px 18px}
+  .model-top,.inputs{padding-inline:18px}
+  .hero .frame{grid-template-columns:54% 46%}
+  .legend{gap:12px}
+  .legend .note{font-size:.81rem}
+}
+@media(max-width:950px){
+  h2{font-size:1.1rem}
+  .workspace{grid-template-columns:265px minmax(0,1fr)}
+  .inputs,.model-top{padding-inline:15px}
+  .chart{padding:16px 16px 0}
+  .results{margin-inline:-16px}
+  .result{padding:14px}
+  .selects button{padding:5px 8px}
+  .legend .note{display:none}
+  .control label{font-size:.9rem}
+  .model-top h2{gap:6px}
+  .model-top .subtle{font-size:.85rem}
+  .presets{gap:12px}
+  .preset-list{gap:7px}
+  .preset-list button{padding:9px 12px}
+  .result-head{gap:6px}
+  .head .axis-wrap{gap:6px}
+  .axis-title{display:none}
+}
+@media(max-width:790px){
+  :root{--edge:4.5vw}
+  nav .frame{height:58px}
+  .brand{font-size:1rem;gap:7px}
+  .brand svg{width:30px}
+  .actions{gap:5px}
+  .actions button{padding:8px 10px}
+  .workspace{display:flex;flex-direction:column;gap:14px}
+  .model-controls,.charts{width:100%}
+  .model-fields{display:grid;grid-template-columns:1fr 1fr}
+  .model-fields .inputs:last-child{grid-column:span 2}
+  .model-fields .inputs{padding:17px 20px}
+  .model-fields .inputs:first-child{border-right:1px solid var(--border)}
+  .mobile-toggle{display:inline-flex;width:31px;height:31px}
+  .mobile-toggle[aria-expanded=true] svg{transform:rotate(180deg)}
+  .model-top{padding:11px 16px}
+  .model-top h2{cursor:pointer;flex:1;gap:10px}
+  .model-top .subtle{margin-right:10px}
+  .model-fields.folded{display:none}
+  .charts{gap:14px}
+  .hero .frame{grid-template-columns:56% 44%;min-height:0;padding-block:25px}
+  h1{font-size:clamp(2.4rem,6.4vw,3.2rem);margin-bottom:12px}
+  .hero p{font-size:1rem;line-height:1.47}
+  .preset-list{flex:1}
+  .presets{align-items:flex-start;padding-block:14px}
+  .presets h2{padding-top:7px}
+  .preset-list button{font-size:.86rem;padding:8px 11px}
+  .foot{flex-wrap:wrap}
+  .legend .note{display:block}
+}
+@media(max-width:625px){
+  .hero .frame{display:block;padding-block:23px 0}
+  #illustration{height:clamp(130px,38vw,167px);min-height:0;margin:0}
+  h1{font-size:clamp(2.45rem,11.5vw,3.35rem);margin-bottom:10px}
+  .hero p{max-width:none}
+  .actions .guide-button span,.actions .download span{display:none}
+  .actions button{padding:8px}
+  .actions .guide-button{border:1px solid #344154}
+  .actions{gap:10px}
+  .presets h2{display:none}
+  .preset-list{gap:7px}
+  .preset-list button{padding:8px 12px;font-size:.875rem}
+  .model-fields{display:block;max-height:47dvh;overflow-y:auto}
+  .model-fields .inputs:first-child{border-right:none}
+  .legend .note{display:none}
+  .chart{padding:15px 13px 0}
+  .results{margin-inline:-13px}
+  .result{padding:14px 12px}
+  .result-head{display:block}
+  .total{margin-top:6px;display:block;font-size:1.25rem}
+  .result h3{font-size:.875rem;gap:5px}
+  .law{font-size:.875rem}
+  .plot{height:241px}
+  .guide-text{padding:20px}
+  .guide-head{padding:14px 15px 14px 20px}
+  .table-options{gap:10px}
+  .axis-wrap .selects button{font-size:.82rem;padding:5px 8px}
+  .head{gap:6px}
+  .head h2{font-size:1.07rem}
+  .zoom{margin-right:-4px;width:28px}
+  .legend{margin-top:7px;gap:9px}
+  .line-key{font-size:.875rem}
+}
+@media(max-width:435px){
+  .head{display:grid;grid-template-columns:1fr auto;position:relative}
+  .head .zoom{position:absolute;right:0;top:-5px}
+  .head .axis-wrap{grid-column:span 2;margin-top:4px;justify-content:space-between}
+  .axis-title{display:inline}
+  .legend{margin-top:8px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+<defs>
+<symbol id="book" viewBox="0 0 24 24"><path d="M12 6Q7 3 2 5v14q5-2 10 1 5-3 10-1V5q-5-2-10 1v14"/></symbol>
+<symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M3.5 15v4a1.5 1.5 0 0 0 1.5 1.5h14a1.5 1.5 0 0 0 1.5-1.5v-4"/></symbol>
+<symbol id="check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M3 6h4m5 0h9M3 12h11m5 0h2M3 18h5m5 0h8"/><circle cx="9" cy="6" r="2.2"/><circle cx="16.5" cy="12" r="2.2"/><circle cx="10.5" cy="18" r="2.2"/></symbol>
+<symbol id="reset" viewBox="0 0 24 24"><path d="M4 9a8.3 8.3 0 1 1 1 8M4 3v6h6"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
+<symbol id="expand" viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></symbol>
+<symbol id="cross" viewBox="0 0 24 24"><path d="M5 5l14 14M5 19 19 5"/></symbol>
+<symbol id="ring" viewBox="0 0 24 24"><g transform="rotate(-23 12 12)" stroke-width="1.45"><ellipse cx="12" cy="12" rx="11" ry="5.8"/><ellipse cx="12" cy="12" rx="7" ry="3.1"/></g></symbol>
+<symbol id="shell" viewBox="0 0 24 24"><g transform="rotate(-23 12 12)" stroke-width="1.45"><circle cx="12" cy="12" r="9.7"/><ellipse cx="12" cy="12" rx="9.7" ry="3.6"/><path d="M12 2.3c-5.3 1-5.3 18.4 0 19.4"/></g></symbol>
+</defs></svg>
+<nav aria-label="Simulator tools"><div class="frame">
+<div class="brand">
+<svg viewBox="0 0 42 42" fill="none" aria-hidden="true">
+<circle cx="21" cy="21" r="14.4" stroke="currentColor" stroke-width="1.5"/>
+<ellipse cx="21" cy="21" rx="21.5" ry="7.4" transform="rotate(-35 21 21)" stroke="currentColor" stroke-width="1.45"/>
+<path d="M21 8.8C22.5 18.5 23 19.5 32 21C23.3 22.4 22.6 23.3 21 33C19.5 23.3 18.8 22.5 10 21C18.8 19.4 19.6 18.6 21 8.8Z" fill="currentColor" stroke="#080d16" stroke-width="1.3"/>
+<circle cx="11.5" cy="10.5" r="2.4" fill="currentColor"/></svg>Cosmology Lab
+</div>
+<div class="actions">
+<button class="guide-button" aria-label="Model guide" aria-haspopup="dialog" title="Model guide"><svg><use href="#book"/></svg><span>Model guide</span></button>
+<button class="download" id="save" aria-label="Download HTML" title="Download HTML for offline use"><svg><use href="#download"/></svg><span>Download HTML</span></button>
+</div></div></nav>
+<main>
+<header class="hero">
+<canvas id="universe" aria-hidden="true"></canvas>
+<div class="frame">
+<div><h1>Olbers’ paradox</h1>
+<p><strong>Why is the night sky dark?</strong> Imagine identical stars shining forever, spread evenly through an infinite, static universe. A thin shell twice as far away holds four times as many stars. Each looks a quarter as bright. Every shell of equal thickness adds the same light. Where does the sum stop?</p></div>
+<div id="illustration" role="img" aria-label="A blue annulus in a plane and a gold spherical shell around central observers. At a fixed thickness, star counts grow as r and r squared respectively."></div>
+</div>
+</header>
+<div class="frame">
+<section class="presets" aria-labelledby="presetTitle">
+<h2 id="presetTitle">Presets</h2>
+<div class="preset-list" id="presets"></div>
+</section>
+<div class="workspace">
+<aside class="panel model-controls" aria-labelledby="controlsHeading">
+<div class="model-top">
+<h2 id="controlsHeading"><svg class="icon"><use href="#sliders"/></svg>Model controls</h2>
+<button id="resetAll" class="subtle"><svg><use href="#reset"/></svg>Reset</button>
+<button id="toggle" class="mobile-toggle" aria-label="Show or hide model controls" aria-controls="modelFields" aria-expanded="false"><svg><use href="#chev"/></svg></button>
+</div>
+<div class="model-fields folded" id="modelFields">
+<section class="inputs" id="base" aria-label="Density, distance and flux law"></section>
+<section class="inputs">
+<h3>Intrinsic luminosity</h3>
+<p>Light emitted per star varies as <span class="equation"><i>L</i> ∝ <i>r</i><sup>−α</sup></span>.</p>
+<div class="groupfields" id="lum"></div>
+</section>
+<section class="inputs">
+<h3>Redshift effects</h3>
+<p>Set the exponent of <span class="equation">1/(1 + <i>z</i>)</span> for each effect. In the toy model, 0 switches it off and 1 applies it in full.</p>
+<div class="groupfields" id="atten"></div>
+<div id="attenText" class="impact"></div>
+</section>
+</div>
+</aside>
+<div class="charts">
+<section id="cumulative" class="panel chart" aria-labelledby="cumTitle">
+<div class="head"><h2 id="cumTitle">Cumulative brightness</h2>
+<div class="axis-wrap"><span class="small-note axis-title">Distance</span>
+<div class="selects" id="scale" role="group" aria-label="Distance scale">
+<button data-choice="linear" aria-pressed="true">Linear</button><button data-choice="log" aria-pressed="false">Log₂</button></div>
+<button class="zoom" aria-label="Enlarge cumulative graph" title="Enlarge graph"><svg class="out"><use href="#expand"/></svg><svg class="in"><use href="#cross"/></svg></button>
+</div></div>
+<div class="legend" aria-label="Visible curves"></div>
+<div class="plot">
+<canvas id="curve" tabindex="0" role="img" aria-label="Cumulative brightness versus radius. Use the left and right keys to inspect values."></canvas>
+<div class="tip" role="status" hidden></div>
+</div>
+<div class="results" aria-live="polite" aria-atomic="true">
+<div class="result" data-d="2">
+<div class="result-head"><h3><svg class="icon"><use href="#ring"/></svg>2D rings</h3><output class="total" id="total2"></output></div>
+<p class="law" id="law2"></p></div>
+<div class="result" data-d="3">
+<div class="result-head"><h3><svg class="icon"><use href="#shell"/></svg>3D shells</h3><output class="total" id="total3"></output></div>
+<p class="law" id="law3"></p></div>
+</div>
+</section>
+<section id="layer" class="panel chart" aria-labelledby="layerTitle">
+<div class="head"><h2 id="layerTitle">Light per layer</h2>
+<div class="axis-wrap"><span class="small-note axis-title">Layers</span>
+<div class="selects" id="mode" role="group" aria-label="Width of each layer">
+<button data-choice="unit" aria-pressed="true">Unit width</button><button data-choice="bands" aria-pressed="false">Doubling bands</button></div>
+<button class="zoom" aria-label="Enlarge layer graph" title="Enlarge graph"><svg class="out"><use href="#expand"/></svg><svg class="in"><use href="#cross"/></svg></button>
+</div></div>
+<div class="legend" aria-label="Visible bars"></div>
+<div class="plot">
+<canvas id="bars" tabindex="0" role="img" aria-label="Contributions from individual radial intervals. Use the left and right keys to inspect values."></canvas>
+<div class="tip" role="status" hidden></div>
+</div>
+<div class="layer-foot" id="explain"></div>
+</section>
+</div>
+</div>
+<details class="data" id="data"><summary>View contributions and cumulative totals as a table</summary>
+<div class="table-options"><span id="tableLabel" class="small-note"></span><button class="outlined" id="csv"><svg><use href="#download"/></svg>Download CSV</button></div>
+<div class="tablebox">
+<table><thead><tr><th scope="col">Radius interval</th><th scope="col">Ring light</th><th scope="col">Shell light</th><th scope="col">Ring total</th><th scope="col">Shell total</th></tr></thead><tbody id="rows"></tbody></table>
+</div>
+</details>
+<footer class="foot"><p><strong>About this model.</strong> We add light from transparent layers of point sources in relative units. Real stars have shone for a finite time. Expansion also reduces the energy and arrival rate of their photons.</p><button class="subtle guide-button" aria-haspopup="dialog"><svg><use href="#book"/></svg>Equations and assumptions</button></footer>
+</div>
+</main>
+<dialog id="guide" aria-labelledby="guideTitle">
+<div class="guide-head"><h2 id="guideTitle">Model guide</h2><button class="close" aria-label="Close guide" autofocus><svg><use href="#cross"/></svg></button></div>
+<div class="guide-text">
+<h3>Why doesn’t the sky blaze?</h3>
+<p>The classic argument assumes stars have always shone. In reality, we see distant stars as they were earlier. Look back far enough and there were no stars yet. Cosmic expansion further dims the light we receive. A dark sky alone cannot tell us the spatial extent of the Universe.</p>
+<p>Here we add the flux from ideal point sources, ignoring absorption and occultation. In this idealisation the sum can grow without bound. With opaque stars of finite size in the classic eternal universe, nearer stars cover more distant ones. The sky would approach the brightness of a stellar surface.</p>
+<h3>Try the comparison</h3>
+<ul>
+<li>Start with <strong>Classic universe</strong>. Change the maximum distance <i>R</i>. The totals always run from 1 to <i>R</i>. Select a coloured key to isolate either geometry. Inspect points by hovering, tapping or using the arrow keys on a graph.</li>
+<li>Choose <strong>1/r luminosity</strong>. Switch to doubling bands and compare 1 to 2, 2 to 4 and 4 to 8. Does a diminishing contribution from each unit shell guarantee a finite sum?</li>
+<li><strong>Matched curves</strong> gives the shell a 1/<i>r</i> law while the ring keeps identical lamps. The curves coincide. Raise the shell exponent a little above 1. Why does each new doubling now add less?</li>
+<li>With <strong>Redshift</strong> selected, turn one effect down to zero, then both. Keep the same outer distance for a fair comparison.</li>
+</ul>
+<h3>Counting sources and adding light</h3>
+<p>A thin ring of radius <i>r</i> and width d<i>r</i> has area 2π<i>r</i> d<i>r</i>. A thin shell has volume 4π<i>r</i>² d<i>r</i>. The planar lamps still radiate into three-dimensional space. Both geometries use inverse-square spreading when <i>p</i> = 2.</p>
+<p>Distances are multiples of a reference radius, with an inner cutoff at 1. We absorb the geometric factors and reference luminosity into separate units. At unit density with redshift off, both models contribute one unit of light per unit radius at <i>r</i> = 1. The same density multiplier ρ scales each model relative to its own reference density.</p>
+<div class="formula"><i>L</i><sub>d</sub>(<i>r</i>) / <i>L</i>₀ = <i>r</i><sup>−α<sub>d</sub></sup><br>
+d<i>B</i><sub>d</sub> / d<i>r</i> = ρ <i>r</i><sup>d−1</sup> <i>r</i><sup>−α<sub>d</sub></sup> <i>r</i><sup>−p</sup> <i>A</i>(<i>r</i>)<sup>e+t</sup></div>
+<p>Read the factors in order as density, source count from geometry, emitted luminosity, flux spreading and redshift. Here <i>d</i> = 2 or 3. The luminosity law describes a hypothetical population at emission. Greater distance means we see the population earlier in its history. The choice of <i>α</i> is an assumption.</p>
+<p>The upper graph integrates this expression from 1 to the displayed radius. Each bar integrates over its labelled interval. The two pictures above the controls illustrate the geometry. Their dots are representative.</p>
+<h3>The convergence test</h3>
+<p>With both effects off, put <i>q</i> = <i>d</i> − <i>p</i> − <i>α</i><sub>d</sub>. The integral to <i>R</i> is</p>
+<div class="formula"><i>B</i>(<i>R</i>) = ρ (<i>R</i><sup>q</sup> − 1) / <i>q</i> &nbsp; for <i>q</i> ≠ 0<br>
+<i>B</i>(<i>R</i>) = ρ ln <i>R</i> &nbsp; for <i>q</i> = 0.</div>
+<p>Each complete doubling band contributes 2<sup>q</sup> times the previous band. The infinite sum converges to ρ/(−<i>q</i>) when <i>q</i> &lt; 0. At <i>q</i> = 0 each doubling adds ρ ln 2 forever. For <i>q</i> &gt; 0 the total grows as a power. A finite interval always has a finite total.</p>
+<h3>What the redshift controls mean</h3>
+<p>For comparison we borrow the scale factor at emission from a spatially flat, matter-only expanding universe with present scale factor 1. Here <i>r</i> is comoving distance and the particle horizon is fixed at 128 distance units. Moving the cutoff <i>R</i> leaves this distance law unchanged.</p>
+<div class="formula"><i>A</i>(<i>r</i>) = (1 − <i>r</i>/128)² = 1/(1 + <i>z</i>)<br>
+<i>E</i><sub>obs</sub> / <i>E</i><sub>em</sub> = <i>A</i><sup>e</sup> &nbsp; &nbsp;
+<i>Ṅ</i><sub>obs</sub> / <i>Ṅ</i><sub>em</sub> = <i>A</i><sup>t</sup></div>
+<p>The energy exponent <i>e</i> and the arrival-rate exponent <i>t</i> each run from 0 (off) to 1 (full). The rate factor describes time dilation alone. At full strength each factor is 1/(1 + <i>z</i>). At <i>r</i> = 64, <i>z</i> = 3. Each factor is then ¼, together 1/16. Intermediate settings interpolate in the exponents for exploration.</p>
+<p>With either effect on, the simulator reports finite-horizon values only. In a physical cosmology the two effects are linked. For bolometric flux in flat space with present scale factor 1, <i>D</i><sub>L</sub> = (1 + <i>z</i>)<i>r</i> and <i>F</i> = <i>L</i> / (4π<i>D</i><sub>L</sub>²). This already includes both factors.</p>
+<p>The planar comparison, adjustable exponents and uniform source distribution are teaching devices. A realistic prediction would use an expansion history, evolving stellar populations, and a specified observing band for visible light.</p>
+<h3>Further reading</h3>
+<p><a href="https://ned.ipac.caltech.edu/level5/Hogg/Hogg7.html" target="_blank" rel="noopener noreferrer">David Hogg, Luminosity distance</a><br>
+<a href="https://academic.oup.com/mnras/article/131/1/1/2604166" target="_blank" rel="noopener noreferrer">Olbers’ paradox and the background radiation density</a></p>
+</div></dialog>
+<dialog id="enlarged" aria-label="Enlarged graph"></dialog>
+<noscript>Please enable JavaScript to explore the models and graphs.</noscript>
+<script id="simulator">
+'use strict';
+// Keep the downloaded copy independent of scripts injected by a hosting environment.
+const htmlCopy=document.documentElement.cloneNode(true);
+htmlCopy.querySelectorAll('script').forEach(s=>{if(s.id!=='simulator')s.remove()});
+htmlCopy.querySelectorAll('link,base,iframe,meta[http-equiv]').forEach(el=>el.remove());
+const original='<!doctype html>\n'+htmlCopy.outerHTML.replace(/<\/body>\s*<\/html>\s*$/i,'')+'\n</body></html>';
+const $ = id=>document.getElementById(id);
+const all = selector=>Array.from(document.querySelectorAll(selector));
+const {log,log2,pow,abs,min,max,round,floor,ceil,exp,expm1,sqrt,sin,cos,PI}=Math;
+const clamp=(x,lo,hi)=>max(lo,min(hi,x));
+const icon = name=>'<svg class="icon" aria-hidden="true"><use href="#'+name+'"/></svg>';
+const H=128, colour={2:'#5ddae1',3:'#ffc474'}, names={2:'2D rings',3:'3D shells'};
+const fmt=(n,precision=4)=>n===0?'0':(abs(n)<.001||abs(n)>=1e5)?n.toExponential(precision-1).replace('e+','e'):String(+n.toPrecision(precision));
+const neat=n=>String(+n.toFixed(3)).replace('-','−');
+const eq=s=>'<span class="equation">'+s+'</span>';
+const exponent=(variable,n)=>n===0?'1':'<i>'+variable+'</i>'+(n===1?'':'<sup>'+neat(n)+'</sup>');
+const settings=[
+ ['rho','base','Stellar density','ρ',.1,5,.1,'0.1×','5×'],
+ ['R','base','Maximum distance','R',2,H,1,'2','128'],
+ ['p','base','Flux law','1/r<sup>p</sup>',0,4,.05,'No dimming','1/r⁴'],
+ ['a2','lum','2D rings','α₂',0,3,.05,'Constant','1/r³','ring'],
+ ['a3','lum','3D shells','α₃',0,3,.05,'Constant','1/r³','shell'],
+ ['e','atten','Photon energy loss','e',0,1,.05,'Off','Full'],
+ ['t','atten','Arrival rate reduction','t',0,1,.05,'Off','Full']
+];
+const presets=[
+ ['Classic universe',[1,16,2,0,0,0,0],'Identical stars, inverse-square flux.'],
+ ['1/r luminosity',[1,32,2,1,1,0,0],'Both populations emit in proportion to 1/r.'],
+ ['Matched curves',[1,64,2,0,1,0,0],'Constant ring luminosity and 1/r shell luminosity.'],
+ ['Convergence',[1,32,2,2,2,0,0],'Both populations follow 1/r² luminosity.'],
+ ['Redshift',[1,128,2,0,0,1,1],'Full energy loss and arrival-rate reduction.']
+];
+let state={}, scale='linear',mode='unit',visible={2:true,3:true},layers=[],curves=[],series={},probe={},spec={},modelKey='';
+for(const [key,group,label,variable,lo,hi,step,left,right,kind] of settings){
+  $(group).insertAdjacentHTML('beforeend','<div class="control '+(kind||'')+'"><div class="row"><label for="'+key+'">'+(kind?icon(kind):'')+label+' <i>'+variable+'</i></label><output id="v'+key+'" for="'+key+'"></output></div><input id="'+key+'" type="range" min="'+lo+'" max="'+hi+'" step="'+step+'"><div class="ends" aria-hidden="true"><span>'+left+'</span><span>'+right+'</span></div></div>');
+  $(key).addEventListener('input',()=>update());
+}
+presets.forEach(([name,values,desc],i)=>{
+ const b=document.createElement('button'); b.innerHTML=icon('check')+name;b.title=desc;
+ b.onclick=()=>applyPreset(i);$('presets').append(b);
+});
+function applyPreset(i){
+ settings.forEach(([key],j)=>{$(key).value=presets[i][1][j]});
+ scale='linear';mode=i===0?'unit':'bands';visible={2:true,3:true};update();
+}
+function readSettings(){
+ settings.forEach(([key,group,label,variable,lo,hi])=>{
+   const input=$(key),v=state[key]=+input.value, normal=(v-lo)/(hi-lo);
+   input.style.setProperty('--pct','calc('+normal*100+'% + '+(7-14*normal)+'px)');
+   let text=v.toFixed(2);
+   if(key==='rho')text=v.toFixed(1)+'×';
+   if(key==='R')text=String(v);
+   if(key==='p')text='p = '+neat(v);
+   
+   $('v'+key).innerHTML=text;
+   input.setAttribute('aria-valuetext',key==='p'?'p equals '+neat(v)+(v===2?', inverse square':''):$('v'+key).textContent);
+ });
+ state.s=+(state.e+state.t).toFixed(3);
+ for(const d of [2,3])state['q'+d]=+(d-state.p-state['a'+d]).toFixed(4);
+ all('#presets button').forEach((b,i)=>b.setAttribute('aria-pressed',settings.every(([k],j)=>state[k]===presets[i][1][j])));
+ for(const [id,value] of [['scale',scale],['mode',mode]])all('#'+id+' button').forEach(b=>b.setAttribute('aria-pressed',value===b.dataset.choice));
+ all('button[data-d]').forEach(b=>{const active=visible[b.dataset.d];b.setAttribute('aria-pressed',active);b.title=(active?'Click to isolate the other geometry or restore both':'Show '+names[b.dataset.d])});
+}
+// Exact static integral. On expansion, integrate in log r, changing variable near the horizon.
+const gx=[.09501250983763744,.2816035507792589,.4580167776572274,.6178762444026438,.755404408355003,.8656312023878318,.9445750230732326,.9894009349916499];
+const gw=[.1894506104550685,.1826034150449236,.16915651939500254,.14959598881657673,.12462897125553387,.09515851168249278,.06225352393864789,.027152459411754095];
+function gauss(a,b,f){
+ const h=(b-a)/2,m=(a+b)/2;
+ let sum=0;
+ for(let i=0;i<gx.length;i++){const z=h*gx[i];sum+=gw[i]*(f(m-z)+f(m+z))}
+ return h*sum;
+}
+function integral(a,b,q,s,rho){
+ if(a===b)return 0;
+ if(s===0){const u=Math.log1p((b-a)/a);return rho*(q===0?u:pow(a,q)*expm1(q*u)/q)}
+ let result=0;
+ const edge=min(b,H/2);
+ while(a<edge){
+   const c=min(edge,a*2);
+   result+=gauss(log(a),log(c),u=>exp(q*u)*pow(1-exp(u)/H,2*s));
+   a=c;
+ }
+ if(b>a){
+   const root=r=>sqrt(sqrt((H-r)/H));
+   const integrand=x=>4*H*pow(x,3+8*s)*pow(H*(1-x**4),q-1);
+   let start=root(b);
+   const end=root(a);
+   for(const stop of [.0625,.25,.5,.7,end]){
+     if(stop<=start||stop>end)continue;
+     result+=gauss(start,stop,integrand);
+     start=stop;
+   }
+ }
+ return rho*result;
+}
+const flux=(a,b,d)=>integral(a,b,state['q'+d],state.s,state.rho);
+function compute(){
+ const {R}=state;
+ series={2:flux(1,R,2),3:flux(1,R,3)};
+ layers=[];
+ for(let a=1;a<R;){
+   const b=min(R,mode==='unit'?a+1:a*2);
+   layers.push({a,b,2:flux(a,b,2),3:flux(a,b,3),total2:flux(1,b,2),total3:flux(1,b,3)});
+   a=b;
+ }
+ curves=[];
+ for(let i=0;i<=480;i++){
+   const r=i===480?R:pow(R,i/480);
+   curves.push({r,2:flux(1,r,2),3:flux(1,r,3)});
+ }
+}
+function verdict(d){
+ const q=state['q'+d],v=series[d];
+ $('total'+d).textContent=fmt(v,5);
+ if(state.s){
+   const bound=flux(1,H,d);
+   return state.R===H?'Finite horizon at '+eq('<i>R</i> = 128'):'At the horizon &nbsp;'+eq('<i>B</i>(128) = '+fmt(bound,5));
+ }
+ if(q===0)return 'Diverges as '+eq('ln <i>R</i>');
+ if(q>0)return 'Diverges as '+eq(exponent('R',q));
+ return 'Converges to '+eq(fmt(-state.rho/q,5));
+}
+function localLaw(d){
+ const n=+(state['q'+d]-1).toFixed(3),density=state.rho===1?'':neat(state.rho);
+ let radial=n===0?'':n>0?exponent('r',n):(density||'1')+'/'+exponent('r',-n);
+ if(n>=0)radial=(density||(!radial?'1':''))+radial;
+ return '<span class="equation derivative">d<i>B</i>/d<i>r</i> = '+radial+'</span>';
+}
+function explain(){
+ const {q2,q3,R,s,rho,p,a2,a3}=state;
+ for(const d of [2,3])$('law'+d).innerHTML='<div>'+verdict(d)+'</div>'+(s?'':localLaw(d));
+ const A=pow(1-R/H,2);
+ $('attenText').innerHTML=s===0?'Both effects are off. Totals start at <strong>r = 1</strong>. For convergence, we ask what happens as <strong>R → ∞</strong>.':
+ 'At <strong>r = '+R+'</strong>, the toy law gives '+eq('<i>z</i> '+(A?'≈ '+fmt(1/A-1):'→ ∞'))+'. The combined factor retains <strong>'+fmt(100*pow(A,s))+'%</strong> of the static light there. The horizon stays at 128.';
+ let line='';
+ const unit=mode==='unit';
+ if(!s){
+   if(q2===0&&q3===1)line='<strong>Every unit shell adds '+fmt(rho)+'.</strong> Each complete doubling of distance adds '+fmt(rho*Math.LN2)+' from the rings. Both totals grow without bound.';
+   else if(q2===q3&&q2===0)line='<strong>The two curves coincide.</strong> '+(a3===1&&p===2?'The shell’s extra factor of <i>r</i> is cancelled by its 1/<i>r</i> luminosity. ':'Both geometries contribute in proportion to 1/<i>r</i> per unit radius. ')+'Each doubling adds '+fmt(rho*Math.LN2)+' to each total.';
+   else if(q2===-1&&q3===0)line='<strong>The shell sum still diverges.</strong> Each unit shell gives less light, yet every complete doubling adds '+fmt(rho*Math.LN2)+'. The rings add half as much with each successive doubling.';
+   else line='<strong>'+(q2===q3?'The curves coincide. ':'')+'For each doubling of distance</strong>, the next complete band gives '+fmt(pow(2,q2))+'× the previous ring light and '+fmt(pow(2,q3))+'× the previous shell light. A multiplier below 1 gives a finite limit.';
+ }else{
+   line='<strong>Finite horizon.</strong> At <i>r</i> = 64, the energy factor is '+fmt(.25**state.e)+' and the rate factor is '+fmt(.25**state.t)+'. Together they retain '+fmt(100*.25**s)+'% of the light at that radius. The model ends at 128.';
+ }
+ if(!unit&&!Number.isInteger(log2(R)))line+=' The last band stops early at '+R+'.';
+ $('explain').innerHTML=line;
+ $('tableLabel').textContent=(unit?'Unit intervals':'Doubling bands')+' from 1 to '+R+' · relative brightness';
+}
+function table(){
+ if(!$('data').open)return;
+ $('rows').innerHTML=layers.map(row=>'<tr><th scope="row">'+row.a+' to '+row.b+'</th>'+[row[2],row[3],row.total2,row.total3].map(x=>'<td>'+fmt(x,7)+'</td>').join('')+'</tr>').join('');
+}
+$('data').ontoggle=table;
+
+// Draw the diagrams and the data locally, including in the standalone file.
+function ctxFor(c){
+ const {width:w,height:h}=c.getBoundingClientRect();
+ const ratio=min(3,window.devicePixelRatio||1);
+ const W=round(w*ratio),T=round(h*ratio);
+ if(c.width!==W)c.width=W;
+ if(c.height!==T)c.height=T;
+ const g=c.getContext('2d');
+ g.setTransform(ratio,0,0,ratio,0,0);g.clearRect(0,0,w,h);
+ return {g,w,h};
+}
+function line(g,x,y,u,v,c,width=1){
+ g.beginPath();g.moveTo(x,y);g.lineTo(u,v);g.strokeStyle=c;g.lineWidth=width;g.stroke();
+}
+function dot(g,x,y,r,c){
+ g.beginPath();g.arc(x,y,r,0,2*PI);g.fillStyle=c;g.fill();
+}
+function alpha(hex,a){return hex+round(255*clamp(a,0,1)).toString(16).padStart(2,'0')}
+function haze(g,x,y,w,h,c,a){
+ g.save();g.translate(x,y);g.scale(w,h);
+ const glow=g.createRadialGradient(0,0,0,0,0,1);
+ glow.addColorStop(0,alpha(c,a));glow.addColorStop(.32,alpha(c,.52*a));glow.addColorStop(.66,alpha(c,.15*a));glow.addColorStop(1,alpha(c,0));
+ g.fillStyle=glow;g.fillRect(-1,-1,2,2);g.restore();
+}
+function space(){
+ const sky=$('universe'),{w,h,g}=ctxFor(sky);
+ const box=$('illustration').getBoundingClientRect(),bounds=sky.getBoundingClientRect();
+ const x0=box.left-bounds.left,y0=box.top-bounds.top,W=box.width,Y=y0+box.height*.50;
+ const small=matchMedia('(max-width:625px)').matches;
+ const sizes=min(W/5.38,small?box.height*.394:h*.36);
+ let seed=725131;
+ const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+ const gaussish=()=>random()+random()+random()+random()-2;
+ const tx=x0+W*.225,sx=x0+W*.775;
+ const cyan='#47d7f7',gold='#ffb24c',ice='#bdedff',cream='#ffdfac';
+ function star(x,y,r,c,b=1,ray=false){
+   if(r>.89||ray)haze(g,x,y,r*5,r*5,c,b*.6);
+   dot(g,x,y,r,alpha(c,b));
+   if(ray){
+    haze(g,x,y,1.5*r,7*r,c,.74*b);
+    haze(g,x,y,8*r,r*1.2,c,.65*b);
+    line(g,x-6*r,y,x+6*r,y,alpha(c,b*.64),.44);
+    line(g,x,y-5*r,x,y+5*r,alpha(c,b*.68),.52);
+    dot(g,x,y,.64*r,'#ffffff');
+   }
+ }
+ g.save();g.globalCompositeOperation='lighter';
+ haze(g,tx,Y,W*.59,sizes*2.6,'#114a8c',.29);
+ haze(g,sx,Y,sizes*2.8,sizes*1.9,'#91532a',.19);
+ for(let i=0;i<floor(w*h/245);i++){
+   const x=random()*w,y=random()*h;
+   const relevance=small?clamp((y-y0+55)/90,.04,1):clamp((x-x0+240)/320,.08,1);
+   const v=random(),r=.22+.61*v**3+random()**95;
+   star(x,y,r,random()<.77?ice:cream,(random()*.7+.22)*relevance,r>1.44&&relevance>.75);
+ }
+ // A diffuse, inclined band of faint stars behind both geometries.
+ for(let i=0;i<4200;i++){
+   const t=random()*1.65-.3,x=x0+t*W,y=Y+sizes*(.54-t*1.12+.11*sin(11*t)+gaussish()*.6);
+   const a=clamp((t+.3)*2.8,0,.82)*random()*.48;
+   dot(g,x,y,.12+random()**3*.5,alpha(t<.55?ice:cream,a));
+ }
+ const ringR=sizes*1.32, k=.40, tilt=-.27;
+ g.save();g.translate(tx,Y);g.rotate(tilt);
+ haze(g,0,0,ringR*1.45,ringR*.73,cyan,.11);
+ function ellipse(rx,ry,angle,c,lw=1,start=0,end=2*PI){
+   g.beginPath();g.ellipse(0,0,rx,ry,angle,start,end);g.strokeStyle=c;g.lineWidth=lw;g.stroke();
+ }
+ function annulus(ro,ri,col){
+   g.beginPath();
+   g.ellipse(0,0,ro,k*ro,0,0,PI*2);
+   g.ellipse(0,0,ri,k*ri,0,0,PI*2,true);
+   g.fillStyle=col;g.fill('evenodd');
+ }
+ annulus(ringR,ringR*.79,'#25c6f425');
+ for(const r of [.3,.54,.79,1])ellipse(ringR*r,k*ringR*r,0,alpha(cyan,r<.75?.45:.9),r<.75?.68:1.1);
+ for(let j=0;j<4700;j++){
+   const theta=random()*PI*2,near=sin(theta)>0,base=random();
+   const radius=ringR*(j<2950?(.79+.21*base):sqrt(base)*1.05);
+   const x=radius*cos(theta),y=radius*k*sin(theta)+gaussish()*(j<2950?.99:2.7);
+   const a=(j<2950?.86:.53)*(.15+.85*random())*(near?1:.78);
+   star(x,y,.15+random()**3*.56+(j%119===2?.74:0),random()<.4?ice:cyan,a);
+ }
+ for(const angle of [-2.57,-.21,.45,1.44,2.86]){
+   star(cos(angle)*ringR*.91,k*sin(angle)*ringR*.91,1.24,ice,1,true);
+ }
+ function radiusMark(endX,endY,c,offset,rot){
+   g.setLineDash([3,3]);line(g,0,0,endX,endY,alpha(c,.93),1);g.setLineDash([]);
+   dot(g,endX,endY,2,c);
+   g.save();g.translate(endX*.57,endY*.5-offset);g.rotate(-rot);g.font='italic 17px Georgia,serif';g.textAlign='center';
+   g.fillStyle=c;g.fillText('r',0,0);g.restore();
+   haze(g,0,0,14,14,c,.5);dot(g,0,0,3.1,'#ffffff');
+ }
+ radiusMark(.89*ringR,0,ice,5,tilt);g.restore();
+ g.save();g.translate(sx,Y);
+ const s=sizes;
+ haze(g,0,0,s*1.6,s*1.6,'#ff9c43',.12);
+ const halo=g.createRadialGradient(0,0,0,0,0,s*1.1);
+ for(const [f,a] of [[0,.01],[.66,.03],[.81,.10],[.876,.19],[.905,.24],[.94,.07],[1,0]])halo.addColorStop(f,alpha(gold,a));
+ g.fillStyle=halo;g.fillRect(-1.15*s,-1.15*s,2.3*s,2.3*s);
+ for(let j=0;j<7800;j++){
+   const theta=random()*2*PI,z=random()*2-1,r=(.933+.07*random())*s*sqrt(1-z*z);
+   const x=r*cos(theta),y=r*sin(theta);
+   const strength=(z>0?.9:.49)*(.3+random()*.7);
+   star(x,y,.14+random()**4*.67+(j%181===2?.96:0),random()<.29?cream:gold,strength);
+ }
+ ellipse(s,s,0,'#ffca7ba6',.9);ellipse(s*.936,s*.936,0,'#f4ae4955',.7);
+ for(const [ratio,angle] of [[.33,-.25],[.35,1.315]]){
+  g.setLineDash([3,4]);ellipse(s,s*ratio,angle,'#ffd18d92',.8,PI,2*PI);g.setLineDash([]);
+  ellipse(s,s*ratio,angle,'#ffc46dbd',.94,0,PI);
+ }
+ for(const [x,y] of [[-.65,-.68],[.86,.37],[.37,-.77],[-.21,.88],[-.88,.19],[.49,.57]]){
+  star(s*x,s*y,1.19,cream,.98,true);
+ }
+ radiusMark(s*.84,-s*.465,cream,7,0);
+ g.restore();g.restore();
+}
+// Axes use a linear brightness scale with a shared zero for both series.
+function ticks(top,num=4){
+ const mag=10**floor(Math.log10(top/num));
+ const inc=([1,1.25,1.5,2,2.5,3,4,5,6,7.5,8,10].find(x=>x*mag>=top/num-1e-12*top)||10)*mag;
+ const n=ceil(top/inc-1e-10);
+ return Array.from({length:n+1},(_,i)=>+(inc*i).toPrecision(10));
+}
+function radiusTicks(R,width){
+ const count=max(3,floor(width/72));
+ if(scale==='log'){
+  const stride=max(1,ceil(log2(R)/count)),out=[1];
+  for(let i=stride;2**i<R;i+=stride) if(log2(R)-i>.65*log2(R)/count)out.push(2**i);
+  return [...out,R];
+ }
+ const every=[1,2,3,4,5,8,10,16,20,25,32,40,50,64].find(n=>n>=((R-1)/count))||64;
+ const out=[1];
+ for(let i=every;i<R;i+=every)if(i-1>=(R-1)*33/width&&R-i>=(R-1)*36/width)out.push(i);
+ return [...out,R];
+}
+function chart(id){
+ const canvas=$(id),{g,w,h}=ctxFor(canvas);if(!w||!h)return;
+ const cur=id==='curve',ds=[2,3].filter(d=>visible[d]);
+ const top=cur?max(...ds.map(d=>series[d])):max(...layers.flatMap(l=>ds.map(d=>l[d])));
+ const yt=ticks(top,5),cap=yt[yt.length-1],fontSize=w<430?12:13;
+ const axisFont=fontSize+'px Arial,sans-serif',axis='#aabbd0',grid='#293647';
+ g.font=axisFont;
+ const ylabels=yt.map(a=>a>=10000||a>0&&a<.001?a.toExponential(1).replace('.0e','e').replace('e+','e'):String(a));
+ const L=ceil(max(...ylabels.map(t=>g.measureText(t).width)))+39,T=12,E=w-(cur?16:6),B=h-49;
+ const W=E-L,D=B-T,xFor=r=>L+W*(scale==='log'?log(r)/log(state.R):(r-1)/(state.R-1)),yFor=v=>B-v/cap*D;
+ const slot=W/layers.length;
+ spec[id]={L,T,E,B,W,D,slot,xFor,yFor};
+ g.textAlign='right';g.textBaseline='middle';
+ yt.forEach((val,i)=>{
+   const y=yFor(val);g.fillStyle=axis;g.fillText(ylabels[i],L-11,y);
+   line(g,L,y,E,y,i===0?'#46556a':grid);
+ });
+ g.textAlign='center';g.textBaseline='alphabetic';g.fillStyle=axis;
+ const labelFont=(fontSize+1)+'px Arial,sans-serif';
+ g.save();g.translate(fontSize/2+5,(B+T)/2);g.rotate(-PI/2);g.font=labelFont;g.fillText(cur?'Brightness (relative)':'Layer light (relative)',0,0);g.restore();
+ g.font=labelFont;
+ g.fillText(cur?(scale==='log'?'Distance, r  (log₂ scale)':'Distance, r'):(mode==='unit'?'Inner radius of unit layer, r':'Radius interval'),(L+E)/2,h-4);
+ g.font=axisFont;
+ if(cur){
+  const xt=radiusTicks(state.R,W);
+  for(const r of xt){
+   const x=xFor(r);
+   line(g,x,T,x,B,'#202d3f');g.fillStyle=axis;g.fillText(String(r),x,B+21);
+  }
+  for(const d of ds.slice().reverse()){
+   const c=colour[d],grad=g.createLinearGradient(0,T,0,B);
+   grad.addColorStop(0,alpha(c,.17));grad.addColorStop(1,alpha(c,.012));
+   g.beginPath();g.moveTo(L,B);
+   for(const p of curves)g.lineTo(xFor(p.r),yFor(p[d]));
+   g.lineTo(E,B);g.closePath();g.fillStyle=grad;g.fill();
+  }
+  for(const d of ds.slice().reverse()){
+   const c=colour[d],same=state.q2===state.q3&&ds.length===2;
+   g.beginPath();g.moveTo(L,B);
+   for(const p of curves)g.lineTo(xFor(p.r),yFor(p[d]));
+   if(d===2&&same)g.setLineDash([7,7]);
+   g.lineWidth=same?3:2.55;g.strokeStyle=c;g.lineJoin='round';g.lineCap=same?'butt':'round';g.stroke();g.setLineDash([]);
+   const endpoint=yFor(series[d]);
+   haze(g,E,endpoint,14,14,c,.26);
+   dot(g,E,endpoint,same&&d===3?7:5.4,'#0c1421');
+   dot(g,E,endpoint,same&&d===3?5.8:4,c);
+   if(same&&d===2)dot(g,E,endpoint,2.8,c);
+  }
+ }else{
+  const stride=max(1,ceil((mode==='bands'?42:36)/slot)),N=layers.length;
+  const barWidth=min(58,slot*(N>38?.93:.72)/ds.length),space=min(3,slot*.045);
+  for(let i=0;i<N;i++){
+   const l=layers[i],x=L+(i+.5)*slot;
+   for(let j=0;j<ds.length;j++){
+     const d=ds[j],c=colour[d],v=l[d],y=yFor(v),height=B-y;
+     const x1=x+(j-ds.length/2)*barWidth+space/2,bw=max(.4,barWidth-space);
+     const shade=g.createLinearGradient(0,y,0,B);
+     shade.addColorStop(0,alpha(c,.95));shade.addColorStop(1,alpha(c,.62));
+     g.fillStyle=shade;g.beginPath();
+     if(g.roundRect)g.roundRect(x1,y,bw,height,[min(3,bw*.2,height*.5),min(3,bw*.2,height*.5),0,0]);else g.rect(x1,y,bw,height);
+     g.fill();
+   }
+   if(i%stride===0){
+     const label=mode==='bands'?l.a+'–'+l.b:''+l.a;
+     const wid=g.measureText(label).width;
+     g.fillStyle=axis;g.fillText(label,clamp(x,L+wid*.5-5,E-wid*.5+2),B+21);
+   }
+  }
+ }
+ const info=probe[id],tip=canvas.nextElementSibling;
+ if(info==null){tip.hidden=true;return}
+ const point=cur?{2:flux(1,info,2),3:flux(1,info,3)}:layers[info];
+ const x=cur?xFor(info):L+(info+.5)*slot;
+ if(cur){
+   g.setLineDash([3,4]);line(g,x,T,x,B,'#9aadc2',1);g.setLineDash([]);
+   for(const d of ds){
+    const y=yFor(point[d]);dot(g,x,y,5.6,'#0b1220');dot(g,x,y,3.85,colour[d]);
+   }
+ }else{g.fillStyle='#ffffff16';g.fillRect(L+info*slot,T,slot,D)}
+ const header=cur?'r = '+fmt(info,5):'r = '+point.a+' to '+point.b;
+ tip.innerHTML='<div>'+header+'</div>'+ds.map(d=>'<div data-d="'+d+'"><span>'+names[d]+'</span><span class="value">'+fmt(point[d],6)+'</span></div>').join('');
+ tip.hidden=false;
+ tip.style.left=clamp(x+(x<(L+E)/2?14:-tip.offsetWidth-14),0,w-tip.offsetWidth)+'px';
+}
+function graphKeys(){
+ for(const id of ['curve','bars']){
+  const c=$(id);
+  const legend=c.closest('.chart').querySelector('.legend');
+  for(const d of [2,3]){
+    const key=document.createElement('button');key.className='line-key'+(id==='curve'?'':' bar');
+    key.dataset.d=d;key.innerHTML='<span class="sample"></span>'+names[d];key.setAttribute('aria-label','Toggle '+names[d]+' in both graphs');
+    key.onclick=()=>{
+      if(!visible[5-d])visible[5-d]=true;else visible[d]=!visible[d];
+      update();
+    };
+    legend.appendChild(key);
+  }
+  const note=document.createElement('span');note.className='note';legend.append(note);
+  function pick(event){
+   const a=spec[id],x=clamp(event.clientX-c.getBoundingClientRect().left-a.L,0,a.W);
+   let value=scale==='log'?pow(state.R,x/a.W):1+x/a.W*(state.R-1);
+   if(abs(value-round(value))<.04)value=round(value);
+   probe[id]=id==='curve'?value:min(layers.length-1,floor(x/a.slot));chart(id);
+  }
+  c.onpointermove=pick;c.onpointerdown=pick;
+  function clear(){probe[id]=null;chart(id)}
+  c.onpointerleave=e=>{if(e.pointerType!=='touch')clear()};
+  c.onblur=clear;
+  c.onkeydown=e=>{
+    if(e.key==='Escape'){clear();return}
+    if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+    e.preventDefault();
+    const a=id==='curve'?1:0,b=id==='curve'?state.R:layers.length-1;
+    probe[id]=e.key==='Home'?a:e.key==='End'?b:clamp(round(probe[id]??a)+(e.key==='ArrowLeft'?-1:1),a,b);
+    chart(id);
+  };
+ }
+}
+let updateFrame=0;
+function paint(){
+ chart('curve');chart('bars');
+}
+function update(){
+ readSettings();probe={};
+ const k=JSON.stringify(state)+mode;
+ if(modelKey!==k){compute();modelKey=k;explain();table()}
+ const same=state.q2===state.q3&&visible[2]&&visible[3];
+ $('curve').closest('.chart').querySelector('.note').textContent=same?'Curves coincide':'1 ≤ r ≤ '+state.R;
+ $('bars').closest('.chart').querySelector('.note').textContent=mode==='unit'?'Δr = 1':'r to 2r, capped at '+state.R;
+ $('curve').setAttribute('aria-label','Cumulative brightness to radius '+state.R+'. 2D rings '+fmt(series[2],5)+', 3D shells '+fmt(series[3],5)+'. Use left and right keys to inspect values.');
+ cancelAnimationFrame(updateFrame);updateFrame=requestAnimationFrame(paint);
+}
+for(const group of ['scale','mode']){
+ all('#'+group+' button').forEach(button=>button.onclick=()=>{
+  if(group==='scale')scale=button.dataset.choice;else mode=button.dataset.choice;update();
+ });
+}
+$('resetAll').onclick=()=>applyPreset(0);
+$('toggle').onclick=()=>{
+ const hidden=$('modelFields').classList.toggle('folded');
+ $('toggle').setAttribute('aria-expanded',String(!hidden));
+};
+$('controlsHeading').onclick=()=>{if(matchMedia('(max-width:790px)').matches)$('toggle').click()};
+all('.guide-button').forEach(b=>b.onclick=()=>{$('guide').showModal();$('guide').scrollTop=0;});
+$('guide').querySelector('.close').onclick=()=>$('guide').close();
+all('dialog').forEach(box=>box.onclick=e=>{
+ if(e.target!==box)return;
+ const b=box.getBoundingClientRect();if(e.clientX<b.left||e.clientX>b.right||e.clientY<b.top||e.clientY>b.bottom)box.close();
+});
+const modal=$('enlarged');
+let current=null;
+for(const btn of all('.zoom')){
+ const panel=btn.closest('.chart'),label=btn.getAttribute('aria-label');
+ btn.onclick=()=>{
+   if(modal.open){modal.close();return}
+   const anchor=document.createComment('graph');
+   panel.before(anchor);
+   current={panel,anchor,btn,label};
+   btn.setAttribute('aria-label','Close enlarged graph');btn.title='Close graph';
+   modal.append(panel);modal.showModal();btn.focus({preventScroll:true});probe={};paint();
+ };
+}
+modal.onclose=()=>{
+ if(!current)return;
+ const {panel,anchor,btn,label}=current;current=null;
+ anchor.replaceWith(panel);btn.title='Enlarge graph';btn.setAttribute('aria-label',label);
+ btn.focus({preventScroll:true});probe={};paint();
+};
+function download(str,name,type){
+ const url=URL.createObjectURL(new Blob([str],{type})),a=document.createElement('a');
+ a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),30000);
+}
+$('save').onclick=()=>download(original,'olbers-paradox.html','text/html;charset=utf-8');
+$('csv').onclick=()=>{
+ const head='r_inner,r_outer,ring_light,shell_light,ring_total,shell_total,density_multiplier,R,flux_p,ring_alpha,shell_alpha,energy_exponent,rate_exponent,horizon';
+ const rows=layers.map(l=>[l.a,l.b,l[2],l[3],l.total2,l.total3,...settings.map(([k])=>state[k]),H].join(','));
+ download([head,...rows].join('\r\n'),'olbers-'+mode+'.csv','text/csv;charset=utf-8');
+};
+graphKeys();applyPreset(0);space();
+const observer=new ResizeObserver(()=>{space();paint()});
+for(const el of [$('universe'),$('curve'),$('bars')])observer.observe(el);
+</script>
+</body>
+</html>
