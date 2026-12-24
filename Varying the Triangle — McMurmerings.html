@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Varying the Triangle — McMurmerings</title>
+<style>
+:root{
+  --navy:#1B2A41; --gold:#B8893B; --muted:#6B7280;
+  --page:#FFFFFF; --ink:#1F2328; --panel:#EAF3F3; --head:#1B2A41;
+  --line:#C8D6DA; --soft:#F3F6F7; --bad:#A4443B; --good:#2E6B5E;
+  --curve:#1B2A41;
+}
+html[data-theme="dark"]{
+  --page:#0F1724; --ink:#E8E4DA; --panel:#1A2636; --head:#E9C98A;
+  --line:#2E3E52; --soft:#16202E; --muted:#93A1B4;
+  --bad:#D98078; --good:#6FBFA8; --curve:#9FC2D6;
+}
+*{box-sizing:border-box}
+body{
+  margin:0; background:var(--page); color:var(--ink);
+  font-family:Georgia,"Iowan Old Style","Palatino Linotype",serif;
+  font-size:16px; line-height:1.55;
+  transition:background .25s ease,color .25s ease;
+}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px 60px}
+.ui{font-family:"IBM Plex Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Helvetica,Arial,sans-serif}
+
+/* ---------- banner ---------- */
+header{background:var(--navy);color:#fff;padding:26px 0 24px;margin-bottom:22px}
+header .wrap{padding-bottom:0}
+.kick{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:11px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--gold)}
+h1{font-size:clamp(26px,4.4vw,40px);line-height:1.1;margin:.28em 0 .18em;font-weight:400;color:#fff}
+header .sub{color:#D7DEE6;font-style:italic;margin:0}
+
+/* ---------- settings ---------- */
+.gear{position:fixed;top:14px;right:16px;z-index:50}
+.gear button{
+  width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);
+  background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:17px;line-height:1}
+.gear button:hover{background:rgba(255,255,255,.24)}
+.settings{
+  display:none;position:absolute;right:0;top:46px;width:214px;background:var(--page);
+  color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:12px 14px;
+  box-shadow:0 10px 30px rgba(0,0,0,.18)}
+.settings.open{display:block}
+.settings h3{margin:0 0 8px;font-size:11px;letter-spacing:.1em;text-transform:uppercase;
+  color:var(--gold);font-family:"IBM Plex Sans",system-ui,sans-serif;font-weight:700}
+.settings label{display:flex;align-items:center;justify-content:space-between;
+  font-size:13px;font-family:"IBM Plex Sans",system-ui,sans-serif;gap:10px}
+.switch{position:relative;width:42px;height:22px;flex:0 0 42px}
+.switch input{opacity:0;width:0;height:0}
+.slide{position:absolute;inset:0;background:var(--line);border-radius:22px;cursor:pointer;
+  transition:.2s}
+.slide:before{content:"";position:absolute;height:16px;width:16px;left:3px;top:3px;
+  background:#fff;border-radius:50%;transition:.2s}
+.switch input:checked + .slide{background:var(--gold)}
+.switch input:checked + .slide:before{transform:translateX(20px)}
+
+/* ---------- sections ---------- */
+section{margin:30px 0}
+h2{font-size:21px;font-weight:400;color:var(--head);margin:0 0 2px}
+.sect-kick{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:10.5px;font-weight:700;
+  letter-spacing:.11em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
+p{margin:.6em 0}
+.lead{color:var(--muted)}
+
+.panel{background:var(--panel);border-radius:8px;padding:16px 18px;margin-top:12px}
+.grid{display:grid;gap:16px}
+@media(min-width:860px){ .g2{grid-template-columns:1fr 1fr} .g23{grid-template-columns:1.15fr 1fr} }
+
+/* ---------- controls ---------- */
+.ctrl{margin:10px 0 4px}
+.ctrl .row{display:flex;justify-content:space-between;align-items:baseline;
+  font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:13px}
+.ctrl .val{font-weight:700;color:var(--head)}
+input[type=range]{width:100%;accent-color:var(--gold);margin-top:4px}
+
+/* ---------- readouts ---------- */
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(104px,1fr));gap:8px;margin-top:12px}
+.read{background:var(--soft);border:1px solid var(--line);border-radius:6px;padding:7px 9px}
+.read .lab{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:10px;letter-spacing:.07em;
+  text-transform:uppercase;color:var(--muted)}
+.read .num{font-size:17px;color:var(--head)}
+.callout{border:1.4px solid var(--gold);border-radius:6px;padding:9px 12px;margin-top:12px;
+  background:var(--page);font-size:14.5px}
+.callout b{color:var(--gold)}
+.warn{color:var(--bad);font-weight:700}
+.ok{color:var(--good)}
+
+table{border-collapse:collapse;width:100%;font-size:13px;
+  font-family:"IBM Plex Sans",system-ui,sans-serif;margin-top:10px}
+th{text-align:right;border-bottom:1.3px solid var(--head);padding:5px 7px;font-size:11px;
+  letter-spacing:.05em;text-transform:uppercase;color:var(--muted);font-weight:700}
+td{text-align:right;padding:4px 7px;border-bottom:1px solid var(--line)}
+tr.here td{background:rgba(184,137,59,.17);font-weight:700;color:var(--head)}
+tr.dead td{color:var(--muted);font-style:italic}
+
+svg{display:block;width:100%;height:auto;overflow:visible}
+.tabs{display:flex;gap:6px;margin-top:12px;flex-wrap:wrap}
+.tab{font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:12.5px;padding:5px 11px;
+  border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--ink);cursor:pointer}
+.tab.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+html[data-theme="dark"] .tab.on{background:var(--gold);color:#13202E;border-color:var(--gold)}
+
+footer{border-top:1px solid var(--line);margin-top:44px;padding-top:14px;
+  font-family:"IBM Plex Sans",system-ui,sans-serif;font-size:11.5px;color:var(--muted)}
+.note{font-size:13px;color:var(--muted);margin-top:8px}
+code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+</style>
+</head>
+<body>
+
+<div class="gear ui">
+  <button id="gearBtn" aria-label="Settings" aria-expanded="false">&#9881;</button>
+  <div class="settings" id="settings">
+    <h3>Settings</h3>
+    <label>Dark mode
+      <span class="switch"><input type="checkbox" id="darkToggle"><span class="slide"></span></span>
+    </label>
+    <label style="margin-top:9px">Show difference table
+      <span class="switch"><input type="checkbox" id="tableToggle" checked><span class="slide"></span></span>
+    </label>
+  </div>
+</div>
+
+<header>
+  <div class="wrap">
+    <div class="kick">McMurmerings &middot; Interactive &middot; Algebra in geometry's clothing</div>
+    <h1>Varying the Triangle</h1>
+    <p class="sub">One exercise, a whole family, and the quartic that decides whether it closes</p>
+  </div>
+</header>
+
+<div class="wrap">
+
+<!-- ================= 1. THE FAMILY ================= -->
+<section>
+  <div class="sect-kick">the family</div>
+  <h2>A base of ten and two sides of <i>2x</i></h2>
+  <p class="lead">Dropping a perpendicular to the base gives
+    <i>h</i>&sup2; = 4<i>x</i>&sup2; &minus; (<i>b</i>/2)&sup2;, a quadratic in <i>x</i> whose second
+    differences never move. The area carries a square root and so has no column of
+    differences that ever settles, which is the first hint that the algebra wants
+    <i>A</i>&sup2; rather than <i>A</i>. Slide <i>x</i> down to the left and the apex comes
+    onto the base, which is where the domain condition bites.</p>
+
+  <div class="grid g23">
+    <div class="panel">
+      <div class="ctrl">
+        <div class="row"><span>side length <i>x</i> &nbsp;(each equal side is 2<i>x</i>)</span>
+          <span class="val" id="xVal">6.0</span></div>
+        <input type="range" id="xSlide" min="0.5" max="40" step="0.5" value="6">
+      </div>
+      <div class="ctrl">
+        <div class="row"><span>base <i>b</i></span><span class="val" id="bVal">10</span></div>
+        <input type="range" id="bSlide" min="2" max="30" step="1" value="10">
+      </div>
+      <svg id="triSvg" viewBox="0 0 520 300" role="img" aria-label="The triangle"></svg>
+      <div class="reads">
+        <div class="read"><div class="lab">perimeter P</div><div class="num" id="rP">&mdash;</div></div>
+        <div class="read"><div class="lab">h&sup2;</div><div class="num" id="rH2">&mdash;</div></div>
+        <div class="read"><div class="lab">height h</div><div class="num" id="rH">&mdash;</div></div>
+        <div class="read"><div class="lab">area A</div><div class="num" id="rA">&mdash;</div></div>
+      </div>
+      <div class="callout" id="domCall"></div>
+    </div>
+
+    <div class="panel">
+      <div class="sect-kick">the series generator</div>
+      <div id="tableWrap"></div>
+      <p class="note">Stepping <i>x</i> by a half adds two to the perimeter every time and
+        keeps the second difference of <i>h</i>&sup2; pinned at two. The area column does
+        neither, and the ratio of successive areas drifts towards one from above.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 2. PLOTS ================= -->
+<section>
+  <div class="sect-kick">what the columns look like</div>
+  <h2>Three views of the same family</h2>
+  <p class="lead">The second view is the trap. Area against perimeter looks collinear
+    over any decent stretch, and it is a branch of a hyperbola approaching its
+    asymptote, the shortfall dying away like one over <i>x</i>. The third view is the cure:
+    plot <i>A</i>&sup2; against <i>x</i>&sup2; and the curve is exactly straight.</p>
+  <div class="panel">
+    <div class="tabs ui">
+      <button class="tab on" data-plot="h2"><i>h</i>&sup2; against <i>x</i></button>
+      <button class="tab" data-plot="AP"><i>A</i> against <i>P</i></button>
+      <button class="tab" data-plot="A2"><i>A</i>&sup2; against <i>x</i>&sup2;</button>
+      <button class="tab" data-plot="ratio">A<sub>n</sub>/A<sub>n&minus;1</sub></button>
+    </div>
+    <svg id="plotSvg" viewBox="0 0 740 330" role="img" aria-label="Plot"></svg>
+    <div class="callout" id="plotCall"></div>
+  </div>
+</section>
+
+<!-- ================= 3. HERON ================= -->
+<section>
+  <div class="sect-kick">the general case</div>
+  <h2>Heron's four brackets</h2>
+  <p class="lead">Drop the isosceles restriction and square the area as the habit demands.
+    The first bracket is a perimeter and is always positive, so a real triangle of
+    non-zero area requires exactly that the other three be positive, and those three
+    statements are the triangle inequality. Push the sliders until one bracket turns
+    red and the sides will no longer close.</p>
+
+  <div class="grid g2">
+    <div class="panel">
+      <div class="ctrl"><div class="row"><span>side <i>a</i></span><span class="val" id="aV">7.0</span></div>
+        <input type="range" id="aS" min="0.5" max="20" step="0.1" value="7"></div>
+      <div class="ctrl"><div class="row"><span>side <i>b</i></span><span class="val" id="bV2">8.0</span></div>
+        <input type="range" id="bS" min="0.5" max="20" step="0.1" value="8"></div>
+      <div class="ctrl"><div class="row"><span>side <i>c</i></span><span class="val" id="cV">10.0</span></div>
+        <input type="range" id="cS" min="0.5" max="20" step="0.1" value="10"></div>
+      <table id="brTable"></table>
+      <div class="callout" id="heronCall"></div>
+    </div>
+    <div class="panel">
+      <svg id="heronSvg" viewBox="0 0 460 250" role="img" aria-label="The triangle from a, b, c"></svg>
+      <svg id="regionSvg" viewBox="0 0 460 300" role="img" aria-label="Admissible region"></svg>
+      <p class="note">With <i>c</i> held where the slider leaves it, each bracket vanishes
+        along one gold line, and the point (<i>a</i>,&nbsp;<i>b</i>) must lie in the open region
+        for the triangle to exist.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ================= 4. DIALECTS ================= -->
+<section>
+  <div class="sect-kick">the dictionary</div>
+  <h2>One inequality, four dialects</h2>
+  <p class="lead">The cosine rule translates between them, because the requirement that
+    cos&nbsp;<i>C</i> be an honest cosine rearranges into Heron's quartic, and that same
+    requirement is Cauchy and Schwarz applied to the two edge vectors. All four
+    readings below are driven by the sliders above.</p>
+  <div class="panel"><table id="dialectTable"></table></div>
+</section>
+
+<!-- ================= 5. FIXED PERIMETER ================= -->
+<section>
+  <div class="sect-kick">the other extreme</div>
+  <h2>Hold the perimeter, free the shape</h2>
+  <p class="lead">With the perimeter fixed, Heron reads <i>A</i>&sup2; = <i>s</i>(<i>s</i>&minus;<i>a</i>)(<i>s</i>&minus;<i>b</i>)(<i>s</i>&minus;<i>c</i>),
+    and the three bracketed terms are positive and sum to <i>s</i>. A fixed sum with a
+    product to maximise is the standing invitation of the arithmetic-geometric mean
+    inequality, which hands the crown to the equilateral triangle without a derivative
+    anywhere in sight.</p>
+  <div class="grid g2">
+    <div class="panel">
+      <div class="ctrl"><div class="row"><span>perimeter 2<i>s</i></span><span class="val" id="pV">12.0</span></div>
+        <input type="range" id="pS" min="6" max="40" step="0.5" value="12"></div>
+      <div class="ctrl"><div class="row"><span>equal sides <i>a</i> = <i>b</i></span><span class="val" id="eV">4.0</span></div>
+        <input type="range" id="eS" min="0" max="1" step="0.002" value="0.3333"></div>
+      <div class="reads">
+        <div class="read"><div class="lab">third side c</div><div class="num" id="rC">&mdash;</div></div>
+        <div class="read"><div class="lab">area A</div><div class="num" id="rAe">&mdash;</div></div>
+        <div class="read"><div class="lab">maximum</div><div class="num" id="rMax">&mdash;</div></div>
+      </div>
+      <div class="callout" id="isoCall"></div>
+    </div>
+    <div class="panel"><svg id="isoSvg" viewBox="0 0 460 290" role="img" aria-label="Area against shape"></svg></div>
+  </div>
+</section>
+
+<footer class="ui">
+  <p><b>Conventions.</b> The worked family has base <i>b</i> and two equal sides of length
+  2<i>x</i>, so that <i>P</i> = <i>b</i> + 4<i>x</i> and <i>h</i>&sup2; = 4<i>x</i>&sup2; &minus; (<i>b</i>/2)&sup2;,
+  with a closed triangle only for <i>x</i> &gt; <i>b</i>/4. Degenerate triangles, in which the
+  three vertices are collinear, are admitted as the boundary case <i>A</i> = 0; strict
+  inequalities exclude them. The difference table steps <i>x</i> by a half, matching the
+  series generator in the companion workbook.</p>
+  <p>Constructed by Silicon &middot; Anthropic Claude &mdash; Architect Carbon &middot; LeeMcCullochJames</p>
+</footer>
+</div>
+
+<script>
+"use strict";
+const NS="http://www.w3.org/2000/svg";
+const C=()=>getComputedStyle(document.documentElement);
+const col=n=>C().getPropertyValue(n).trim();
+const $=id=>document.getElementById(id);
+const fx=(v,n=3)=>Number.isFinite(v)?v.toFixed(n):"\u2014";
+
+/* ---------------- settings ---------------- */
+$("gearBtn").addEventListener("click",()=>{
+  const s=$("settings"), open=s.classList.toggle("open");
+  $("gearBtn").setAttribute("aria-expanded",open?"true":"false");
+});
+document.addEventListener("click",e=>{
+  if(!e.target.closest(".gear")) $("settings").classList.remove("open");
+});
+$("darkToggle").addEventListener("change",e=>{
+  document.documentElement.setAttribute("data-theme", e.target.checked?"dark":"light");
+  drawAll();
+});
+$("tableToggle").addEventListener("change",()=>drawTable());
+
+/* ---------------- svg helpers ---------------- */
+function clear(s){ while(s.firstChild) s.removeChild(s.firstChild); }
+function el(s,t,at){ const n=document.createElementNS(NS,t);
+  for(const k in at) n.setAttribute(k,at[k]); s.appendChild(n); return n; }
+function txt(s,x,y,str,at={}){
+  const n=el(s,"text",Object.assign({x,y,"font-size":11,
+    "font-family":"IBM Plex Sans, system-ui, sans-serif",fill:col("--muted")},at));
+  n.textContent=str; return n;
+}
+
+/* ---------------- model ---------------- */
+let X=6, B=10;
+const h2of=(x,b)=>4*x*x-(b/2)*(b/2);
+const hof =(x,b)=>{const v=h2of(x,b); return v>0?Math.sqrt(v):(v===0?0:NaN);};
+const Aof =(x,b)=>{const h=hof(x,b); return Number.isFinite(h)?0.5*b*h:NaN;};
+const Pof =(x,b)=>b+4*x;
+
+/* ---------------- 1. the triangle ---------------- */
+function drawTri(){
+  const s=$("triSvg"); clear(s);
+  const W=520,H=300,m=40;
+  const h=hof(X,B), closed=Number.isFinite(h)&&h>0, flat=(h===0);
+  const hDraw = closed?h:0;
+  const sc=Math.min((W-2*m)/B,(H-2*m-22)/Math.max(hDraw,B*0.45));
+  const bx=W/2, by=H-m, half=B*sc/2, hp=hDraw*sc;
+
+  // degenerate member, always shown in gold just under the base
+  el(s,"line",{x1:bx-half,y1:by+7,x2:bx+half,y2:by+7,
+    stroke:col("--gold"),"stroke-width":3.2,"stroke-linecap":"round"});
+  txt(s,bx,by+36,"x = "+(B/4).toFixed(2)+"  (flat)",{"text-anchor":"middle",fill:col("--gold")});
+
+  // ghosts of nearby members
+  [0.45,0.7].forEach(f=>{
+    const hg=hof(Math.max(B/4,X*f),B);
+    if(Number.isFinite(hg)&&hg>0)
+      el(s,"polygon",{points:`${bx-half},${by} ${bx},${by-hg*sc} ${bx+half},${by}`,
+        fill:"none",stroke:col("--curve"),"stroke-width":1,opacity:.28});
+  });
+
+  if(closed){
+    el(s,"polygon",{points:`${bx-half},${by} ${bx},${by-hp} ${bx+half},${by}`,
+      fill:col("--curve"),"fill-opacity":.10,stroke:col("--curve"),"stroke-width":2});
+    el(s,"line",{x1:bx,y1:by,x2:bx,y2:by-hp,stroke:col("--muted"),
+      "stroke-width":1,"stroke-dasharray":"4 3"});
+    el(s,"rect",{x:bx,y:by-11,width:11,height:11,fill:"none",
+      stroke:col("--muted"),"stroke-width":1});
+    txt(s,bx-8,by-hp/2,"h",{"text-anchor":"end",fill:col("--ink"),"font-size":12});
+    txt(s,bx,by-hp-11,"2x = "+(2*X).toFixed(1),
+      {"text-anchor":"middle",fill:col("--ink"),"font-size":12});
+  }else if(flat){
+    txt(s,bx,by-30,"flat: the apex has arrived on the base",
+      {"text-anchor":"middle",fill:col("--gold"),"font-size":14});
+    txt(s,bx,by-12,"h = 0, A = 0, and 2 \u00D7 2x = b exactly",
+      {"text-anchor":"middle",fill:col("--gold"),"font-size":12});
+  }else{
+    txt(s,bx,H/2-6,"the sides cannot reach",
+      {"text-anchor":"middle",fill:col("--bad"),"font-size":15});
+    txt(s,bx,H/2+14,"2 \u00D7 2x = "+(4*X).toFixed(1)+" < b = "+B,
+      {"text-anchor":"middle",fill:col("--bad"),"font-size":12.5});
+  }
+  el(s,"line",{x1:bx-half,y1:by,x2:bx+half,y2:by,stroke:col("--ink"),"stroke-width":2});
+  txt(s,bx,by+18,"b = "+B,{"text-anchor":"middle",fill:col("--ink"),"font-size":12});
+}
+
+/* ---------------- 1b. readouts ---------------- */
+function drawReads(){
+  const h2=h2of(X,B), h=hof(X,B), A=Aof(X,B);
+  const closed=Number.isFinite(h)&&h>0, flat=(h===0), live=Number.isFinite(h);
+  $("xVal").textContent=X.toFixed(1);
+  $("bVal").textContent=B;
+  $("rP").textContent=fx(Pof(X,B),1);
+  $("rH2").textContent=fx(h2,2);
+  $("rH").textContent=live?fx(h,3):"ill-defined";
+  $("rA").textContent=live?fx(A,3):"ill-defined";
+  const crit=(B/4).toFixed(2);
+  $("domCall").innerHTML = flat
+    ? `<b>The boundary itself.</b> At <i>x</i> = <i>b</i>/4 = ${crit} the two sides lie flat
+       along the base, <i>h</i>&sup2; falls to nought and the area with it. This is the member
+       of the family the textbook never draws, and it is exactly where the domain condition
+       stops being bookkeeping and starts being the triangle inequality.`
+    : closed
+    ? `<b>Domain.</b> Two sides of 2<i>x</i> must out-reach the base, so <i>x</i> &gt; <i>b</i>/4 = ${crit}.
+       Here <i>h</i>&sup2; = 4(${X})&sup2; &minus; ${(B/2)}&sup2; = ${fx(h2,2)}, comfortably positive,
+       and the area is ${fx(A,3)}.`
+    : `<b class="warn">Outside the domain.</b> With <i>x</i> = ${X.toFixed(1)} and <i>b</i> = ${B} we need
+       <i>x</i> &gt; ${crit}. The spreadsheet reports <i>h</i> and <i>A</i> as ill-defined;
+       the algebra reports <i>h</i>&sup2; = ${fx(h2,2)}, a negative number whose square root is
+       the honest complaint that the sides will not close.`;
+}
+
+/* ---------------- 1c. difference table ---------------- */
+function drawTable(){
+  const w=$("tableWrap");
+  if(!$("tableToggle").checked){ w.innerHTML=
+    '<p class="note">The difference table is switched off in settings.</p>'; return; }
+  const step=0.5, n=13;
+  let start=Math.max(step, Math.round((X-4*step)/step)*step);
+  const rows=[];
+  for(let i=0;i<n;i++){
+    const x=+(start+i*step).toFixed(2);
+    rows.push({x,P:Pof(x,B),h2:h2of(x,B),A:Aof(x,B)});
+  }
+  let html='<table><tr><th>x</th><th>P</th><th>\u0394\u00B9P</th><th>h\u00B2</th>'+
+           '<th>\u0394\u00B9h\u00B2</th><th>\u0394\u00B2h\u00B2</th><th>A</th><th>A\u2099/A\u2099\u208B\u2081</th></tr>';
+  rows.forEach((r,i)=>{
+    const p=rows[i-1], pp=rows[i-2];
+    const d1P = p?fx(r.P-p.P,0):"";
+    const d1  = p?fx(r.h2-p.h2,1):"";
+    const d2  = pp?fx((r.h2-p.h2)-(p.h2-pp.h2),1):"";
+    const good=Number.isFinite(r.A);
+    const ratio=(p&&good&&Number.isFinite(p.A)&&p.A>0)?fx(r.A/p.A,4):"";
+    const cls=[Math.abs(r.x-X)<1e-9?"here":"", good?"":"dead"].filter(Boolean).join(" ");
+    html+=`<tr class="${cls}"><td>${r.x.toFixed(1)}</td><td>${fx(r.P,0)}</td><td>${d1P}</td>`+
+          `<td>${fx(r.h2,1)}</td><td>${d1}</td><td>${d2}</td>`+
+          `<td>${good?fx(r.A,2):"ill-defined"}</td><td>${ratio}</td></tr>`;
+  });
+  w.innerHTML=html+"</table>";
+}
+
+/* ---------------- 2. plots ---------------- */
+let PLOT="h2";
+document.querySelectorAll("[data-plot]").forEach(btn=>{
+  btn.addEventListener("click",()=>{
+    document.querySelectorAll("[data-plot]").forEach(b=>b.classList.remove("on"));
+    btn.classList.add("on"); PLOT=btn.dataset.plot; drawPlot();
+  });
+});
+
+function axes(s,W,H,pad,xlab,ylab){
+  el(s,"line",{x1:pad.l,y1:H-pad.b,x2:W-pad.r,y2:H-pad.b,stroke:col("--muted"),"stroke-width":1});
+  el(s,"line",{x1:pad.l,y1:H-pad.b,x2:pad.l,y2:pad.t,stroke:col("--muted"),"stroke-width":1});
+  txt(s,W-pad.r,H-pad.b+36,xlab,{"text-anchor":"end",fill:col("--ink")});
+  txt(s,pad.l-6,pad.t-6,ylab,{"text-anchor":"end",fill:col("--ink")});
+}
+function ticks(s,vals,fn,H,pad,horiz){
+  vals.forEach(v=>{
+    const q=fn(v);
+    if(horiz){ el(s,"line",{x1:q,y1:H-pad.b,x2:q,y2:H-pad.b+4,stroke:col("--muted")});
+      txt(s,q,H-pad.b+16,String(v),{"text-anchor":"middle"}); }
+    else { el(s,"line",{x1:pad.l-4,y1:q,x2:pad.l,y2:q,stroke:col("--muted")});
+      txt(s,pad.l-7,q+3.5,String(v),{"text-anchor":"end"}); }
+  });
+}
+function niceTicks(lo,hi,n=5){
+  const raw=(hi-lo)/n, mag=Math.pow(10,Math.floor(Math.log10(raw)));
+  const step=[1,2,2.5,5,10].map(m=>m*mag).find(v=>v>=raw)||10*mag;
+  const out=[]; for(let v=Math.ceil(lo/step)*step; v<=hi+1e-9; v+=step)
+    out.push(+v.toFixed(6)); return out;
+}
+
+function drawPlot(){
+  const s=$("plotSvg"); clear(s);
+  const W=740,H=330,pad={l:62,r:28,t:22,b:52};
+  const crit=B/4, xmax=Math.max(X*1.6,crit*5,12);
+  const pts=[]; const N=260;
+  for(let i=0;i<=N;i++){
+    const x=crit+(xmax-crit)*i/N;
+    pts.push({x,P:Pof(x,B),h2:h2of(x,B),A:Aof(x,B)});
+  }
+  const px=(v,lo,hi)=>pad.l+(W-pad.l-pad.r)*(v-lo)/(hi-lo);
+  const py=(v,lo,hi)=>H-pad.b-(H-pad.t-pad.b)*(v-lo)/(hi-lo);
+  const path=(arr,stroke,dash)=>{
+    const d=arr.map((p,i)=>(i?"L":"M")+p[0].toFixed(2)+" "+p[1].toFixed(2)).join(" ");
+    el(s,"path",{d,fill:"none",stroke,"stroke-width":2,
+      "stroke-dasharray":dash||"none","stroke-linejoin":"round"});
+  };
+  const mark=(cx,cy,c)=>el(s,"circle",{cx,cy,r:4.6,fill:c||col("--gold"),
+    stroke:col("--page"),"stroke-width":1.5});
+  let call="";
+
+  if(PLOT==="h2"){
+    const xlo=0,xhi=xmax, ylo=h2of(0,B), yhi=h2of(xmax,B);
+    axes(s,W,H,pad,"x","h\u00B2");
+    ticks(s,niceTicks(xlo,xhi),v=>px(v,xlo,xhi),H,pad,true);
+    ticks(s,niceTicks(ylo,yhi),v=>py(v,ylo,yhi),H,pad,false);
+    el(s,"line",{x1:pad.l,y1:py(0,ylo,yhi),x2:W-pad.r,y2:py(0,ylo,yhi),
+      stroke:col("--muted"),"stroke-dasharray":"3 3","stroke-width":1});
+    const arr=[]; for(let i=0;i<=N;i++){const x=xlo+(xhi-xlo)*i/N;
+      arr.push([px(x,xlo,xhi),py(h2of(x,B),ylo,yhi)]);}
+    path(arr,col("--curve"));
+    // the half-integer samples of the workbook
+    for(let x=0.5;x<=xmax;x+=0.5)
+      el(s,"circle",{cx:px(x,xlo,xhi),cy:py(h2of(x,B),ylo,yhi),r:2,
+        fill:col("--curve"),opacity:.45});
+    mark(px(X,xlo,xhi),py(h2of(X,B),ylo,yhi));
+    el(s,"line",{x1:px(crit,xlo,xhi),y1:pad.t,x2:px(crit,xlo,xhi),y2:H-pad.b,
+      stroke:col("--gold"),"stroke-dasharray":"5 4","stroke-width":1.2});
+    txt(s,px(crit,xlo,xhi)+5,pad.t+12,"x = b/4",{fill:col("--gold")});
+    call=`<b>A plain quadratic.</b> Stepping <i>x</i> by a half, the second difference of
+      <i>h</i>&sup2; is 2 at every row, which is what a quadratic does and what the
+      workbook's &#916;&sup2; column confirms. The curve crosses zero exactly at the
+      flattened triangle.`;
+  }
+
+  if(PLOT==="AP"){
+    const live=pts.filter(p=>Number.isFinite(p.A));
+    const xlo=live[0].P, xhi=live[live.length-1].P;
+    const yhi=live[live.length-1].A*1.04;
+    axes(s,W,H,pad,"perimeter P","area A");
+    ticks(s,niceTicks(xlo,xhi),v=>px(v,xlo,xhi),H,pad,true);
+    ticks(s,niceTicks(0,yhi),v=>py(v,0,yhi),H,pad,false);
+    // asymptote A = (b/4)(P - b) ... since A -> (b/2)(2x) = b*x and x=(P-b)/4
+    const asym=P=>(B/4)*(P-B);
+    path([[px(xlo,xlo,xhi),py(asym(xlo),0,yhi)],[px(xhi,xlo,xhi),py(asym(xhi),0,yhi)]],
+      col("--gold"),"7 5");
+    path(live.map(p=>[px(p.P,xlo,xhi),py(p.A,0,yhi)]),col("--curve"));
+    const Ahere=Aof(X,B);
+    if(Number.isFinite(Ahere)) mark(px(Pof(X,B),xlo,xhi),py(Ahere,0,yhi));
+    const gap=asym(Pof(X,B))-Ahere;
+    txt(s,pad.l+8,pad.t+12,"gold dashes: the asymptote A = (b/4)(P \u2212 b)",
+      {fill:col("--gold")});
+    call=Number.isFinite(Ahere)
+      ? `<b>The deceiving approach.</b> At <i>x</i> = ${X.toFixed(1)} the curve falls
+         ${fx(gap,3)} short of its asymptote against an area of ${fx(Ahere,2)}, which is
+         ${fx(100*gap/Math.max(Ahere,1e-9),2)} per cent. A fitted trend line absorbs that
+         without complaint and describes the asymptote rather than the triangle.`
+      : `<b class="warn">No point to mark.</b> The family is drawn in full, but at
+         <i>x</i> = ${X.toFixed(1)} the triangle has not yet closed. Raise <i>x</i> above
+         ${(B/4).toFixed(2)} to put a marker on the curve.`;
+  }
+
+  if(PLOT==="A2"){
+    const xlo=0,xhi=xmax*xmax;
+    const yhi=Math.max(1,Math.pow(Aof(xmax,B),2));
+    axes(s,W,H,pad,"x\u00B2","A\u00B2");
+    ticks(s,niceTicks(xlo,xhi),v=>px(v,xlo,xhi),H,pad,true);
+    ticks(s,niceTicks(0,yhi),v=>py(v,0,yhi),H,pad,false);
+    const A2=u=>B*B*u-Math.pow(B,4)/16;      // A^2 = b^2 x^2 - b^4/16
+    path([[px(xlo,xlo,xhi),py(A2(xlo),0,yhi)],[px(xhi,xlo,xhi),py(A2(xhi),0,yhi)]],col("--curve"));
+    for(let x=0.5;x<=xmax;x+=0.5){ const u=x*x, v=A2(u);
+      if(v>=0) el(s,"circle",{cx:px(u,xlo,xhi),cy:py(v,0,yhi),r:2.4,fill:col("--curve"),opacity:.5}); }
+    if(Number.isFinite(Aof(X,B))) mark(px(X*X,xlo,xhi),py(A2(X*X),0,yhi));
+    call=`<b>Straightened.</b> <i>A</i>&sup2; = <i>b</i>&sup2;<i>x</i>&sup2; &minus; <i>b</i>&#8308;/16,
+      a straight line of gradient ${(B*B)} and intercept ${fx(-Math.pow(B,4)/16,1)}.
+      Choosing what to plot against what is the whole of the lesson.`;
+  }
+
+  if(PLOT==="ratio"){
+    const step=0.5, arr=[];
+    for(let x=crit+step; x<=xmax; x+=step){
+      const a1=Aof(x,B), a0=Aof(x-step,B);
+      if(Number.isFinite(a1)&&Number.isFinite(a0)&&a0>0) arr.push({x,r:a1/a0});
+    }
+    const xlo=0,xhi=xmax, ylo=1, yhi=Math.max(1.3,arr.length?arr[0].r*1.05:1.5);
+    axes(s,W,H,pad,"x","A\u2099 / A\u2099\u208B\u2081");
+    ticks(s,niceTicks(xlo,xhi),v=>px(v,xlo,xhi),H,pad,true);
+    ticks(s,niceTicks(ylo,yhi),v=>py(v,ylo,yhi),H,pad,false);
+    el(s,"line",{x1:pad.l,y1:py(1,ylo,yhi),x2:W-pad.r,y2:py(1,ylo,yhi),
+      stroke:col("--gold"),"stroke-dasharray":"6 5","stroke-width":1.3});
+    txt(s,W-pad.r-4,py(1,ylo,yhi)-7,"ratio \u2192 1",{"text-anchor":"end",fill:col("--gold")});
+    path(arr.map(p=>[px(p.x,xlo,xhi),py(Math.min(p.r,yhi),ylo,yhi)]),col("--curve"));
+    const near=arr.reduce((b,p)=>Math.abs(p.x-X)<Math.abs(b.x-X)?p:b,arr[0]||{x:0,r:1});
+    if(arr.length) mark(px(near.x,xlo,xhi),py(Math.min(near.r,yhi),ylo,yhi));
+    call=`<b>Why no common ratio.</b> The areas are not a geometric sequence, and the
+      ratio of successive terms slides towards one from above, reaching
+      ${fx(near.r,4)} at <i>x</i> = ${near.x.toFixed(1)}. A square root of a quadratic
+      is eventually linear, and consecutive terms of a linear sequence have ratio one
+      in the limit.`;
+  }
+  $("plotCall").innerHTML=call;
+}
+
+/* ---------------- 3. Heron ---------------- */
+let a=7,b2=8,c=10;
+["aS","bS","cS"].forEach(id=>$(id).addEventListener("input",()=>{
+  a=+$("aS").value; b2=+$("bS").value; c=+$("cS").value; drawHeron();
+}));
+
+function drawHeron(){
+  $("aV").textContent=a.toFixed(1); $("bV2").textContent=b2.toFixed(1);
+  $("cV").textContent=c.toFixed(1);
+  const k=[a+b2+c, -a+b2+c, a-b2+c, a+b2-c];
+  const prod=k.reduce((p,v)=>p*v,1);
+  const closed=k.every(v=>v>0);
+  const A=closed?Math.sqrt(prod)/4:NaN;
+  const cosC=(a*a+b2*b2-c*c)/(2*a*b2);
+
+  let t='<tr><th style="text-align:left">Bracket</th><th>Value</th>'+
+        '<th style="text-align:left">Reads</th></tr>';
+  const names=["a + b + c","\u2212a + b + c","a \u2212 b + c","a + b \u2212 c"];
+  const reads=["the perimeter, always positive","b + c &gt; a","c + a &gt; b","a + b &gt; c"];
+  k.forEach((v,i)=>{
+    const bad=v<=0;
+    t+=`<tr><td style="text-align:left">${names[i]}</td>`+
+       `<td class="${bad?'warn':''}">${fx(v,2)}</td>`+
+       `<td style="text-align:left" class="${bad?'warn':''}">${reads[i]}${bad?" &nbsp;fails":""}</td></tr>`;
+  });
+  t+=`<tr><td style="text-align:left"><b>16A&sup2;</b></td><td class="${prod<=0?'warn':''}">`+
+     `<b>${fx(prod,2)}</b></td><td style="text-align:left">`+
+     (closed?`area A = ${fx(A,4)}`:`<span class="warn">no triangle</span>`)+`</td></tr>`;
+  $("brTable").innerHTML=t;
+
+  $("heronCall").innerHTML = closed
+    ? `<b>Closes.</b> All four brackets are positive, so 16<i>A</i>&sup2; = ${fx(prod,2)} and the
+       area is ${fx(A,4)}. The same number comes out of 4<i>a</i>&sup2;<i>b</i>&sup2; &minus;
+       (<i>a</i>&sup2;+<i>b</i>&sup2;&minus;<i>c</i>&sup2;)&sup2; = ${fx(4*a*a*b2*b2-Math.pow(a*a+b2*b2-c*c,2),2)},
+       which is the cosine rule wearing Heron's clothes.`
+    : `<b class="warn">Will not close.</b> A bracket has gone non-positive, so the quartic
+       is ${fx(prod,2)} and the formula hands back an imaginary area. That is the algebra
+       reporting the triangle inequality, with no geometry consulted.`;
+
+  /* the triangle itself */
+  const s=$("heronSvg"); clear(s);
+  const W=460,Hh=250,m=34;
+  if(closed){
+    const hh=2*A/c, xA=(b2*b2-a*a+c*c)/(2*c);
+    const sc=Math.min((W-2*m)/c,(Hh-2*m)/Math.max(hh,1e-6));
+    const ox=(W-c*sc)/2, oy=Hh-m;
+    const P1=[ox,oy], P2=[ox+c*sc,oy], P3=[ox+xA*sc,oy-hh*sc];
+    el(s,"polygon",{points:[P1,P2,P3].map(p=>p[0].toFixed(1)+","+p[1].toFixed(1)).join(" "),
+      fill:col("--curve"),"fill-opacity":.10,stroke:col("--curve"),"stroke-width":2});
+    txt(s,(P1[0]+P2[0])/2,oy+17,"c = "+c.toFixed(1),{"text-anchor":"middle",fill:col("--ink"),"font-size":12});
+    txt(s,(P2[0]+P3[0])/2+8,(P2[1]+P3[1])/2,"a = "+a.toFixed(1),{fill:col("--ink"),"font-size":12});
+    txt(s,(P1[0]+P3[0])/2-8,(P1[1]+P3[1])/2,"b = "+b2.toFixed(1),
+      {"text-anchor":"end",fill:col("--ink"),"font-size":12});
+    txt(s,P3[0],P3[1]-9,"C",{"text-anchor":"middle",fill:col("--gold"),"font-size":12});
+  }else{
+    txt(s,W/2,Hh/2,"no triangle for these three lengths",
+      {"text-anchor":"middle",fill:col("--bad"),"font-size":15});
+  }
+
+  /* admissible region in (a,b) with c fixed */
+  const r=$("regionSvg"); clear(r);
+  const RW=460,RH=300,p={l:44,rr:22,t:20,bb:36}, M=20;
+  const X_=v=>p.l+(RW-p.l-p.rr)*v/M, Y_=v=>RH-p.bb-(RH-p.t-p.bb)*v/M;
+  const poly=(c<M? [[0,c],[c,0],[M,M-c],[M,M],[M-c,M]] : [[0,M],[M,0],[M,M]])
+    .filter(q=>q[0]>=-1e-9&&q[1]>=-1e-9&&q[0]<=M+1e-9&&q[1]<=M+1e-9)
+    .map(q=>X_(q[0]).toFixed(1)+","+Y_(q[1]).toFixed(1)).join(" ");
+  el(r,"polygon",{points:poly,fill:col("--curve"),"fill-opacity":.12});
+  el(r,"line",{x1:p.l,y1:RH-p.bb,x2:RW-p.rr,y2:RH-p.bb,stroke:col("--muted")});
+  el(r,"line",{x1:p.l,y1:RH-p.bb,x2:p.l,y2:p.t,stroke:col("--muted")});
+  [5,10,15,20].forEach(v=>{
+    el(r,"line",{x1:X_(v),y1:RH-p.bb,x2:X_(v),y2:RH-p.bb+4,stroke:col("--muted")});
+    txt(r,X_(v),RH-p.bb+16,String(v),{"text-anchor":"middle"});
+    el(r,"line",{x1:p.l-4,y1:Y_(v),x2:p.l,y2:Y_(v),stroke:col("--muted")});
+    txt(r,p.l-7,Y_(v)+3.5,String(v),{"text-anchor":"end"});
+  });
+  txt(r,RW-p.rr,RH-p.bb+30,"a",{"text-anchor":"end",fill:col("--ink")});
+  txt(r,p.l-6,p.t-5,"b",{"text-anchor":"end",fill:col("--ink")});
+  const gl=(x1,y1,x2,y2)=>el(r,"line",{x1:X_(x1),y1:Y_(y1),x2:X_(x2),y2:Y_(y2),
+    stroke:col("--gold"),"stroke-width":1.6});
+  if(c<M){
+    gl(0,c,M-c,M);   // b = a + c
+    gl(c,0,M,M-c);   // b = a - c
+    gl(0,c,c,0);     // a + b = c
+  }
+  el(r,"circle",{cx:X_(Math.min(a,M)),cy:Y_(Math.min(b2,M)),r:5,
+    fill:closed?col("--gold"):col("--bad"),stroke:col("--page"),"stroke-width":1.6});
+  txt(r,X_(Math.min(a,M))+9,Y_(Math.min(b2,M))-7,
+    `(${a.toFixed(1)}, ${b2.toFixed(1)})`,{fill:col("--ink")});
+  txt(r,RW-p.rr-4,p.t+10,"c = "+c.toFixed(1)+" held",{"text-anchor":"end",fill:col("--gold")});
+
+  /* dialects */
+  const chk=v=>v?'<span class="ok">holds</span>':'<span class="warn">fails</span>';
+  $("dialectTable").innerHTML =
+   '<tr><th style="text-align:left">Dialect</th><th style="text-align:left">Statement</th>'+
+   '<th>Here</th><th>Verdict</th></tr>'+
+   `<tr><td style="text-align:left">Vectors</td>
+        <td style="text-align:left">|&#10216;u,v&#10217;| &le; |u||v|</td>
+        <td>${fx(Math.abs(a*b2*cosC),2)} &le; ${fx(a*b2,2)}</td>
+        <td>${chk(Math.abs(cosC)<=1)}</td></tr>`+
+   `<tr><td style="text-align:left">Trigonometry</td>
+        <td style="text-align:left">|cos C| &le; 1</td>
+        <td>${fx(Math.abs(cosC),4)}</td><td>${chk(Math.abs(cosC)<=1)}</td></tr>`+
+   `<tr><td style="text-align:left">Heron</td>
+        <td style="text-align:left">16A&sup2; &ge; 0</td>
+        <td>${fx(prod,2)}</td><td>${chk(prod>=0)}</td></tr>`+
+   `<tr><td style="text-align:left">Schoolbook</td>
+        <td style="text-align:left">a + b &gt; c, and its two mates</td>
+        <td>${fx(Math.min(k[1],k[2],k[3]),2)} is the tightest</td>
+        <td>${chk(closed)}</td></tr>`;
+}
+
+/* ---------------- 5. fixed perimeter ---------------- */
+function drawIso(){
+  const P=+$("pS").value, s2=P/2, t=+$("eS").value;
+  // equal sides run from just over P/4 (flat, c = P/2) to just under P/2 (c -> 0)
+  const lo=P/4, hi=P/2, ae=lo+(hi-lo)*t;
+  const ce=P-2*ae;
+  const A2=s2*(s2-ae)*(s2-ae)*(s2-ce);
+  const A=A2>0?Math.sqrt(A2):0;
+  const Amax=P*P/(12*Math.sqrt(3));
+  $("pV").textContent=P.toFixed(1); $("eV").textContent=ae.toFixed(2);
+  $("rC").textContent=fx(ce,2); $("rAe").textContent=fx(A,3); $("rMax").textContent=fx(Amax,3);
+  $("isoCall").innerHTML = `<b>AM&ndash;GM.</b> The three brackets
+     (s&minus;a), (s&minus;b), (s&minus;c) sum to s = ${fx(s2,2)} whatever the shape, so their
+     product cannot exceed (s/3)&sup3; = ${fx(Math.pow(s2/3,3),3)}, giving
+     <i>A</i> &le; s&sup2;/3&radic;3 = ${fx(Amax,3)}. Here the area is ${fx(A,3)},
+     ${fx(100*A/Amax,1)} per cent of the maximum, reached only at the equilateral triangle
+     of side ${fx(P/3,2)}.`;
+
+  const s=$("isoSvg"); clear(s);
+  const W=460,H=290,pad={l:48,r:24,t:26,b:40};
+  const px=v=>pad.l+(W-pad.l-pad.r)*(v-lo)/(hi-lo);
+  const py=v=>H-pad.b-(H-pad.t-pad.b)*v/(Amax*1.12);
+  el(s,"line",{x1:pad.l,y1:H-pad.b,x2:W-pad.r,y2:H-pad.b,stroke:col("--muted")});
+  el(s,"line",{x1:pad.l,y1:H-pad.b,x2:pad.l,y2:pad.t,stroke:col("--muted")});
+  const arr=[];
+  for(let i=0;i<=240;i++){
+    const av=lo+(hi-lo)*i/240, cv=P-2*av;
+    const q=s2*(s2-av)*(s2-av)*(s2-cv);
+    arr.push([px(av),py(q>0?Math.sqrt(q):0)]);
+  }
+  el(s,"path",{d:arr.map((q,i)=>(i?"L":"M")+q[0].toFixed(1)+" "+q[1].toFixed(1)).join(" "),
+    fill:"none",stroke:col("--curve"),"stroke-width":2});
+  el(s,"line",{x1:px(P/3),y1:H-pad.b,x2:px(P/3),y2:py(Amax),
+    stroke:col("--gold"),"stroke-dasharray":"5 4"});
+  el(s,"circle",{cx:px(P/3),cy:py(Amax),r:4.6,fill:col("--gold")});
+  txt(s,px(P/3),py(Amax)-10,"equilateral",{"text-anchor":"middle",fill:col("--gold"),"font-size":12});
+  el(s,"circle",{cx:px(ae),cy:py(A),r:4.6,fill:col("--ink"),stroke:col("--page"),"stroke-width":1.5});
+  niceTicks(lo,hi,4).forEach(v=>{
+    if(v<lo||v>hi) return;
+    el(s,"line",{x1:px(v),y1:H-pad.b,x2:px(v),y2:H-pad.b+4,stroke:col("--muted")});
+    txt(s,px(v),H-pad.b+16,String(v),{"text-anchor":"middle"});
+  });
+  txt(s,W-pad.r,H-pad.b+30,"equal sides a = b",{"text-anchor":"end",fill:col("--ink")});
+  txt(s,pad.l-6,pad.t-8,"area A",{"text-anchor":"end",fill:col("--ink")});
+  txt(s,px(lo)+6,H-pad.b-14,"flat",{fill:col("--muted")});
+  txt(s,px(hi)-6,H-pad.b-14,"flat",{"text-anchor":"end",fill:col("--muted")});
+}
+["pS","eS"].forEach(id=>$(id).addEventListener("input",drawIso));
+
+/* ---------------- wiring ---------------- */
+$("xSlide").addEventListener("input",e=>{X=+e.target.value; drawFamily();});
+$("bSlide").addEventListener("input",e=>{
+  B=+e.target.value;
+  $("xSlide").min=0.5; drawFamily();
+});
+function drawFamily(){ drawTri(); drawReads(); drawTable(); drawPlot(); }
+function drawAll(){ drawFamily(); drawHeron(); drawIso(); }
+drawAll();
+window.addEventListener("resize",()=>{ /* viewBox scales; nothing to recompute */ });
+</script>
+</body>
+</html>
