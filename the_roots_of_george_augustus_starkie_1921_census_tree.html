@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Roots of George Augustus Starkie &amp; 1921 Census Tree</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --parchment: #f7f3eb;
+      --parchment-deep: #ede6d8;
+      --ink: #24211d;
+      --slate-line: #cbd5e1;
+      --moore-accent: #1e40af;
+      --starkie-accent: #92400e;
+      --mcculloch-accent: #0f766e;
+      --hill-accent: #6d28d9;
+    }
+
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--parchment);
+      color: var(--ink);
+    }
+
+    .font-serif-heritage {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Genealogy connector lines */
+    .tree-children {
+      position: relative;
+      margin-left: 1.35rem;
+      padding-left: 1.25rem;
+      border-left: 2px solid #d1c7b7;
+    }
+    .tree-children.line-moore { border-left-color: #93c5fd; }
+    .tree-children.line-starkie { border-left-color: #f59e0b; }
+    .tree-children.line-mcculloch { border-left-color: #5eead4; }
+    .tree-children.line-hill { border-left-color: #c4b5fd; }
+
+    .tree-node-row { position: relative; }
+
+    .tree-children > .tree-node-row::before {
+      content: "";
+      position: absolute;
+      left: -1.25rem;
+      top: 1.6rem;
+      width: 1.15rem;
+      height: 2px;
+      background-color: #d1c7b7;
+    }
+    .tree-children.line-moore > .tree-node-row::before { background-color: #93c5fd; }
+    .tree-children.line-starkie > .tree-node-row::before { background-color: #f59e0b; }
+    .tree-children.line-mcculloch > .tree-node-row::before { background-color: #5eead4; }
+    .tree-children.line-hill > .tree-node-row::before { background-color: #c4b5fd; }
+
+    /* Archival paper texture subtle border */
+    .archival-card {
+      box-shadow: 0 1px 2px rgba(36, 33, 29, 0.04), 0 4px 12px rgba(36, 33, 29, 0.03);
+    }
+
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #ede6d8; }
+    ::-webkit-scrollbar-thumb { background: #c2b6a3; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #a89983; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Header -->
+  <header class="bg-[#fffdf9]/95 backdrop-blur border-b border-stone-200/90 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex flex-wrap items-center gap-2 text-[11px] font-semibold uppercase tracking-widest text-amber-800">
+            <span>Archival Genealogy Explorer</span>
+            <span class="text-stone-300">•</span>
+            <span>Devon, Cork, Bristol, Surrey &amp; Monmouthshire</span>
+          </div>
+          <h1 class="font-serif-heritage text-2xl sm:text-3xl font-bold text-stone-900 mt-0.5">
+            The Roots of George Augustus Starkie &amp; 1921 Census Tree
+          </h1>
+          <p class="text-xs sm:text-sm text-stone-600 mt-0.5">
+            Interactive companion to the Allcock Maternal Line — parish registers, Army registers, and 1921 census transcriptions (1781–1972).
+          </p>
+        </div>
+
+        <!-- Search & View Mode Switcher -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="relative flex-1 sm:w-72">
+            <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search name, place (Tawstock, Cork...), year..."
+              class="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-300 bg-stone-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-600 focus:border-amber-600 transition"
+            />
+            <button id="clearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-bold p-1" title="Clear search">✕</button>
+          </div>
+
+          <div class="flex rounded-xl bg-stone-100 p-1 border border-stone-200">
+            <button id="viewTreeBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-900 shadow-sm transition">
+              Tree View
+            </button>
+            <button id="viewTimelineBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 transition">
+              Timeline &amp; Census
+            </button>
+            <button id="viewMysteriesBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-800 hover:text-amber-950 transition">
+              Mysteries (5)
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lineage Filter Tabs -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-stone-200/70">
+        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-stone-900 text-white shadow-sm">
+            All Lineages
+          </button>
+          <button data-filter="moore" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-blue-50 text-blue-900 border border-blue-200 hover:bg-blue-100">
+            Moore &amp; Saunders (1781–1907)
+          </button>
+          <button data-filter="starkie" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-50 text-amber-900 border border-amber-300 hover:bg-amber-100">
+            Starkie &amp; Spence (1821–1972)
+          </button>
+          <button data-filter="mcculloch" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-teal-50 text-teal-900 border border-teal-200 hover:bg-teal-100">
+            1921 Census: McCulloch (East Molesey)
+          </button>
+          <button data-filter="hill" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-violet-50 text-violet-900 border border-violet-200 hover:bg-violet-100">
+            1921 Census: Hill / Jones (New Tredegar)
+          </button>
+        </div>
+
+        <div class="flex items-center gap-2">
+          <button id="expandAllBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition">
+            Expand All
+          </button>
+          <button id="collapseAllBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition">
+            Collapse All
+          </button>
+          <span id="visibleCount" class="text-xs text-stone-500 font-medium pl-1"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+    <!-- Tree View -->
+    <div id="treeViewSection" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+      <section class="lg:col-span-8 min-w-0">
+        <!-- Legend -->
+        <div class="flex flex-wrap items-center gap-2 mb-4 text-[11px] font-medium text-stone-600 bg-white/80 rounded-xl p-2.5 border border-stone-200/80">
+          <span class="font-semibold text-stone-800 mr-1">Badges:</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">Father Unknown</span>
+          <span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-900 border border-rose-200">Age Discrepancy</span>
+          <span class="px-2 py-0.5 rounded-full bg-sky-100 text-sky-900 border border-sky-200">Army Register</span>
+          <span class="px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-200">1921 Census</span>
+          <span class="px-2 py-0.5 rounded-full bg-violet-100 text-violet-900 border border-violet-200">Mystery / Open Question</span>
+        </div>
+
+        <div id="treeContainer" class="space-y-4 pb-16"></div>
+      </section>
+
+      <!-- Detail Side Panel -->
+      <aside class="lg:col-span-4 lg:sticky lg:top-44 bg-[#fffdf9] archival-card rounded-2xl border border-stone-200 p-5">
+        <div id="detailContent"></div>
+      </aside>
+    </div>
+
+    <!-- Timeline & Census View -->
+    <div id="timelineViewSection" class="hidden space-y-6 pb-16">
+      <div class="bg-[#fffdf9] archival-card rounded-2xl border border-stone-200 p-5 sm:p-6">
+        <h2 class="font-serif-heritage text-2xl font-bold text-stone-900">Chronological Timeline &amp; Census Transcriptions</h2>
+        <p class="text-sm text-stone-600 mt-1">
+          Key parish baptisms, marriages, burials, military entries, and full 1851–1921 census household transcriptions.
+        </p>
+
+        <div class="mt-6 grid grid-cols-1 lg:grid-cols-2 gap-4" id="censusCardsContainer"></div>
+
+        <h3 class="font-serif-heritage text-xl font-bold text-stone-900 mt-8 mb-4">Key Events Timeline (1781–1972)</h3>
+        <div class="relative border-l-2 border-amber-300 ml-3 pl-5 space-y-4" id="timelineListContainer"></div>
+      </div>
+    </div>
+
+    <!-- Mysteries & Discrepancies View -->
+    <div id="mysteriesViewSection" class="hidden space-y-6 pb-16">
+      <div class="bg-[#fffdf9] archival-card rounded-2xl border border-stone-200 p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-4 border-b border-stone-200">
+          <div>
+            <h2 class="font-serif-heritage text-2xl font-bold text-stone-900">Historical Mysteries &amp; Discrepancies</h2>
+            <p class="text-sm text-stone-600 mt-1">
+              Five open research questions documented in <em>The Roots of George Augustus Starkie.doc</em>.
+            </p>
+          </div>
+          <span class="px-3 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300 text-xs font-semibold w-fit">
+            5 Open Questions
+          </span>
+        </div>
+
+        <div id="mysteriesContainer" class="mt-5 grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-stone-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg"></div>
+
+  <script>
+    // Complete structured dataset from "The Roots of George Augustus Starkie.doc" & 1921 Census images
+    const groups = [
+      {
+        id: "GRP_MOORE_SAUNDERS",
+        lineage: "moore",
+        title: "Moore & Saunders Ancestors (1781–1907)",
+        subtitle: "Tawstock & Great Torrington, Devon — Great-Great-Grandparents of George Augustus Starkie",
+        accent: "blue",
+        nodes: [
+          {
+            id: "M0",
+            lineage: "moore",
+            name: "John & Sarah Moore",
+            born: "18th C. (Tawstock, Devon)",
+            role: "George's Great-Great-Grandparents",
+            notes: "Details of John & Sarah Moore themselves to be researched at a later date. All 11 children recorded in Tawstock Parish Birth & Baptism register (1781–1798).",
+            source: "Tawstock Parish Birth & Baptism Register (1781–1798)",
+            children: [
+              { id: "M1", lineage: "moore", name: "Elizabeth Moore", born: "bap. 29 Jan 1781, Tawstock", source: "Tawstock Parish Register" },
+              { id: "M2", lineage: "moore", name: "Emma Moore", born: "bap. 23 Jul 1783, Tawstock", source: "Tawstock Parish Register" },
+              { id: "M3", lineage: "moore", name: "John Moore", born: "b./bap. 14 Feb 1785, Tawstock", source: "Tawstock Parish Register" },
+              { id: "M4", lineage: "moore", name: "Mary Moore", born: "b. 3 Jun 1786, bap. 3 Jul 1786, Tawstock", source: "Tawstock Parish Register" },
+              { id: "M5", lineage: "moore", name: "Thomas Moore", born: "b. 6 Jan 1788, bap. 13 Feb 1788, Tawstock", source: "Tawstock Parish Register" },
+              { id: "M6", lineage: "moore", name: "Robert Moore", born: "bap. 12 Dec 1790, Tawstock", source: "Tawstock Parish Register" },
+              {
+                id: "M7",
+                lineage: "moore",
+                name: "William Moore",
+                born: "18 Jul 1791 (bap. 17 Sep 1791, Tawstock)",
+                role: "George's Great-Grandfather",
+                marriages: [
+                  "1st: Jane Baker (spinster), 9 Apr 1817, Tawstock by banns",
+                  "2nd: Sarah Saunders (age 23), 13 Sep 1832, Tawstock by license"
+                ],
+                badges: ["Age Discrepancy"],
+                notes: "Farmer (1817), yeoman (1818), labourer (1833–1835), Ag. Labourer (1851–1861). 1851 Census (Venn Court, Tawstock) mistakenly gives his age as 40 instead of 60; 1861 Census (Triangle Cottage, Tawstock) correctly gives age 70.",
+                source: "Tawstock Parish Registers (1791, 1817, 1832); 1851 Census FHL 0221044; 1861 Census",
+                children: [
+                  { id: "M7.1", lineage: "moore", name: "Elizabeth Moore (1st marriage)", born: "bap. 27 Aug 1817, Tawstock", died: "bur. 3 Sep 1817, Tawstock (age 5 days)", notes: "Daughter of William Moore & Jane Baker. Half-sister to Elizabeth Jane Moore." },
+                  { id: "M7.2", lineage: "moore", name: "Anne Moore (1st marriage)", born: "bap. 13 Sep 1818, Tawstock", notes: "Daughter of William Moore & Jane Baker (bur. 24 Feb 1829, age 36). Half-sister to Elizabeth Jane Moore." },
+                  { id: "M7.3", lineage: "moore", name: "Fanny Moore (2nd marriage)", born: "bap. 29 Sep 1833, Great Torrington", died: "bur. 6 Oct 1833", notes: "Great-aunt of George Augustus Starkie." },
+                  {
+                    id: "M7.4",
+                    lineage: "moore",
+                    name: "Elizabeth Jane Moore",
+                    born: "bap. 18 Feb 1835, Great Torrington",
+                    died: "9 Jun 1907, 135 Cumberland Rd, Bedminster, Bristol (age 72)",
+                    role: "George's Grandmother",
+                    marriages: ["Sergeant William (John) Starkie, 6 Jul 1858, St. Fin Barr Cathedral, Cork, Ireland"],
+                    notes: "Cause of death: Cerebral haemorrhage (daughter T.F. Hucker present). Possibly named after William's deceased 1st wife Jane & deceased infant Elizabeth. 1851 Census: age 16, Glover, living as niece with Elizabeth W. Sanders (Saunders) at Calf St, Great Torrington.",
+                    source: "Great Torrington Baptism 1835; 1851 Census FHL 0221045; 1858 Army Marriage Reg; 1907 Death Cert"
+                  },
+                  { id: "M7.5", lineage: "moore", name: "Robert Saunders Moore", born: "1839, Tawstock", died: "1897, Barnstaple (age 58)", notes: "Middle name is his mother Sarah's maiden name. Unmarried Ag. Labourer age 21 in 1861 census.", source: "GRO Birth 2nd qtr 1839 vol X p.22; GRO Death 2nd qtr 1897 vol 5b p.294" }
+                ]
+              },
+              { id: "M8", lineage: "moore", name: "Grace Moore", born: "b. 14 Feb 1793, bap. 6 Mar 1793, Tawstock", source: "Tawstock Parish Register" },
+              { id: "M9", lineage: "moore", name: "James Moore", born: "b. 23 Oct 1794, bap. 11 Nov 1794, Tawstock", source: "Tawstock Parish Register" },
+              { id: "M10", lineage: "moore", name: "Rebecca Moore", born: "b. 22 Apr 1796, bap. 1 Jun 1796, Tawstock", source: "Tawstock Parish Register" },
+              { id: "M11", lineage: "moore", name: "Margaret Moore", born: "b. 11 Mar 1798, bap. 1 Apr 1798, Tawstock", source: "Tawstock Parish Register" }
+            ]
+          },
+          {
+            id: "S0",
+            lineage: "moore",
+            name: "Robert & Susanna Saunders",
+            born: "Great Torrington, Devon (Susanna possibly 'Wood')",
+            role: "George's Great-Great-Grandparents",
+            notes: "Susanna's maiden name may be Wood, based on daughter Elizabeth's death entry (Elizabeth Wood Saunders). Named their third daughter Sarah after their first daughter who died in 1802.",
+            source: "Great Torrington Parish Registers (1801–1809, 1871)",
+            children: [
+              { id: "S1", lineage: "moore", name: "Sarah Saunders (1st)", born: "bap. 10 Jun 1801, Great Torrington", died: "bur. 11 Oct 1802, Great Torrington", notes: "Elder sister born in 1809 (bap. 25 Jan 1809) was named after her." },
+              { id: "S2", lineage: "moore", name: "Elizabeth Wood Saunders", born: "bap. 11 Sep 1803, Great Torrington", died: "bur. 6 Nov 1871 (age 68)", notes: "Aunt in 1851 Census (spelt 'Elizabeth W. Sanders'), age 48, unmarried Annuitant Glover at Calf Street, Great Torrington, caring for 16-year-old niece Elizabeth Jane Moore.", source: "Great Torrington Register 1803 & 1871; 1851 Census" },
+              { id: "S3", lineage: "moore", name: "Sarah Saunders (2nd)", born: "bap. 25 Jan 1809 (prob. b. 1808), Great Torrington", role: "George's Great-Grandmother", marriages: ["William Moore, 13 Sep 1832, Tawstock (age 23)"], notes: "Named after her sister who died in 1802. Recorded as age 43 in 1851 census (Venn Court) and age 52 in 1861 census (Triangle Cottage).", source: "Great Torrington Register 1809; Tawstock Marriage 1832" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "GRP_STARKIE_SPENCE",
+        lineage: "starkie",
+        title: "Starkie & Spence Lineage (1821–1972)",
+        subtitle: "Canada, Cork (Ireland), Devon, Clifton (Bristol), Woolwich & Monmouthshire",
+        accent: "amber",
+        nodes: [
+          {
+            id: "ST0",
+            lineage: "starkie",
+            name: "Sergeant William (John) Starkie",
+            born: "c. 1821, Canada",
+            died: "17 Oct 1884, 5 Rownham Place, Barton Regis, Bristol (age 63)",
+            role: "George's Grandfather",
+            marriages: ["Elizabeth Jane Moore, 6 Jul 1858, St. Fin Barr Cathedral, Cork, Ireland"],
+            badges: ["Army Register", "Mystery / Open Question"],
+            notes: "Sergeant 1st Devon Militia / 1st Devon Regt. of Foot; later Chelsea Pensioner & Recruiting Staff (Gloucester Barracks & Recruiting Depot, Gloster Terrace in 1881 census). Married by Henry Boucher Wray; witnesses John Downey & Susan Starkie (possibly William's mother). William did not sign the register (possibly illiterate). Died of sudden rupture of a blood vessel; Coroner's Inquest 20 Oct 1884.",
+            source: "Army Register Book of Births, Baptisms & Marriages; 1881 Census RG11/2479 f.129; 1884 Death Cert",
+            children: [
+              { id: "ST1", lineage: "starkie", name: "William Saunders Starkie", born: "7 Sep 1860 (bap. 10 Oct 1860), Okehampton St, St. Thomas, Devon", notes: "Middle name Saunders matches the aunt (Elizabeth Wood Saunders) who raised his mother in 1851.", source: "Birth Cert 1860; St. Thomas Parish Baptism Reg" },
+              {
+                id: "ST2",
+                lineage: "starkie",
+                name: "Alma Elizabeth Starkie",
+                born: "17 Jan 1863, Meddon St, Bideford, Devon (bap. 3 Feb 1863, Exeter)",
+                died: "12 Dec 1926, 38 Milward St, Woolwich, London (age 64)",
+                role: "George's Mother",
+                marriages: ["Alfred Spence (b. c.1863/65, d. 1927 Woolwich age 62), 23 Sep 1897, Parish Church of Clifton, Bristol"],
+                badges: ["Army Register", "Age Discrepancy", "Mystery / Open Question"],
+                notes: "Meddon St was the address of the Union Workhouse (Kelly's 1883). In the Army Register baptism (3 Feb 1863, Exeter), her mother is listed as 'Mary Starkie' instead of Elizabeth Jane. Domestic servant at 4 Dowry Square, Clifton in 1886. Gave age 32 on 1897 marriage cert (actually 34). Cause of death: Chronic bronchitis & syncope.",
+                source: "1863 Birth Cert & Army Reg; 1881 Census; 1897 Marriage Cert; 1901 Census; 1926 Death Cert",
+                children: [
+                  {
+                    id: "ST2.1",
+                    lineage: "starkie",
+                    name: "George Augustus Starkie",
+                    born: "2 Apr 1886, 4 Dowry Square, Clifton, Bristol (bap. 30 Jul 1891)",
+                    died: "1972, Bristol (age 86)",
+                    role: "Subject of Research",
+                    marriages: ["Selina Allcock (1900–1962), 30 Oct 1916, Parish Church of Mynyddislwyn, Monmouth"],
+                    badges: ["Father Unknown", "Age Discrepancy", "Mystery / Open Question"],
+                    notes: "Illegitimate son of Alma Elizabeth Starkie. Father unknown (possibly Henry Joseph Lee, proprietor of 4 Dowry Square). In 1891 Census at Rutland House, Granby Hill, listed as 'nephew' (age 5) to grandmother Elizabeth J. Starkie. Baptised 30 Jul 1891 at St. Andrew the Less, Clifton as son of 'Frank & Alicia Starkie', coachman. On 1916 marriage cert, Selina gave age 21 (actually 16). Children: Robert (no record), Alma, Thomas (no record), Sheila, John, Thomas (Glyn), Barbara, James, Margaret, Sylvia.",
+                    source: "1886 Birth Cert; 1891 Census RG12/1966; 1891 Baptism Reg; 1916 Marriage Cert; GRO Death 2nd qtr 1972 vol 7b p.453"
+                  },
+                  { id: "ST2.2", lineage: "starkie", name: "Mark William Spence (half-brother)", born: "Apr/Jun 1898, Bristol", source: "GRO Birth 2nd qtr 1898 vol 6a p.5; 1901 Census" },
+                  { id: "ST2.3", lineage: "starkie", name: "Ernest Charles Spence (half-brother)", born: "Jul/Sep 1900, Bristol (bap. 1 Aug 1900)", died: "Jan/Mar 1901, Bristol", source: "GRO Birth 3rd qtr 1900 vol 6a p.57; Death 1st qtr 1901 vol 6a p.34" },
+                  { id: "ST2.4", lineage: "starkie", name: "Alfred George Spence (half-brother)", born: "Jan/Mar 1902, Woolwich, London", source: "GRO Birth 1st qtr 1902 vol 1d p.1259" }
+                ]
+              },
+              { id: "ST3", lineage: "starkie", name: "Theresa F. W. (Fanny) Starkie", born: "1865, Exeter, Devon", marriages: ["James George Hucker, Apr/Jun 1901, Bristol"], notes: "Needlewoman (1891). Present at her mother Elizabeth Jane's death at 135 Cumberland Rd in 1907.", source: "1881 & 1891 Census; GRO Marriage 2nd qtr 1901 vol 6a p.383" },
+              { id: "ST4", lineage: "starkie", name: "Hannah Maria Starkie", born: "1869/1870, Exeter, Devon", marriages: ["Married 1890, Bristol"], source: "Army Reg Vol 1383 p.16; GRO Marriage 2nd qtr 1890 vol 6a p.172" },
+              { id: "ST5", lineage: "starkie", name: "George Alex Starkie", born: "1874, Clifton, Bristol", notes: "Porter in 1891 Census (Rutland House, Granby Hill).", source: "1881 & 1891 Census" },
+              { id: "ST6", lineage: "starkie", name: "Robert Augustus Starkie", born: "1877, Clifton, Bristol", notes: "Errand boy in 1891 Census (Rutland House, Granby Hill).", source: "1881 & 1891 Census" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "GRP_MCCULLOCH",
+        lineage: "mcculloch",
+        title: "1921 Census: McCulloch Household (East Molesey, Surrey)",
+        subtitle: "Registration District 40 (Kingston), Sub-district 4, ED 11 — Bell Rd",
+        accent: "teal",
+        nodes: [
+          {
+            id: "MC1",
+            lineage: "mcculloch",
+            name: "George Alexander McCulloch",
+            born: "c. 1887, Wheathampstead, Hertfordshire (age 34 in 1921)",
+            role: "Father / Head & Signatory",
+            badges: ["1921 Census"],
+            notes: "Married, British born. Employment: Iron Works, 130 Ember Court — noted as 'now out of work'. Signed the 1921 census schedule as 'George A. McCulloch'.",
+            source: "1921 Census of England & Wales — East Molesey, Kingston, Surrey (ED 11)",
+            children: [
+              { id: "MC2", lineage: "mcculloch", name: "Clara Mary Ann McCulloch", born: "c. 1887, Molesey, Middlesex (age 34 in 1921)", role: "Mother / Wife", badges: ["1921 Census"], notes: "Married, British born.", source: "1921 Census — East Molesey, Surrey" },
+              { id: "MC3", lineage: "mcculloch", name: "Marjorie McCulloch", born: "c. 1913, Molesey, Surrey (age 8 in 1921)", role: "Daughter", badges: ["1921 Census"], notes: "Both parents alive; whole-time school.", source: "1921 Census — East Molesey, Surrey" },
+              { id: "MC4", lineage: "mcculloch", name: "Charles McCulloch", born: "c. 1914, Enfield, Middlesex (age 7 in 1921)", role: "Son", badges: ["1921 Census"], notes: "Both parents alive; whole-time school. Note: 1921 census search index lists birth year as 1914 (Enfield, Middlesex), whereas family tree PDF lists 1912.", source: "1921 Census — East Molesey, Surrey" },
+              { id: "MC5", lineage: "mcculloch", name: "Cora McCulloch", born: "c. 1916, Enfield, Middlesex (age 5 in 1921)", role: "Daughter", badges: ["1921 Census"], notes: "Both parents alive; whole-time school.", source: "1921 Census — East Molesey, Surrey" },
+              { id: "MC6", lineage: "mcculloch", name: "George Edward Moor", born: "c. 1857, Codicote, Hertfordshire (age 64 in 1921)", role: "Lodger", badges: ["1921 Census"], notes: "Lodger at the McCulloch household (entry shows '7 June 1866' alongside/below).", source: "1921 Census — East Molesey, Surrey" },
+              { id: "MC7", lineage: "mcculloch", name: "James Moor", born: "23 Dec 1900 / 1921?, Molesey, Surrey (age 21 in 1921)", role: "Lodger (Son)", badges: ["1921 Census"], notes: "Recorded as 'Lodger / Son' age 21, born Molesey, Surrey.", source: "1921 Census — East Molesey, Surrey" }
+            ]
+          }
+        ]
+      },
+      {
+        id: "GRP_HILL_JONES",
+        lineage: "hill",
+        title: "1921 Census: Hill / Jones Household (New Tredegar, Monmouthshire)",
+        subtitle: "1921 Census of England & Wales — Household Return",
+        accent: "violet",
+        nodes: [
+          {
+            id: "HJ1",
+            lineage: "hill",
+            name: "Edward Hill",
+            born: "Age 32y 11m, Tenbury",
+            role: "Head",
+            badges: ["1921 Census"],
+            notes: "Married. Head of household.",
+            source: "1921 Census of England & Wales",
+            children: [
+              { id: "HJ2", lineage: "hill", name: "Dora Hill", born: "Age 31y 4m, Landetty", role: "Wife", badges: ["1921 Census"], notes: "Married.", source: "1921 Census of England & Wales" },
+              { id: "HJ3", lineage: "hill", name: "Oswald Jones", born: "Age 10y 11m, Llangan / Lanvgan", role: "Stepson (Stepchild)", badges: ["1921 Census"], notes: "Recorded as 'Father dead'.", source: "1921 Census of England & Wales" },
+              { id: "HJ4", lineage: "hill", name: "Ruth Hill", born: "Age 5y 6m, New Tredegar, Mon.", role: "Daughter", badges: ["1921 Census"], notes: "Both parents alive.", source: "1921 Census of England & Wales" },
+              { id: "HJ5", lineage: "hill", name: "Dorothy Hill", born: "Age 3y 9m, New Tredegar, Mon.", role: "Daughter", badges: ["1921 Census"], notes: "Both parents alive.", source: "1921 Census of England & Wales" },
+              { id: "HJ6", lineage: "hill", name: "Edward (Eward) Hill", born: "Age 11m, New Tredegar, Mon.", role: "Son", badges: ["1921 Census"], notes: "Both parents alive. Name written 'Eward' in the return.", source: "1921 Census of England & Wales" }
+            ]
+          }
+        ]
+      }
+    ];
+
+    const mysteriesData = [
+      {
+        title: "1. Who was Susan Starkie in Ireland (1858)?",
+        year: "6 Jul 1858 • Cork, Ireland",
+        body: "At the marriage of Sergeant William Starkie and Elizabeth Jane Moore at St. Fin Barr Cathedral, the witnesses were John Downey and Susan Starkie. Because soldiers' dependants often travelled with regiments, Susan may have been William's mother — potentially having accompanied her husband on a tour of duty in Canada where William was born."
+      },
+      {
+        title: "2. The 'Mary Starkie' Army Register Error (1863)",
+        year: "3 Feb 1863 • Exeter",
+        body: "Alma Elizabeth Starkie's birth certificate (registered 2 Feb 1863 at Meddon St, Bideford — the Union Workhouse address) correctly names her mother as Elizabeth Jane Starkie (née Moore). Yet the Army Register baptism entry taken just one day later in Exeter lists the mother as 'Mary Starkie'. Whether clerical error or intentional deception remains unknown."
+      },
+      {
+        title: "3. 'Frank & Alicia Starkie' at George's Baptism (1891)",
+        year: "30 Jul 1891 • Clifton, Bristol",
+        body: "George Augustus Starkie was born illegitimate in 1886 (father unknown, possibly Henry Joseph Lee, proprietor of 4 Dowry Square). At age 5, he was finally baptised at St. Andrew the Less, Clifton, recorded as son of 'Frank & Alicia Starkie', coachman, at Rutland House, Granby Hill. The entry is blotchy ('Alicia' could be misread 'Alma') — possibly bogus parents arranged to spare shame."
+      },
+      {
+        title: "4. Selina Allcock's Age at Marriage (1916)",
+        year: "30 Oct 1916 • Mynyddislwyn, Monmouth",
+        body: "On the marriage certificate of George Augustus Starkie (age 30) and Selina Allcock, Selina gave her age as 21 when she was in fact 16. Her father George Allcock (deceased) is listed as Colliery Timberman; George's father is listed simply as 'blank Starkie (deceased), labourer'."
+      },
+      {
+        title: "5. George's Missing Years (1891–1916)",
+        year: "1891–1916",
+        body: "In the 1891 Census, 5-year-old George was living with his grandmother Elizabeth Jane Starkie as her 'nephew' at Rutland House, Granby Hill. Where he lived and what work he did between 1891 and his 1916 marriage in Pontllanfraith, Monmouthshire has yet to be traced."
+      }
+    ];
+
+    const timelineEvents = [
+      { year: "1781–1798", title: "11 Children of John & Sarah Moore baptised", place: "Tawstock, Devon", desc: "Including William Moore (b. 18 Jul 1791, bap. 17 Sep 1791), George's great-grandfather." },
+      { year: "1801–1809", title: "Children of Robert & Susanna Saunders baptised", place: "Great Torrington, Devon", desc: "Sarah (1801, bur. 1802), Elizabeth Wood (1803–1871), and Sarah (bap. 25 Jan 1809)." },
+      { year: "1817", title: "William Moore marries Jane Baker", place: "Tawstock, Devon", desc: "9 Apr 1817. Two daughters: Elizabeth (1817, died age 5 days) and Anne (1818). Jane buried 24 Feb 1829, age 36." },
+      { year: "1832", title: "William Moore marries Sarah Saunders", place: "Tawstock, Devon", desc: "13 Sep 1832 by license (William 41, Sarah 23). Relocated to Great Torrington where Fanny (1833) and Elizabeth Jane (1835) were baptised." },
+      { year: "1851", title: "1851 Census — Two Households", place: "Tawstock & Great Torrington", desc: "William & Sarah at Venn Court (William mis-aged 40). Elizabeth Jane (16, Glover) living with aunt Elizabeth W. Sanders at Calf St." },
+      { year: "1858", title: "Sgt. William Starkie marries Elizabeth Jane Moore", place: "St. Fin Barr Cathedral, Cork, Ireland", desc: "6 Jul 1858. Witnesses: John Downey & Susan Starkie." },
+      { year: "1863", title: "Alma Elizabeth Starkie born & baptised", place: "Bideford & Exeter, Devon", desc: "Born 17 Jan 1863 at Meddon St (Workhouse). Baptised 3 Feb 1863 in Army Register with mother listed as 'Mary Starkie'." },
+      { year: "1884", title: "Death of William Starkie", place: "5 Rownham Place, Barton Regis, Bristol", desc: "17 Oct 1884, age 63. Sudden rupture of blood vessel; inquest 20 Oct." },
+      { year: "1886", title: "Birth of George Augustus Starkie", place: "4 Dowry Square, Clifton, Bristol", desc: "2 Apr 1886. Illegitimate son of Alma Elizabeth Starkie, domestic servant." },
+      { year: "1891", title: "1891 Census & Delayed Baptism", place: "Rutland House, Granby Hill, Clifton", desc: "George listed as 'nephew' (5) to Elizabeth J. Starkie. Baptised 30 Jul 1891 as son of 'Frank & Alicia Starkie'." },
+      { year: "1897", title: "Alma Elizabeth Starkie marries Alfred Spence", place: "Clifton, Bristol", desc: "23 Sep 1897. Half-brothers Mark (1898), Ernest (1900–1901), and Alfred (1902)." },
+      { year: "1907", title: "Death of Elizabeth Jane Starkie (née Moore)", place: "135 Cumberland Rd, Bedminster, Bristol", desc: "9 Jun 1907, age 72. Cerebral haemorrhage; daughter Theresa Hucker present." },
+      { year: "1916", title: "George Augustus Starkie marries Selina Allcock", place: "Mynyddislwyn, Monmouth", desc: "30 Oct 1916. Selina gave age 21 (actually 16)." },
+      { year: "1921", title: "1921 Census: McCulloch & Hill/Jones Households", place: "East Molesey (Surrey) & New Tredegar (Mon.)", desc: "George Alexander McCulloch (out of work, Iron Works) & family + Moor lodgers; Edward & Dora Hill + Oswald Jones." },
+      { year: "1926–1927", title: "Deaths of Alma & Alfred Spence", place: "Woolwich, London", desc: "Alma died 12 Dec 1926 (age 64) at 38 Milward St; Alfred died 1927 (age 62)." },
+      { year: "1962", title: "Death of Selina Starkie (née Allcock)", place: "95 Groveleaze, Shirehampton, Bristol", desc: "23 Apr 1962, age 62." },
+      { year: "1972", title: "Death of George Augustus Starkie", place: "Bristol", desc: "GRO 2nd qtr 1972, vol 7b p.453, age 86." }
+    ];
+
+    const censusTranscriptions = [
+      {
+        title: "1921 Census — McCulloch Household",
+        sub: "East Molesey, Surrey • Reg. Dist. 40 (Kingston), ED 11, Bell Rd",
+        accent: "border-teal-300 bg-teal-50/40",
+        rows: [
+          ["George Alexander McCulloch", "Father (Head)", "34", "Wheathampstead, Herts", "Iron Works, 130 Ember Ct (out of work)"],
+          ["Clara Mary Ann McCulloch", "Mother (Wife)", "34", "Molesey, Middlesex", "Married, British born"],
+          ["Marjorie McCulloch", "Daughter", "8", "Molesey, Surrey", "Whole-time school"],
+          ["Charles McCulloch", "Son", "7", "Enfield, Middlesex", "Whole-time school (index: 1914)"],
+          ["Cora McCulloch", "Daughter", "5", "Enfield, Middlesex", "Whole-time school"],
+          ["George Edward Moor", "Lodger", "64", "Codicote, Herts", "Lodger"],
+          ["James Moor", "Lodger (Son)", "21", "Molesey, Surrey", "Lodger"]
+        ]
+      },
+      {
+        title: "1921 Census — Hill / Jones Household",
+        sub: "New Tredegar, Monmouthshire • 1921 Census Return",
+        accent: "border-violet-300 bg-violet-50/40",
+        rows: [
+          ["Edward Hill", "Head", "32y 11m", "Tenbury", "Married"],
+          ["Dora Hill", "Wife", "31y 4m", "Landetty", "Married"],
+          ["Oswald Jones", "Stepson", "10y 11m", "Llangan / Lanvgan", "Father dead"],
+          ["Ruth Hill", "Daughter", "5y 6m", "New Tredegar, Mon.", "Both alive"],
+          ["Dorothy Hill", "Daughter", "3y 9m", "New Tredegar, Mon.", "Both alive"],
+          ["Edward (Eward) Hill", "Son", "11m", "New Tredegar, Mon.", "Both alive"]
+        ]
+      }
+    ];
+
+    // Index all nodes
+    const nodeIndex = new Map();
+    function indexGroupNodes(nodes, parent = null) {
+      nodes.forEach(n => {
+        n._parent = parent;
+        nodeIndex.set(n.id, n);
+        if (n.children) indexGroupNodes(n.children, n);
+      });
+    }
+    groups.forEach(g => indexGroupNodes(g.nodes, null));
+
+    // State
+    let activeFilter = "all";
+    let searchQuery = "";
+    let selectedId = "ST2.1"; // Default focus on George Augustus Starkie
+    const expanded = new Set(["M0", "M7", "S0", "ST0", "ST2", "MC1", "HJ1"]);
+
+    // Badge colors
+    function badgeClass(b) {
+      const s = b.toLowerCase();
+      if (s.includes("father unknown")) return "bg-amber-100 text-amber-900 border-amber-300";
+      if (s.includes("age")) return "bg-rose-100 text-rose-900 border-rose-200";
+      if (s.includes("army")) return "bg-sky-100 text-sky-900 border-sky-200";
+      if (s.includes("1921")) return "bg-teal-100 text-teal-900 border-teal-200";
+      return "bg-violet-100 text-violet-900 border-violet-200";
+    }
+
+    function matchesSearch(node, q) {
+      if (!q) return true;
+      const hay = [
+        node.id, node.name, node.born || "", node.died || "",
+        node.role || "", node.notes || "", node.source || "",
+        ...(node.marriages || []), ...(node.badges || [])
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    }
+
+    function isNodeVisible(node) {
+      if (matchesSearch(node, searchQuery)) return true;
+      return node.children && node.children.some(isNodeVisible);
+    }
+
+    function renderTree() {
+      const container = document.getElementById("treeContainer");
+      let shown = 0;
+
+      const html = groups.map(grp => {
+        if (activeFilter !== "all" && grp.lineage !== activeFilter) return "";
+        const visibleRoots = grp.nodes.filter(isNodeVisible);
+        if (!visibleRoots.length) return "";
+
+        const accentHeader = {
+          blue: "bg-blue-900 text-white",
+          amber: "bg-amber-900 text-white",
+          teal: "bg-teal-900 text-white",
+          violet: "bg-violet-900 text-white"
+        }[grp.accent];
+
+        const lineClass = {
+          blue: "line-moore",
+          amber: "line-starkie",
+          teal: "line-mcculloch",
+          violet: "line-hill"
+        }[grp.accent];
+
+        function buildNode(node) {
+          if (!isNodeVisible(node)) return "";
+          shown++;
+          const hasKids = node.children && node.children.some(isNodeVisible);
+          const isOpen = expanded.has(node.id) || searchQuery.length > 0;
+          const isSel = selectedId === node.id;
+
+          const badgesHTML = (node.badges || []).map(b =>
+            `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${badgeClass(b)}">${b}</span>`
+          ).join("");
+
+          const toggle = hasKids
+            ? `<button data-toggle="${node.id}" class="toggle-btn mt-0.5 w-7 h-7 rounded-lg border border-stone-300 bg-stone-100 hover:bg-stone-200 text-xs font-bold flex items-center justify-center shrink-0">${isOpen ? "−" : "+"}</button>`
+            : `<span class="w-7 h-7 flex items-center justify-center text-stone-300 shrink-0">•</span>`;
+
+          const kidsHTML = (hasKids && isOpen)
+            ? `<div class="tree-children ${lineClass} mt-2 space-y-2">${node.children.map(buildNode).join("")}</div>`
+            : "";
+
+          return `
+            <div class="tree-node-row" id="node-${node.id.replace(/\./g, '-')}">
+              <div data-select="${node.id}" class="flex items-start gap-2.5 p-3 rounded-xl border transition cursor-pointer ${
+                isSel
+                  ? "bg-amber-50 border-amber-600 ring-2 ring-amber-400/50"
+                  : "bg-[#fffdf9] border-stone-200 hover:border-stone-400"
+              }">
+                ${toggle}
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="font-semibold text-sm sm:text-base text-stone-900">${node.name}</span>
+                    ${node.role ? `<span class="text-[10px] font-medium px-2 py-0.5 rounded-full bg-stone-100 text-stone-600">${node.role}</span>` : ""}
+                    ${badgesHTML}
+                  </div>
+                  ${node.born ? `<div class="text-xs text-stone-600 mt-0.5">b. ${node.born}${node.died ? " • d. " + node.died : ""}</div>` : ""}
+                  ${node.marriages ? `<div class="text-xs text-stone-500 mt-0.5 truncate">m. ${node.marriages.join("; ")}</div>` : ""}
+                </div>
+              </div>
+              ${kidsHTML}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="rounded-2xl overflow-hidden border border-stone-200 archival-card bg-[#fbf8f2]">
+            <div class="px-4 py-3 ${accentHeader}">
+              <div class="font-serif-heritage text-lg font-bold">${grp.title}</div>
+              <div class="text-xs opacity-85">${grp.subtitle}</div>
+            </div>
+            <div class="p-3 sm:p-4 space-y-2.5">
+              ${visibleRoots.map(buildNode).join("")}
+            </div>
+          </div>
+        `;
+      }).join("");
+
+      container.innerHTML = html || `<div class="p-8 text-center text-stone-500 bg-white rounded-2xl border border-stone-200">No records match your search.</div>`;
+      document.getElementById("visibleCount").textContent = `${shown} records shown`;
+
+      container.querySelectorAll(".toggle-btn").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const id = btn.getAttribute("data-toggle");
+          if (expanded.has(id)) expanded.delete(id); else expanded.add(id);
+          renderTree();
+        });
+      });
+
+      container.querySelectorAll("[data-select]").forEach(card => {
+        card.addEventListener("click", () => {
+          selectedId = card.getAttribute("data-select");
+          renderDetail();
+          renderTree();
+        });
+      });
+    }
+
+    function renderDetail() {
+      const n = nodeIndex.get(selectedId) || nodeIndex.get("ST2.1");
+      const panel = document.getElementById("detailContent");
+
+      const badges = (n.badges || []).map(b =>
+        `<span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${badgeClass(b)}">${b}</span>`
+      ).join("");
+
+      panel.innerHTML = `
+        <div class="pb-3 border-b border-stone-200">
+          <div class="text-[11px] font-semibold uppercase tracking-widest text-amber-800">${n.role || "Archival Entry"}</div>
+          <h2 class="font-serif-heritage text-2xl font-bold text-stone-900 mt-0.5">${n.name}</h2>
+          ${badges ? `<div class="flex flex-wrap gap-1.5 mt-2">${badges}</div>` : ""}
+        </div>
+
+        <div class="space-y-4 mt-4 text-sm">
+          <div class="bg-stone-50 rounded-xl p-3 border border-stone-200/80 space-y-1.5">
+            <div><span class="text-[11px] font-semibold uppercase text-stone-500 block">Born / Baptised</span><span class="text-stone-900 font-medium">${n.born || "—"}</span></div>
+            ${n.died ? `<div><span class="text-[11px] font-semibold uppercase text-stone-500 block">Died / Buried</span><span class="text-stone-900 font-medium">${n.died}</span></div>` : ""}
+          </div>
+
+          ${n.marriages ? `
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-1">Marriage(s)</div>
+              <ul class="space-y-1 text-stone-800">${n.marriages.map(m => `<li>• ${m}</li>`).join("")}</ul>
+            </div>
+          ` : ""}
+
+          ${n.notes ? `
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-900 mb-1">Archival Notes</div>
+              <p class="text-xs sm:text-sm text-amber-950 leading-relaxed">${n.notes}</p>
+            </div>
+          ` : ""}
+
+          ${n.source ? `
+            <div>
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-stone-500 mb-1">Source / Reference</div>
+              <p class="text-xs text-stone-600 leading-relaxed">${n.source}</p>
+            </div>
+          ` : ""}
+        </div>
+      `;
+    }
+
+    function renderTimelineAndCensus() {
+      document.getElementById("censusCardsContainer").innerHTML = censusTranscriptions.map(c => `
+        <div class="rounded-2xl border p-4 ${c.accent}">
+          <div class="font-serif-heritage text-lg font-bold text-stone-900">${c.title}</div>
+          <div class="text-xs text-stone-600 mb-3">${c.sub}</div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs text-left border-collapse">
+              <thead>
+                <tr class="border-b border-stone-300 text-stone-700">
+                  <th class="py-1.5 pr-2">Name</th>
+                  <th class="py-1.5 pr-2">Rel.</th>
+                  <th class="py-1.5 pr-2">Age</th>
+                  <th class="py-1.5 pr-2">Birthplace</th>
+                  <th class="py-1.5">Notes</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${c.rows.map(r => `
+                  <tr class="border-b border-stone-200/70">
+                    <td class="py-1.5 pr-2 font-semibold text-stone-900">${r[0]}</td>
+                    <td class="py-1.5 pr-2 text-stone-700">${r[1]}</td>
+                    <td class="py-1.5 pr-2 text-stone-700">${r[2]}</td>
+                    <td class="py-1.5 pr-2 text-stone-700">${r[3]}</td>
+                    <td class="py-1.5 text-stone-600">${r[4]}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `).join("");
+
+      document.getElementById("timelineListContainer").innerHTML = timelineEvents.map(ev => `
+        <div class="relative">
+          <span class="absolute -left-[27px] top-1 w-3 h-3 rounded-full bg-amber-600 border-2 border-[#fffdf9]"></span>
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-bold px-2 py-0.5 rounded bg-amber-100 text-amber-900">${ev.year}</span>
+            <span class="font-semibold text-sm text-stone-900">${ev.title}</span>
+            <span class="text-xs text-stone-500">• ${ev.place}</span>
+          </div>
+          <p class="text-xs sm:text-sm text-stone-600 mt-0.5">${ev.desc}</p>
+        </div>
+      `).join("");
+    }
+
+    function renderMysteries() {
+      document.getElementById("mysteriesContainer").innerHTML = mysteriesData.map(m => `
+        <div class="rounded-2xl border border-amber-200 bg-amber-50/40 p-4 sm:p-5">
+          <div class="text-[11px] font-semibold uppercase tracking-wider text-amber-800">${m.year}</div>
+          <h3 class="font-serif-heritage text-lg font-bold text-stone-900 mt-1">${m.title}</h3>
+          <p class="text-xs sm:text-sm text-stone-700 leading-relaxed mt-2">${m.body}</p>
+        </div>
+      `).join("");
+    }
+
+    // View mode switching
+    const treeSec = document.getElementById("treeViewSection");
+    const timeSec = document.getElementById("timelineViewSection");
+    const mystSec = document.getElementById("mysteriesViewSection");
+    const viewTreeBtn = document.getElementById("viewTreeBtn");
+    const viewTimelineBtn = document.getElementById("viewTimelineBtn");
+    const viewMysteriesBtn = document.getElementById("viewMysteriesBtn");
+
+    function setView(mode) {
+      treeSec.classList.toggle("hidden", mode !== "tree");
+      timeSec.classList.toggle("hidden", mode !== "timeline");
+      mystSec.classList.toggle("hidden", mode !== "mysteries");
+
+      const active = "px-3 py-1.5 rounded-lg text-xs font-semibold bg-white text-stone-900 shadow-sm transition";
+      const idle = "px-3 py-1.5 rounded-lg text-xs font-semibold text-stone-600 hover:text-stone-900 transition";
+      viewTreeBtn.className = mode === "tree" ? active : idle;
+      viewTimelineBtn.className = mode === "timeline" ? active : idle;
+      viewMysteriesBtn.className = mode === "mysteries" ? active : "px-3 py-1.5 rounded-lg text-xs font-semibold text-amber-800 hover:text-amber-950 transition";
+    }
+
+    viewTreeBtn.addEventListener("click", () => setView("tree"));
+    viewTimelineBtn.addEventListener("click", () => setView("timeline"));
+    viewMysteriesBtn.addEventListener("click", () => setView("mysteries"));
+
+    // Filter buttons
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-filter");
+        setView("tree");
+        renderTree();
+      });
+    });
+
+    // Search
+    const searchInput = document.getElementById("searchInput");
+    const clearSearch = document.getElementById("clearSearch");
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      clearSearch.classList.toggle("hidden", !searchQuery);
+      setView("tree");
+      renderTree();
+    });
+    clearSearch.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearSearch.classList.add("hidden");
+      renderTree();
+    });
+
+    // Expand / Collapse
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      nodeIndex.forEach((n, id) => { if (n.children && n.children.length) expanded.add(id); });
+      renderTree();
+    });
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      expanded.clear();
+      renderTree();
+    });
+
+    // Initial render
+    renderTree();
+    renderDetail();
+    renderTimelineAndCensus();
+    renderMysteries();
+  </script>
+</body>
+</html>
