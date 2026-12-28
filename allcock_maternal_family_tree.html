@@ -1,0 +1,1501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Maternal Family Tree — George Allcock &amp; Selina Richards</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f6f3ee;
+      --surface: #ffffff;
+      --line: #d6cec2;
+      --ethel-accent: #b45309;
+      --ethel-bg: #fffbeb;
+      --ethel-ring: #f59e0b;
+    }
+
+    html, body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: #292524;
+    }
+
+    .font-serif-display {
+      font-family: 'Playfair Display', Georgia, serif;
+    }
+
+    /* Clean genealogy connector lines */
+    .tree-children {
+      position: relative;
+      margin-left: 1.5rem;
+      padding-left: 1.25rem;
+      border-left: 2px solid var(--line);
+    }
+
+    .tree-children.ethel-line {
+      border-left-color: var(--ethel-ring);
+    }
+
+    .tree-node-row {
+      position: relative;
+    }
+
+    .tree-children > .tree-node-row::before {
+      content: "";
+      position: absolute;
+      left: -1.25rem;
+      top: 1.65rem;
+      width: 1.15rem;
+      height: 2px;
+      background-color: var(--line);
+    }
+
+    .tree-children.ethel-line > .tree-node-row::before {
+      background-color: var(--ethel-ring);
+    }
+
+    /* Custom scrollbars */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #efeae2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #c8bfb2;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #a89e90;
+    }
+
+    /* Subtle pulse animation for Ethel focus */
+    @keyframes softGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.25); }
+      50% { box-shadow: 0 0 0 6px rgba(245, 158, 11, 0.08); }
+    }
+    .ethel-root-card {
+      animation: softGlow 3s ease-in-out infinite;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Header -->
+  <header class="bg-white/95 backdrop-blur border-b border-stone-200 sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 text-xs font-semibold tracking-wider uppercase text-amber-800">
+            <span>Estate of Beryl Patricia Cross (Ref: 19712)</span>
+            <span class="text-stone-300">•</span>
+            <span>Maternal Line</span>
+          </div>
+          <h1 class="font-serif-display text-2xl sm:text-3xl font-bold text-stone-900 mt-0.5">
+            George Allcock &amp; Selina Richards
+          </h1>
+          <p class="text-xs sm:text-sm text-stone-500 mt-0.5">
+            Grandparents of the Deceased — Interactive Genealogy Tree (Focused on <strong class="text-amber-800">9. Ethel Allcock</strong>)
+          </p>
+        </div>
+
+        <!-- Search & Quick Stats -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+          <div class="relative flex-1 sm:w-72">
+            <svg class="w-4 h-4 text-stone-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11a6 6 0 11-12 0 6 6 0 0112 0z" />
+            </svg>
+            <input
+              id="searchInput"
+              type="text"
+              placeholder="Search name, ID (e.g. 9.4), spouse..."
+              class="w-full pl-9 pr-8 py-2 rounded-xl border border-stone-300 bg-stone-50 text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-amber-500 focus:border-amber-500 transition"
+            />
+            <button id="clearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-700 text-xs font-bold p-1" title="Clear search">✕</button>
+          </div>
+
+          <button
+            id="jumpEthelBtn"
+            class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 active:scale-[0.98] text-white text-sm font-semibold shadow-sm transition flex items-center justify-center gap-1.5 whitespace-nowrap"
+          >
+            <span>★</span> Focus Ethel Allcock (9)
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter & Control Bar -->
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-4 pt-3 border-t border-stone-100">
+        <div class="flex flex-wrap items-center gap-2">
+          <button data-filter="all" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-stone-900 text-white shadow-sm">
+            All Branches (1–12)
+          </button>
+          <button data-filter="ethel" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300">
+            Ethel Allcock's Branch Only
+          </button>
+          <button data-filter="beneficiaries" class="filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-stone-700 hover:bg-stone-100 border border-stone-300">
+            Beneficiaries Only
+          </button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="expandAllBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition">
+            Expand All
+          </button>
+          <button id="collapseAllBtn" class="px-3 py-1.5 rounded-lg text-xs font-medium text-stone-700 bg-stone-100 hover:bg-stone-200 transition">
+            Collapse All
+          </button>
+          <span id="visibleCount" class="text-xs text-stone-500 font-medium pl-2"></span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Workspace -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+    <!-- Tree Container -->
+    <section class="lg:col-span-8 xl:col-span-8 min-w-0">
+      <!-- Legend -->
+      <div class="flex flex-wrap items-center gap-2 mb-4 text-[11px] font-medium text-stone-600 bg-white/80 rounded-xl p-2.5 border border-stone-200/80">
+        <span class="font-semibold text-stone-800 mr-1">Legend:</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 border border-amber-300">★ Ethel Allcock Line</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Beneficiary</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-sky-100 text-sky-800">Unconfirmed</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-purple-100 text-purple-800">Post Deceased / Admin</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-stone-200 text-stone-700">No Issue / Terminated</span>
+        <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-rose-100 text-rose-800">Adopted Out / Deceased</span>
+      </div>
+
+      <div id="treeContainer" class="space-y-3 pb-16"></div>
+    </section>
+
+    <!-- Detail Side Panel (Desktop Sticky / Mobile Card) -->
+    <aside id="detailPanel" class="lg:col-span-4 xl:col-span-4 lg:sticky lg:top-44 bg-white rounded-2xl border border-stone-200 shadow-sm p-5">
+      <div id="detailContent">
+        <!-- Populated dynamically -->
+      </div>
+    </aside>
+
+  </main>
+
+  <!-- Cross-reference Toast -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-stone-900 text-white text-xs sm:text-sm px-4 py-3 rounded-xl shadow-lg"></div>
+
+  <script>
+    // Complete structured dataset for the Maternal Line of George Allcock & Selina Richards
+    const treeData = {
+      id: "ROOT",
+      name: "George Allcock & Selina Richards",
+      role: "Grandparents of the Deceased",
+      notes: "Maternal grandparents of Beryl Patricia Cross (Estate Research Ref: 19712).",
+      children: [
+        {
+          id: "1",
+          name: "Mary Jane Allcock",
+          born: "13 Jan 1896",
+          died: "12 Apr 1974",
+          marriages: ["William Oldridge, 1917", "David Thomas Morgan, 1927"],
+          children: [
+            {
+              id: "1.1",
+              name: "Beryl Patricia Morgan",
+              born: "24 Apr 1934",
+              died: "16 Jan 2019",
+              marriages: ["James Cross, 1965"],
+              statuses: ["THE DECEASED", "WIDOW", "NO ISSUE"],
+              notes: "The deceased whose estate is being researched (Estate of Beryl Patricia Cross)."
+            }
+          ]
+        },
+        {
+          id: "2",
+          name: "David John Allcock",
+          born: "13 Mar 1880",
+          died: "23 Jul 1903",
+          marriages: ["Margaret A Gilson, 1899"],
+          children: [
+            {
+              id: "2.1",
+              name: "Ivor Gordon Allcock",
+              born: "10 Apr 1901",
+              died: "Jun 1976",
+              marriages: ["Isobel Dunford, 1925"],
+              children: [
+                { id: "2.1.1", name: "Joseph Ivor Allcock", born: "Jun 1926", died: "Jun 1926", statuses: ["LINE TERMINATED"] },
+                { id: "2.1.2", name: "Isabel Allcock", born: "Sep 1929", died: "Sep 1929", statuses: ["LINE TERMINATED"] },
+                { id: "2.1.3", name: "Valerie Allcock", born: "1944", marriages: ["Bryan L Tillings, 1963"], statuses: ["BENEFICIARY"] }
+              ]
+            }
+          ]
+        },
+        {
+          id: "3",
+          name: "George Henry Allcock",
+          born: "27 Sep 1881",
+          died: "17 Apr 1935",
+          marriages: ["Sarah Owen, 1900"],
+          children: [
+            { id: "3.1", name: "John George Allcock", born: "1900", died: "1901", statuses: ["LINE TERMINATED"] },
+            {
+              id: "3.2",
+              name: "Victor John Allcock",
+              born: "27 Oct 1901",
+              died: "1984",
+              marriages: ["Eva M Cullis, 1920"],
+              children: [
+                {
+                  id: "3.2.1",
+                  name: "Idris Llewellyn Alcock",
+                  born: "15 Mar 1921",
+                  died: "2005",
+                  marriages: ["Gladys M J Hale, 1950"],
+                  children: [
+                    { id: "3.2.1.1", name: "Lynda M Alcock", born: "1951", marriages: ["Keith Fisher, 1969"], statuses: ["BENEFICIARY"] },
+                    { id: "3.2.1.2", name: "Sherrie Jane Alcock", born: "1957", marriages: ["Robert R Keel, 1979"], statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                {
+                  id: "3.2.2",
+                  name: "Dennis Alcock",
+                  born: "27 Dec 1922",
+                  died: "14 Sep 2009",
+                  marriages: ["Eileen Horgan, 1944"],
+                  children: [
+                    { id: "3.2.2.1", name: "Dennis Alcock", born: "1945", statuses: ["BENEFICIARY"] },
+                    { id: "3.2.2.2", name: "Marilyn Alcock", born: "1951", marriages: ["Paul Brown, 1975"], statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                {
+                  id: "3.2.3",
+                  name: "Hazel Eileen Alcock",
+                  born: "16 Apr 1932",
+                  died: "1985",
+                  marriages: ["Robert T Mason, 1949"],
+                  children: [
+                    { id: "3.2.3.1", name: "Robert Martin Mason", born: "24 Nov 1949", died: "2 Dec 1986", statuses: ["BACHELOR", "NO ISSUE"] },
+                    { id: "3.2.3.2", name: "Jill Mason", born: "1958", marriages: ["Malcolm D Beynon, 1974"], statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                { id: "3.2.4", name: "Gillian Ann Alcock", born: "1945", marriages: ["Bruce Mowatt, 1963"], statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "3.3",
+              name: "Doris Gladys May Allcock",
+              born: "8 Aug 1903",
+              died: "1968",
+              marriages: ["James Kendall"],
+              children: [
+                {
+                  id: "3.3.1",
+                  name: "Muriel Kendall",
+                  born: "9 Feb 1923",
+                  died: "1993",
+                  marriages: ["Arthur S Matthews"],
+                  children: [
+                    {
+                      id: "3.3.1.1",
+                      name: "Alan Lloyd Matthews",
+                      born: "2 Nov 1945",
+                      died: "13 Feb 2014",
+                      marriages: ["Janet A Street, 1979"],
+                      children: [
+                        { id: "3.3.1.1.1", name: "Justin Elton Matthews", born: "1970", notes: "a. 1983", statuses: ["BENEFICIARY"] },
+                        { id: "3.3.1.1.2", name: "Dominique Tristan Matthews", born: "1973", marriages: ["Evans"], notes: "a. 1983", statuses: ["BENEFICIARY"] },
+                        { id: "3.3.1.1.3", name: "Jade Sean Matthews", born: "1979", notes: "Now known as Jay Sean Matthews", statuses: ["BENEFICIARY"] },
+                        {
+                          id: "3.3.1.1.4",
+                          name: "Owen Stephen Matthews",
+                          born: "17 Feb 1987",
+                          died: "2015",
+                          children: [
+                            { id: "3.3.1.1.4.1", name: "Laila Matthews", statuses: ["BENEFICIARY"] },
+                            { id: "3.3.1.1.4.2", name: "Scarlett Louise Matthews", statuses: ["BENEFICIARY"] }
+                          ]
+                        }
+                      ]
+                    },
+                    { id: "3.3.1.2", name: "Anthony James Matthews", born: "1958", statuses: ["BENEFICIARY"] }
+                  ]
+                }
+              ]
+            }
+          ]
+        },
+        {
+          id: "4",
+          name: "Benjamin Allcock",
+          born: "4 Apr 1884",
+          died: "23 Jan 1956",
+          marriages: ["Annie Louisa Bobyer, 1905"],
+          children: [
+            {
+              id: "4.1",
+              name: "William Charles Allcock",
+              born: "4 Apr 1905",
+              died: "Dec 1957",
+              marriages: ["Violet Smith, 1928"],
+              children: [
+                {
+                  id: "4.1.1",
+                  name: "Raymond Charles Henry Alcock",
+                  born: "6 Jul 1930",
+                  died: "Jun 1980",
+                  marriages: ["Nellie M Cowley, 1955"],
+                  children: [
+                    { id: "4.1.1.1", name: "Carol Anne Alcock", born: "1955", marriages: ["Ian M Roberts, 1977"], statuses: ["BENEFICIARY"] },
+                    { id: "4.1.1.2", name: "Adrian Paul Alcock", born: "1958", statuses: ["BENEFICIARY"] },
+                    { id: "4.1.1.3", name: "Denise Mary Alcock", born: "1960", marriages: ["Andrew M Bromfield, 1983"], statuses: ["BENEFICIARY"] },
+                    {
+                      id: "4.1.1.4",
+                      name: "Jeffrey Alcock",
+                      born: "5 Nov 1969",
+                      died: "1998",
+                      marriages: ["Emma Robins, 1995"],
+                      children: [
+                        { id: "4.1.1.4.1", name: "Danni Alcock", born: "1997", statuses: ["BENEFICIARY"] }
+                      ]
+                    },
+                    { id: "4.1.1.5", name: "Kevin Alcock", born: "1969", statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                {
+                  id: "4.1.2",
+                  name: "Anthony Gordon Alcock",
+                  born: "26 May 1932",
+                  died: "Jan 1988",
+                  marriages: ["Florence M Crew, 1958"],
+                  children: [
+                    { id: "4.1.2.1", name: "Andrew Alcock", born: "1969", statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                {
+                  id: "4.1.3",
+                  name: "William Derek Alcock",
+                  born: "10 May 1937",
+                  died: "2001",
+                  marriages: ["Jacqueline M Holley, 1961"],
+                  children: [
+                    { id: "4.1.3.1", name: "Lian Jacqueline Alcock", born: "1971", marriages: ["Glen J Altree, 1998", "Anthony J Pitcher-Leigh, 2004"], statuses: ["BENEFICIARY"] }
+                  ]
+                }
+              ]
+            },
+            { id: "4.2", name: "Benjamin Allcock", born: "1906", died: "1906", statuses: ["LINE TERMINATED"] },
+            {
+              id: "4.3",
+              name: "Lily May Allcock",
+              born: "24 Jul 1907",
+              died: "1949",
+              marriages: ["Edward G Close, 1932"],
+              children: [
+                { id: "4.3.1", name: "Edward George Close", born: "22 Mar 1933", died: "19 Jan 2001", statuses: ["BACHELOR", "NO ISSUE"] },
+                { id: "4.3.2", name: "Geoffrey Alan Close", born: "1939", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            { id: "4.4", name: "Alfred George Allcock", born: "19 Mar 1909", died: "25 Mar 1986", marriages: ["Doris E Fogarty, 1939"], statuses: ["NO ISSUE"] },
+            {
+              id: "4.5",
+              name: "Gertrude May Allcock",
+              born: "20 Oct 1910",
+              died: "29 Jul 1985",
+              marriages: ["William Powell, 1945"],
+              children: [
+                {
+                  id: "4.5.1",
+                  name: "Ivor Stanley Allcock",
+                  born: "22 Mar 1942",
+                  died: "9 Aug 2019",
+                  statuses: ["POST DECEASED BENEFICIARY", "UNCONFIRMED BENEFICIARY"],
+                  notes: "INTESTATE - WIFE SURVIVES"
+                },
+                { id: "4.5.2", name: "Valerie Ann Allcock", born: "1944", marriages: ["Roy Humphries, 1961"], statuses: ["BENEFICIARY"] },
+                { id: "4.5.3", name: "Michael John Powell", born: "1946", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "4.6",
+              name: "David John Allcock",
+              born: "6 Mar 1913",
+              died: "11 May 1975",
+              marriages: ["Nellie A Kerston, 1941"],
+              children: [
+                { id: "4.6.1", name: "Glyn L Allcock", born: "1947", statuses: ["UNCONFIRMED BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "4.7",
+              name: "Violet Doreen Allcock",
+              born: "28 Jan 1915",
+              died: "1987",
+              marriages: ["Thomas Rowe, 1936"],
+              children: [
+                { id: "4.7.1", name: "Philip R Rowe", born: "1937", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "4.8",
+              name: "Annie Louisa Allcock",
+              born: "15 Jan 1916",
+              died: "13 Jan 1988",
+              marriages: ["Sydney Walker, 1941"],
+              children: [
+                {
+                  id: "4.8.1",
+                  name: "Paul Sydney Walker",
+                  born: "20 Nov 1943",
+                  died: "21 Jan 2012",
+                  marriages: ["Christine A Conway, 1971"],
+                  children: [
+                    { id: "4.8.1.1", name: "Heidi Leigh Walker", born: "1972", marriages: ["Andrew G Cummings, 2003"], statuses: ["BENEFICIARY"] }
+                  ]
+                }
+              ]
+            },
+            {
+              id: "4.9",
+              name: "Gladys Allcock",
+              born: "18 Jul 1919",
+              died: "11 Jun 2003",
+              marriages: ["Joseph E Weller, 1943"],
+              children: [
+                { id: "4.9.1", name: "Elizabeth Anne Weller", born: "1943", marriages: ["Robert G Brown, 1967"], statuses: ["UNCONFIRMED BENEFICIARY"] },
+                { id: "4.9.2", name: "David Edward Weller", born: "1945", statuses: ["UNCONFIRMED BENEFICIARY"] },
+                { id: "4.9.3", name: "Joanna May Weller", born: "1953", statuses: ["UNCONFIRMED BENEFICIARY"] }
+              ]
+            }
+          ]
+        },
+        {
+          id: "5",
+          name: "Charles Allcock",
+          born: "15 Jun 1886",
+          died: "3 Nov 1918",
+          marriages: ["Eliza Childs, 1906"],
+          children: [
+            {
+              id: "5.1",
+              name: "Doris May Allcock",
+              born: "18 Jun 1907",
+              died: "1992",
+              marriages: ["William G Hale, 1933"],
+              children: [
+                {
+                  id: "5.1.1",
+                  name: "Wendy June Hale",
+                  born: "22 May 1935",
+                  died: "11 Dec 2014",
+                  marriages: ["John M Powell, 1954"],
+                  children: [
+                    { id: "5.1.1.1", name: "Anne Powell", born: "1955", marriages: ["Graham C Sillett"], statuses: ["BENEFICIARY"] },
+                    { id: "5.1.1.2", name: "Helen Powell", born: "1957", marriages: ["Paul Mitchell, 1979"], statuses: ["BENEFICIARY"] },
+                    { id: "5.1.1.3", name: "Robert John Powell", born: "1962", statuses: ["UNCONFIRMED BENEFICIARY"] }
+                  ]
+                }
+              ]
+            },
+            { id: "5.2", name: "Charles Henry Allcock", born: "1909", died: "1909", statuses: ["LINE TERMINATED"] },
+            {
+              id: "5.3",
+              name: "Mavis Allcock",
+              born: "6 Aug 1914, Newport",
+              died: "1966",
+              marriages: ["Laurence R Cullen, 1935"],
+              children: [
+                { id: "5.3.1", name: "Edward C Cullen", born: "Mar 1936", died: "Mar 1936", statuses: ["LINE TERMINATED"] },
+                {
+                  id: "5.3.2",
+                  name: "Laurence Reginald Cullen",
+                  born: "1 Sep 1939",
+                  died: "Jan 1992",
+                  marriages: ["Maureen Kaye, 1964"],
+                  children: [
+                    { id: "5.3.2.1", name: "Maria Cullen", born: "1965", marriages: ["Steven R Jones, 1985"], statuses: ["BENEFICIARY"] },
+                    { id: "5.3.2.2", name: "Alan Stuart Cullen", born: "1967", statuses: ["BENEFICIARY"] },
+                    { id: "5.3.2.3", name: "Tracey Cullen", born: "1968", marriages: ["Mark J Scott, 1985"], statuses: ["BENEFICIARY"] },
+                    { id: "5.3.2.4", name: "Angela Cullen", born: "1973", statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                { id: "5.3.3", name: "Jeanette M Cullen", born: "1941", marriages: ["John R Witts, 1969", "Barden"], statuses: ["BENEFICIARY"] },
+                {
+                  id: "5.3.4",
+                  name: "Melvyn David Cullen",
+                  born: "11 Apr 1943",
+                  died: "26 Jul 2011",
+                  marriages: ["June E Morgan, 1965"],
+                  children: [
+                    { id: "5.3.4.1", name: "Mark David Cullen", born: "1976", statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                { id: "5.3.5", name: "Denise M Cullen", born: "1948", marriages: ["Barry D Neves, 1972"], statuses: ["BENEFICIARY"] },
+                { id: "5.3.6", name: "Gwyneth U Cullen", born: "1951", marriages: ["Anthony E Greenman, 1970"], statuses: ["BENEFICIARY"] },
+                { id: "5.3.7", name: "Ian Anthony Cullen", born: "1957", statuses: ["BENEFICIARY"] }
+              ]
+            }
+          ]
+        },
+        {
+          id: "6",
+          name: "Margaret Ann Allcock",
+          born: "15 Mar 1888",
+          marriages: ["George Stanley Evans, 1908"],
+          children: [
+            {
+              id: "6.1",
+              name: "Gwendoline Evans",
+              born: "9 Jul 1909, Pontypool",
+              died: "2006",
+              marriages: ["Alfred John Lloyd, 1931"],
+              children: [
+                { id: "6.1.1", name: "William John George Lloyd", born: "1932", statuses: ["BENEFICIARY"] },
+                {
+                  id: "6.1.2",
+                  name: "Norman Lewis Lloyd",
+                  born: "14 Jun 1933",
+                  died: "27 May 2009",
+                  marriages: ["Brenda Voucher, 1959"],
+                  children: [
+                    { id: "6.1.2.1", name: "Wyndham Mark Lloyd", born: "1975", statuses: ["BENEFICIARY"] },
+                    { id: "6.1.2.2", name: "Susan Karen Lloyd", born: "1977", statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                { id: "6.1.3", name: "Laura Louise Lloyd", born: "1934", marriages: ["Vivian Ashton, 1957"], statuses: ["BENEFICIARY"] },
+                { id: "6.1.4", name: "Mavis Gwen Lloyd", born: "1941", marriages: ["Daniel Thomas, 1963"], statuses: ["BENEFICIARY"] },
+                { id: "6.1.5", name: "Vincent Ian Lloyd", born: "1948", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "6.2",
+              name: "Annie Selina Evans",
+              born: "25 Nov 1910",
+              marriages: ["Brinley Price, 1934"],
+              children: [
+                {
+                  id: "6.2.1",
+                  name: "John Stanley Price",
+                  born: "24 Jan 1935",
+                  died: "24 Jan 2014",
+                  marriages: ["Pamela D King, 1957"],
+                  children: [
+                    { id: "6.2.1.1", name: "Sharon Anne Price", born: "1960", marriages: ["Martin Lambeth, 1981"], statuses: ["BENEFICIARY"] },
+                    { id: "6.2.1.2", name: "Alison Elizabeth Price", born: "1965", marriages: ["Webley"], statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                { id: "6.2.2", name: "Brian David Price", born: "1937", statuses: ["BENEFICIARY"] },
+                { id: "6.2.3", name: "Janet Price", born: "1940", marriages: ["William Greenslade, 1973"], statuses: ["BENEFICIARY"] },
+                {
+                  id: "6.2.4",
+                  name: "Anthony Price",
+                  born: "21 Nov 1943",
+                  died: "8 Apr 2016",
+                  marriages: ["Diane Teconi, 1963", "Reon Marshall, 1973", "Shirley Whittaker"],
+                  children: [
+                    { id: "6.2.4.1", name: "Donna S Price", born: "1964", marriages: ["Jones"], statuses: ["BENEFICIARY"] },
+                    { id: "6.2.4.2", name: "Jason Price", born: "1974", statuses: ["UNCONFIRMED BENEFICIARY"] },
+                    { id: "6.2.4.3", name: "Sarah Price", born: "16 May 1974", marriages: ["Davies"], statuses: ["UNCONFIRMED BENEFICIARY"] },
+                    { id: "6.2.4.4", name: "Paul Price", born: "1977", statuses: ["UNCONFIRMED BENEFICIARY"] },
+                    { id: "6.2.4.5", name: "Liza Price", born: "1979", statuses: ["BENEFICIARY"] },
+                    { id: "6.2.4.6", name: "Mark Price", born: "1986", statuses: ["BENEFICIARY"] }
+                  ]
+                }
+              ]
+            },
+            { id: "6.3", name: "David John Evans", born: "3 Sep 1911", died: "1984", marriages: ["May R Evans, 1933"], statuses: ["NO ISSUE"] },
+            {
+              id: "6.4",
+              name: "John George Evans",
+              born: "25 Sep 1912",
+              died: "30 Dec 1969",
+              marriages: ["Muriel D Giffard, 1934", "Florence Spear, 1952"],
+              children: [
+                { id: "6.4.1", name: "Trudy D Evans", born: "14 Jul 1937", statuses: ["ADOPTED OUT"], notes: "NO ENTITLEMENT" }
+              ]
+            },
+            { id: "6.5", name: "Charles Evans", born: "Sep 1921", died: "1922", statuses: ["LINE TERMINATED"] },
+            {
+              id: "6.7",
+              name: "Margaret Julia Evans",
+              born: "22 Jan 1926",
+              died: "30 Jun 1988",
+              marriages: ["Thomas JE Powell, 1950"],
+              children: [
+                { id: "6.7.1", name: "James Powell", born: "1951", statuses: ["BENEFICIARY"] },
+                { id: "6.7.2", name: "Geoffrey Kenneth Powell", born: "1954", statuses: ["BENEFICIARY"] },
+                { id: "6.7.3", name: "Gwendoline Anne Powell", born: "1956", marriages: ["John M Badrick, 1976"], statuses: ["BENEFICIARY"] }
+              ]
+            }
+          ]
+        },
+        {
+          id: "7",
+          name: "William Thomas Allcock",
+          born: "2 Nov 1889",
+          died: "1970",
+          marriages: ["Alice Heal, 1911"],
+          children: [
+            {
+              id: "7.1",
+              name: "Kenneth Allcock",
+              born: "24 May 1912",
+              died: "1996",
+              marriages: ["Florence MM Dix, 1933"],
+              children: [
+                {
+                  id: "7.1.1",
+                  name: "Kenneth Hiram Allcock",
+                  born: "3 Feb 1934",
+                  died: "6 Jul 2016",
+                  marriages: ["Valerie M Morris, 1960"],
+                  children: [
+                    { id: "7.1.1.1", name: "Helen Allcock", born: "1962", marriages: ["Clive A Larcombe, 1981"], statuses: ["BENEFICIARY"] },
+                    { id: "7.1.1.2", name: "Andrew K Allcock", born: "1964", statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                { id: "7.1.2", name: "Daphne Allcock", born: "1939", marriages: ["Brian Thomas, 1961"], statuses: ["BENEFICIARY"] },
+                { id: "7.1.3", name: "Gordon Allcock", born: "1941", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "7.2",
+              name: "Linda Allcock",
+              born: "19 Mar 1914",
+              died: "21 Feb 1986",
+              marriages: ["Gwilym L Baker, 1934"],
+              children: [
+                {
+                  id: "7.2.1",
+                  name: "Granville Gwillym Baker",
+                  born: "28 Mar 1935",
+                  died: "19 Mar 2012",
+                  marriages: ["Christine A Griffiths, 1958"],
+                  children: [
+                    { id: "7.2.1.1", name: "Martin Robert Baker", born: "1966", statuses: ["BENEFICIARY"] },
+                    { id: "7.2.1.2", name: "Philip Baker", born: "1965", notes: "a. 1966", statuses: ["UNCONFIRMED BENEFICIARY"] }
+                  ]
+                },
+                {
+                  id: "7.2.2",
+                  name: "Ronald Anthony Baker",
+                  born: "28 Jun 1936",
+                  died: "3 Jun 1991",
+                  marriages: ["Patricia JE Halford, 1960"],
+                  children: [
+                    { id: "7.2.2.1", name: "Ruth Elizabeth Baker", born: "1961", marriages: ["Christopher J Towler"], statuses: ["BENEFICIARY"] },
+                    { id: "7.2.2.2", name: "Lynn Patricia Baker", born: "1973", marriages: ["Foxall"], statuses: ["BENEFICIARY"] }
+                  ]
+                },
+                { id: "7.2.3", name: "Marion Suzanne Baker", born: "1948", marriages: ["Terence Grazier"], statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "7.3",
+              name: "Stanley Allcock",
+              born: "21 Aug 1915",
+              died: "1990",
+              marriages: ["Jessie H Wyncoll, 1939"],
+              children: [
+                { id: "7.3.1", name: "Kevin Warwick Allcock", born: "1954", notes: "Known as Kevin Warwick", statuses: ["BENEFICIARY"] },
+                { id: "7.3.2", name: "Joanne Helena Allcock", born: "1963", marriages: ["Martyn C F Vickeridge, 1984"], statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "7.4",
+              name: "Edith May Allcock",
+              born: "25 May 1920",
+              died: "1 Jan 2014",
+              marriages: ["Frederick J Ison, 1939"],
+              children: [
+                {
+                  id: "7.4.1",
+                  name: "Frederick John Ison",
+                  born: "Dec 1944",
+                  died: "2000",
+                  marriages: ["Vivienne J Palfrey, 1966"],
+                  children: [
+                    { id: "7.4.1.1", name: "David John Ison", born: "1967", statuses: ["BENEFICIARY"] },
+                    { id: "7.4.1.2", name: "Gareth James Ison", born: "4 Jul 1970", died: "20 Mar 2018", statuses: ["BACHELOR", "NO ISSUE"] }
+                  ]
+                },
+                { id: "7.4.2", name: "Roger Ison", born: "1946", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "7.5",
+              name: "Lena Allcock",
+              born: "27 Mar 1922",
+              died: "1977",
+              marriages: ["Peter J Palmer, 1942"],
+              children: [
+                { id: "7.5.1", name: "Lesley Denys Palmer", born: "1945", statuses: ["UNCONFIRMED BENEFICIARY"] },
+                { id: "7.5.2", name: "John William Palmer", born: "1954", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "7.6",
+              name: "Edgar Allcock",
+              born: "10 Jun 1924",
+              died: "2 Feb 2000",
+              marriages: ["Elizabeth A Jones, 1948", "Doreen G Powell, 1965"],
+              children: [
+                { id: "7.6.1", name: "Julie Alcock", born: "1958", marriages: ["Vivian Harris, 1979"], statuses: ["BENEFICIARY"] },
+                { id: "7.6.2", name: "Michael Alcock", born: "1963", statuses: ["BENEFICIARY"] },
+                { id: "7.6.3", name: "Mark Deryn Alcock", born: "1964", statuses: ["UNCONFIRMED BENEFICIARY"] },
+                { id: "7.6.4", name: "Ian Mervyn Alcock", born: "1966", statuses: ["BENEFICIARY"] }
+              ]
+            }
+          ]
+        },
+        {
+          id: "8",
+          name: "Bertha Allcock",
+          born: "11 Oct 1892",
+          died: "1970",
+          marriages: ["John Stafford, 1910", "James Young, 1928"],
+          children: [
+            {
+              id: "8.1",
+              name: "John George Stafford",
+              born: "23 Oct 1912",
+              died: "1981",
+              marriages: ["Florrie Parker, 1940"],
+              children: [
+                {
+                  id: "8.1.1",
+                  name: "Keith John Stafford",
+                  born: "8 Apr 1941",
+                  died: "12 Feb 2020",
+                  statuses: ["POST DECEASED BENEFICIARY", "UNCONFIRMED BENEFICIARY"],
+                  notes: "WIFE SURVIVES"
+                }
+              ]
+            },
+            {
+              id: "8.2",
+              name: "Irene Stafford",
+              born: "2 Mar 1916",
+              died: "1962",
+              marriages: ["Joseph Murrish, 1940"],
+              children: [
+                { id: "8.2.1", name: "Diane Murrish", born: "1942", marriages: ["David Partridge, 1963"], statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "8.3",
+              name: "Sidney James Young",
+              born: "6 Aug 1929",
+              died: "7 Aug 2004",
+              marriages: ["Megan Hallett, 1969"],
+              children: [
+                { id: "8.3.1", name: "Sharron Young", born: "1957", marriages: ["Clark A Price", "Christopher C Walton, 1992", "Derek W Smith, 2000"], statuses: ["UNCONFIRMED BENEFICIARY"] },
+                { id: "8.3.2", name: "Dylan Martin Young", born: "1964", statuses: ["UNCONFIRMED BENEFICIARY"] },
+                { id: "8.3.3", name: "Bleddyn Gwynfor Young", born: "1969", statuses: ["UNCONFIRMED BENEFICIARY"] }
+              ]
+            }
+          ]
+        },
+        {
+          id: "9",
+          name: "Ethel Allcock",
+          born: "17 Mar 1894",
+          died: "1942",
+          marriages: ["Howell Knock, 1913"],
+          isEthelRoot: true,
+          isEthelBranch: true,
+          notes: "Primary focus branch. Daughter of George Allcock & Selina Richards. Married Howell Knock in 1913.",
+          children: [
+            {
+              id: "9.1",
+              name: "William Charles Knock",
+              born: "9 Sep 1914",
+              died: "30 Oct 1984",
+              marriages: ["Kathleen L Ede, 1941"],
+              statuses: ["NO ISSUE"],
+              isEthelBranch: true
+            },
+            {
+              id: "9.2",
+              name: "Ethel Rosina Knock",
+              born: "25 Jun 1916",
+              died: "2001",
+              marriages: ["Alexander Shedden, 1944"],
+              isEthelBranch: true,
+              children: [
+                {
+                  id: "9.2.1",
+                  name: "Rosandra Thomson Shedden",
+                  born: "4 Dec 1945",
+                  died: "15 Jun 2011",
+                  marriages: ["Vosper", "Gordon R Murray"],
+                  statuses: ["NO ISSUE"],
+                  isEthelBranch: true
+                }
+              ]
+            },
+            {
+              id: "9.3",
+              name: "Ronald Knock",
+              born: "3 Oct 1919",
+              died: "23 Jun 1987",
+              marriages: ["Winifred Flynn, 1941"],
+              isEthelBranch: true,
+              children: [
+                {
+                  id: "9.3.1",
+                  name: "Hilary P Knock",
+                  born: "Jun 1942",
+                  died: "2015",
+                  marriages: ["Raymond Holmes, 1961"],
+                  isEthelBranch: true,
+                  children: [
+                    { id: "9.3.1.1", name: "Peter David Holmes", born: "1963", statuses: ["BENEFICIARY"], isEthelBranch: true },
+                    { id: "9.3.1.2", name: "Robert Anthony Holmes", born: "1968", statuses: ["BENEFICIARY"], isEthelBranch: true }
+                  ]
+                },
+                { id: "9.3.2", name: "Helen Knock", born: "1950", marriages: ["Michael Moody"], statuses: ["BENEFICIARY"], isEthelBranch: true }
+              ]
+            },
+            {
+              id: "9.4",
+              name: "Cyril Knock",
+              born: "2 Aug 1921",
+              died: "31 Mar 1996",
+              marriages: ["Edith Donkin, 1942"],
+              isEthelBranch: true,
+              children: [
+                {
+                  id: "9.4.1",
+                  name: "Carole Knock",
+                  born: "20 Dec 1942",
+                  died: "2017",
+                  marriages: ["Maguire"],
+                  isEthelBranch: true,
+                  children: [
+                    { id: "9.4.1.1", name: "Alan Gareth Maguire", born: "1964", statuses: ["BENEFICIARY"], isEthelBranch: true },
+                    { id: "9.4.1.2", name: "Lawrence Maguire", born: "1966", statuses: ["BENEFICIARY"], isEthelBranch: true },
+                    { id: "9.4.1.3", name: "Helen Maguire", born: "1968", statuses: ["BENEFICIARY"], isEthelBranch: true }
+                  ]
+                },
+                { id: "9.4.2", name: "Rosemarie Knock", born: "1946", marriages: ["Girvan"], statuses: ["BENEFICIARY"], isEthelBranch: true },
+                { id: "9.4.3", name: "Edith Knock", born: "1948", marriages: ["Latimer"], statuses: ["BENEFICIARY"], isEthelBranch: true },
+                { id: "9.4.4", name: "Ethel June Knock", born: "1950", statuses: ["BENEFICIARY"], isEthelBranch: true },
+                { id: "9.4.5", name: "Margaret Knock", born: "1952", marriages: ["Wilson"], statuses: ["BENEFICIARY"], isEthelBranch: true },
+                { id: "9.4.6", name: "Kathryn Knock", born: "1960", marriages: ["Andrews"], statuses: ["BENEFICIARY"], isEthelBranch: true }
+              ]
+            },
+            {
+              id: "9.5",
+              name: "Gladys Cynthia Knock",
+              born: "15 Nov 1928",
+              died: "3 Mar 2017",
+              marriages: ["Roy D Lewis, 1962"],
+              statuses: ["NO ISSUE"],
+              isEthelBranch: true
+            },
+            {
+              id: "9.6",
+              name: "Lionel Sidney Knock",
+              born: "1936",
+              statuses: ["BENEFICIARY"],
+              isEthelBranch: true,
+              notes: "Adopted into Ethel Allcock's family. Cross-referenced with 11.1.1 Lionel Sydney Starkie (son of 11.1 Alma Selina Starkie).",
+              crossRefId: "11.1.1"
+            }
+          ]
+        },
+        {
+          id: "10",
+          name: "Joshua Allcock",
+          born: "20 Aug 1897",
+          died: "2 Aug 1942",
+          marriages: ["Elizabeth A Richards, 1920"],
+          children: [
+            { id: "10.1", name: "Phyllis Muriel Allcock", born: "24 Dec 1924", died: "1943", marriages: ["Williams"], statuses: ["NO ISSUE"] },
+            {
+              id: "10.2",
+              name: "Marjorie Helen Allcock",
+              born: "6 Apr 1926",
+              died: "Aug 2004",
+              marriages: ["Aneurin T Davies"],
+              children: [
+                { id: "10.2.1", name: "David John Davies", born: "1944", statuses: ["BENEFICIARY"] },
+                { id: "10.2.2", name: "Christine Davies", born: "1949", marriages: ["Phillip Ware"], statuses: ["BENEFICIARY"] },
+                { id: "10.2.3", name: "Jacqueline Ann Davies", born: "1957", marriages: ["Gerald C Thomas, 1975"], statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "10.3",
+              name: "Gwyn Allcock",
+              born: "25 May 1927",
+              died: "14 Sep 2000",
+              marriages: ["Margaret A Smith, 1950"],
+              children: [
+                { id: "10.3.1", name: "Patricia Catherine Allcock", born: "1951", marriages: ["Lawrence J Coyle, 1974"], statuses: ["BENEFICIARY"] },
+                { id: "10.3.2", name: "Julie Elizabeth Allcock", born: "1957", marriages: ["Jeffrey Arthur Lee"], statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "10.4",
+              name: "Desmond Morris Allcock",
+              born: "17 Jun 1932",
+              died: "9 Nov 2002",
+              marriages: ["Vera Pritchard, 1959"],
+              children: [
+                { id: "10.4.1", name: "Ann Allcock", born: "1960", marriages: ["Peter J Naylor, 1983"], statuses: ["BENEFICIARY"] },
+                { id: "10.4.2", name: "Derek Morris Allcock", born: "1963", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "10.5",
+              name: "Jean Marina Allcock",
+              born: "17 Aug 1934",
+              died: "6 Feb 2014",
+              marriages: ["Ronald Winnel, 1954"],
+              children: [
+                { id: "10.5.1", name: "Raymond M Winnel", born: "1956", statuses: ["BENEFICIARY"] },
+                { id: "10.5.2", name: "Anna M Winnel", born: "1962", marriages: ["Russell Noakes, 1980"], statuses: ["BENEFICIARY"] }
+              ]
+            }
+          ]
+        },
+        {
+          id: "11",
+          name: "Selina Allcock",
+          born: "26 Nov 1899",
+          died: "23 Apr 1962",
+          marriages: ["George A Starkie, 1916"],
+          children: [
+            {
+              id: "11.1",
+              name: "Alma Selina Starkie",
+              born: "31 Jul 1918",
+              died: "1988",
+              marriages: ["Charles WG McCulloch, 1937"],
+              children: [
+                {
+                  id: "11.1.1",
+                  name: "Lionel Sydney Starkie",
+                  born: "1936",
+                  statuses: ["ADOPTED OUT"],
+                  notes: "ADOPTED OUT - see 9.6 Lionel Sidney Knock in Ethel Allcock's branch.",
+                  crossRefId: "9.6"
+                },
+                { id: "11.1.2", name: "Brian C McCulloch", born: "1939", statuses: ["BENEFICIARY"] },
+                { id: "11.1.3", name: "Gordon John McCulloch", born: "1947", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "11.2",
+              name: "Sheila Mary Starkie",
+              born: "Sep 1925",
+              marriages: ["Dennis Gordon Pullin, 1947"],
+              children: [
+                { id: "11.2.1", name: "Lorna Ann Pullin", born: "1949", marriages: ["Michael C Denyard, 1973"], statuses: ["BENEFICIARY"] },
+                { id: "11.2.2", name: "Mary Elizabeth Pullin", born: "1951", marriages: ["Stuart D G Woodall, 1980"], statuses: ["BENEFICIARY"] },
+                { id: "11.2.3", name: "Diane Lorraine Pullin", born: "1953", marriages: ["Ralph L Hawkins, 1973", "Marlow"], statuses: ["BENEFICIARY"] },
+                {
+                  id: "11.2.4",
+                  name: "Brenda J Pullin",
+                  born: "6 Jun 1955",
+                  died: "10 Dec 2011",
+                  marriages: ["Dudley C C Morton, 1976"],
+                  children: [
+                    { id: "11.2.4.1", name: "Natalie Jean Morton", born: "1981", marriages: ["Stuart David McPartland, 2004"], statuses: ["BENEFICIARY"] },
+                    { id: "11.2.4.2", name: "Lucy Elizabeth Doreen Morton", born: "1986", marriages: ["Steven Robert Harkness"], statuses: ["BENEFICIARY"] },
+                    { id: "11.2.4.3", name: "Gregory Charles Morton", born: "1988", statuses: ["BENEFICIARY"] },
+                    { id: "11.2.4.4", name: "Charlotte Alicia Morton", born: "1994", statuses: ["BENEFICIARY"] }
+                  ]
+                }
+              ]
+            },
+            { id: "11.3", name: "Thomas G Starkie", born: "1927", died: "1927", statuses: ["LINE TERMINATED"] },
+            {
+              id: "11.4",
+              name: "John Raymond Starkie",
+              born: "31 Dec 1928",
+              died: "1 Jan 2004",
+              marriages: ["Rosaline M Comisky"],
+              children: [
+                { id: "11.4.1", name: "Robert John Starkie", born: "1964", statuses: ["BENEFICIARY"] },
+                { id: "11.4.2", name: "David Glyn Starkie", born: "1965", statuses: ["BENEFICIARY"] },
+                { id: "11.4.3", name: "Paul Christopher Starkie", born: "1970", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "11.5",
+              name: "Thomas Glyn Starkie",
+              born: "26 May 1930",
+              died: "5 Apr 2012",
+              marriages: ["Joyce M Green, 1956"],
+              children: [
+                { id: "11.5.1", name: "Susan Glynnys Starkie", born: "1956", marriages: ["Christopher R Threlfall, 1988"], statuses: ["BENEFICIARY"] },
+                { id: "11.5.2", name: "Christine J Starkie", born: "1959", marriages: ["Derek Browning, 1982"], statuses: ["UNCONFIRMED BENEFICIARY"] }
+              ]
+            },
+            { id: "11.6", name: "Barbara Jean Starkie", born: "3 Jan 1932, Bristol, Avon", died: "2022", marriages: ["Ronald R Hawkesby"], statuses: ["POST DECEASED BENEFICIARY"] },
+            {
+              id: "11.7",
+              name: "James Brian Starkie",
+              born: "18 Jun 1934",
+              died: "25 Mar 2018",
+              marriages: ["Jean B Lewis, 1955"],
+              children: [
+                { id: "11.7.1", name: "Kevin James Starkie", born: "1968", statuses: ["BENEFICIARY"] }
+              ]
+            },
+            {
+              id: "11.8",
+              name: "Margaret Rose Starkie",
+              born: "13 Mar 1937",
+              died: "27 Mar 2016",
+              marriages: ["Harold A Bridgeman, 1957"],
+              children: [
+                { id: "11.8.1", name: "Stephen James Bridgeman", born: "1965", statuses: ["BENEFICIARY"] },
+                { id: "11.8.2", name: "Stewart Nigel Bridgeman", born: "1968", statuses: ["BENEFICIARY"] },
+                { id: "11.8.3", name: "Neil Laurence Bridgeman", born: "1974", statuses: ["ADMINISTRATOR", "BENEFICIARY"] }
+              ]
+            },
+            { id: "11.9", name: "Sylvia Ann Starkie", born: "27 Sep 1939", died: "27 Sep 1993", marriages: ["Michael J Grainger, 1960"], statuses: ["NO ISSUE"] }
+          ]
+        },
+        {
+          id: "12",
+          name: "Gertrude Allcock",
+          born: "Sep 1901",
+          died: "Oct 1902",
+          statuses: ["LINE TERMINATED"]
+        }
+      ]
+    };
+
+    // Index all nodes by ID and compute parent references for easy navigation
+    const nodeIndex = new Map();
+    function indexNodes(node, parent = null) {
+      node._parent = parent;
+      nodeIndex.set(node.id, node);
+      if (node.children) {
+        node.children.forEach(child => indexNodes(child, node));
+      }
+    }
+    indexNodes(treeData);
+
+    // State
+    const expanded = new Set();
+    let activeFilter = "all";
+    let searchQuery = "";
+    let selectedId = "9"; // Default focus on Ethel Allcock
+
+    // Expand ROOT and Ethel Allcock's entire branch by default
+    function expandEthelBranch() {
+      expanded.add("ROOT");
+      function expandSubtree(node) {
+        if (node.children && node.children.length) {
+          expanded.add(node.id);
+          node.children.forEach(expandSubtree);
+        }
+      }
+      const ethel = nodeIndex.get("9");
+      if (ethel) expandSubtree(ethel);
+    }
+    expandEthelBranch();
+
+    // Helper: status badge styling
+    function getStatusBadgeClass(status) {
+      const s = status.toUpperCase();
+      if (s === "BENEFICIARY") return "bg-emerald-100 text-emerald-800 border-emerald-200";
+      if (s.includes("UNCONFIRMED")) return "bg-sky-100 text-sky-800 border-sky-200";
+      if (s.includes("POST DECEASED") || s.includes("ADMINISTRATOR")) return "bg-purple-100 text-purple-800 border-purple-200";
+      if (s.includes("DECEASED")) return "bg-rose-100 text-rose-900 border-rose-200";
+      if (s.includes("ADOPTED")) return "bg-orange-100 text-orange-800 border-orange-200";
+      return "bg-stone-200 text-stone-700 border-stone-300";
+    }
+
+    // Helper: Check if a node matches search query
+    function nodeMatchesSearch(node, q) {
+      if (!q) return true;
+      const hay = [
+        node.id,
+        node.name,
+        node.born || "",
+        node.died || "",
+        ...(node.marriages || []),
+        ...(node.statuses || []),
+        node.notes || ""
+      ].join(" ").toLowerCase();
+      return hay.includes(q);
+    }
+
+    // Helper: Check if a node is a beneficiary
+    function isBeneficiaryNode(node) {
+      return (node.statuses || []).some(s =>
+        s.includes("BENEFICIARY") || s.includes("ADMINISTRATOR")
+      );
+    }
+
+    // Recursive visibility check under active filter & search
+    function isNodeVisible(node) {
+      if (node.id === "ROOT") return true;
+
+      const filterPass =
+        activeFilter === "all" ||
+        (activeFilter === "ethel" && node.isEthelBranch) ||
+        (activeFilter === "beneficiaries" && isBeneficiaryNode(node));
+
+      const searchPass = nodeMatchesSearch(node, searchQuery);
+
+      if (filterPass && searchPass) return true;
+
+      if (node.children) {
+        return node.children.some(child => isNodeVisible(child));
+      }
+      return false;
+    }
+
+    // Count descendants
+    function countDescendants(node) {
+      if (!node.children) return 0;
+      return node.children.reduce((acc, c) => acc + 1 + countDescendants(c), 0);
+    }
+
+    // Render tree HTML
+    function renderTree() {
+      const container = document.getElementById("treeContainer");
+      let renderedCount = 0;
+
+      function buildNodeHTML(node) {
+        if (!isNodeVisible(node)) return "";
+        if (node.id !== "ROOT") renderedCount++;
+
+        const hasChildren = node.children && node.children.some(isNodeVisible);
+        const isOpen = expanded.has(node.id) || searchQuery.length > 0 || activeFilter === "ethel" || activeFilter === "beneficiaries";
+        const isSelected = selectedId === node.id;
+        const isEthel = Boolean(node.isEthelRoot);
+        const isEthelLine = Boolean(node.isEthelBranch);
+
+        const cardClasses = [
+          "group flex items-start justify-between gap-3 rounded-xl border p-3 sm:p-3.5 transition cursor-pointer",
+          isEthel
+            ? "bg-amber-50 border-amber-500 ring-2 ring-amber-400/50 ethel-root-card"
+            : isEthelLine
+              ? "bg-amber-50/40 border-amber-300 hover:bg-amber-50"
+              : "bg-white border-stone-200 hover:border-stone-300 hover:bg-stone-50/60",
+          isSelected && !isEthel ? "ring-2 ring-stone-800 border-stone-800" : ""
+        ].join(" ");
+
+        const badges = (node.statuses || [])
+          .map(s => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getStatusBadgeClass(s)}">${s}</span>`)
+          .join("");
+
+        const dates = [
+          node.born ? `b. ${node.born}` : "",
+          node.died ? `d. ${node.died}` : ""
+        ].filter(Boolean).join(" • ");
+
+        const marriageText = node.marriages && node.marriages.length
+          ? `<div class="text-xs text-stone-500 mt-0.5 truncate">m. ${node.marriages.join("; ")}</div>`
+          : "";
+
+        const crossRefChip = node.crossRefId
+          ? `<button data-jump="${node.crossRefId}" class="jump-ref text-[10px] font-semibold px-2 py-0.5 rounded-full bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 transition">↔ See ${node.crossRefId}</button>`
+          : "";
+
+        const toggleBtn = hasChildren
+          ? `<button data-toggle="${node.id}" class="toggle-btn mt-0.5 shrink-0 w-7 h-7 rounded-lg flex items-center justify-center border text-xs font-bold transition ${
+              isEthelLine
+                ? "border-amber-300 bg-amber-100/70 text-amber-900 hover:bg-amber-200"
+                : "border-stone-200 bg-stone-100 text-stone-600 hover:bg-stone-200"
+            }" title="${isOpen ? 'Collapse' : 'Expand'}">${isOpen ? "−" : "+"}</button>`
+          : `<span class="shrink-0 w-7 h-7 flex items-center justify-center text-stone-300 text-xs">•</span>`;
+
+        let childrenHTML = "";
+        if (hasChildren && isOpen) {
+          childrenHTML = `
+            <div class="tree-children ${isEthelLine ? "ethel-line" : ""} mt-2 space-y-2">
+              ${node.children.map(buildNodeHTML).join("")}
+            </div>
+          `;
+        }
+
+        if (node.id === "ROOT") {
+          return `
+            <div class="bg-stone-900 text-white rounded-2xl p-4 sm:p-5 shadow-sm mb-4">
+              <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                  <div class="text-[11px] font-semibold uppercase tracking-widest text-amber-400">Root Couple</div>
+                  <div class="font-serif-display text-xl sm:text-2xl font-bold mt-0.5">${node.name}</div>
+                  <div class="text-xs text-stone-300 mt-0.5">${node.role} • 12 Children</div>
+                </div>
+                <span class="px-3 py-1 rounded-full bg-white/10 text-amber-200 text-xs font-medium">
+                  Default Focus: 9. Ethel Allcock
+                </span>
+              </div>
+            </div>
+            <div class="space-y-2.5">
+              ${node.children.map(buildNodeHTML).join("")}
+            </div>
+          `;
+        }
+
+        return `
+          <div class="tree-node-row" id="node-${node.id.replace(/\./g, '-')}">
+            <div class="${cardClasses}" data-select="${node.id}">
+              <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                ${toggleBtn}
+                <div class="min-w-0 flex-1">
+                  <div class="flex flex-wrap items-center gap-1.5">
+                    <span class="text-xs font-bold px-1.5 py-0.5 rounded ${
+                      isEthel
+                        ? "bg-amber-600 text-white"
+                        : isEthelLine
+                          ? "bg-amber-200/80 text-amber-950"
+                          : "bg-stone-100 text-stone-700"
+                    }">${node.id}</span>
+                    <span class="font-semibold text-sm sm:text-base text-stone-900">${node.name}</span>
+                    ${isEthel ? `<span class="text-[10px] font-bold uppercase tracking-wide px-2 py-0.5 rounded-full bg-amber-600 text-white">★ Focus</span>` : ""}
+                    ${crossRefChip}
+                  </div>
+                  ${dates ? `<div class="text-xs text-stone-600 mt-0.5">${dates}</div>` : ""}
+                  ${marriageText}
+                  ${badges ? `<div class="flex flex-wrap gap-1.5 mt-2">${badges}</div>` : ""}
+                </div>
+              </div>
+              ${hasChildren ? `<span class="hidden sm:inline-block text-[11px] font-medium text-stone-400 shrink-0">${countDescendants(node)} desc.</span>` : ""}
+            </div>
+            ${childrenHTML}
+          </div>
+        `;
+      }
+
+      container.innerHTML = buildNodeHTML(treeData);
+      document.getElementById("visibleCount").textContent = `${renderedCount} shown`;
+
+      // Bind toggle events
+      container.querySelectorAll(".toggle-btn").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const id = btn.getAttribute("data-toggle");
+          if (expanded.has(id)) expanded.delete(id);
+          else expanded.add(id);
+          renderTree();
+        });
+      });
+
+      // Bind cross-reference jumps
+      container.querySelectorAll(".jump-ref").forEach(btn => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const targetId = btn.getAttribute("data-jump");
+          jumpToNode(targetId);
+        });
+      });
+
+      // Bind card selection
+      container.querySelectorAll("[data-select]").forEach(card => {
+        card.addEventListener("click", () => {
+          selectedId = card.getAttribute("data-select");
+          renderDetailPanel();
+          renderTree();
+        });
+      });
+    }
+
+    // Render detail side panel
+    function renderDetailPanel() {
+      const node = nodeIndex.get(selectedId) || nodeIndex.get("9");
+      const content = document.getElementById("detailContent");
+
+      const parentChain = [];
+      let curr = node._parent;
+      while (curr) {
+        parentChain.unshift(curr);
+        curr = curr._parent;
+      }
+
+      const breadcrumbs = parentChain
+        .map(p => `<button data-jump="${p.id}" class="jump-ref hover:underline text-amber-800">${p.id === "ROOT" ? "Root" : p.id + " " + p.name.split(" ")[0]}</button>`)
+        .join(` <span class="text-stone-300">›</span> `);
+
+      const statusBadges = (node.statuses && node.statuses.length)
+        ? node.statuses.map(s => `<span class="text-xs font-semibold px-2.5 py-1 rounded-full border ${getStatusBadgeClass(s)}">${s}</span>`).join("")
+        : `<span class="text-xs text-stone-400 italic">No status recorded</span>`;
+
+      const marriagesList = (node.marriages && node.marriages.length)
+        ? `<ul class="space-y-1 text-sm text-stone-800">${node.marriages.map(m => `<li>• ${m}</li>`).join("")}</ul>`
+        : `<span class="text-sm text-stone-400 italic">None recorded</span>`;
+
+      const childrenList = (node.children && node.children.length)
+        ? `<div class="flex flex-col gap-1.5 mt-1">
+            ${node.children.map(c => `
+              <button data-jump="${c.id}" class="jump-ref text-left px-3 py-2 rounded-lg border border-stone-200 hover:bg-amber-50 hover:border-amber-300 transition text-xs sm:text-sm flex items-center justify-between">
+                <span><strong class="text-stone-700 mr-1.5">${c.id}</strong>${c.name}</span>
+                <span class="text-stone-400">→</span>
+              </button>
+            `).join("")}
+           </div>`
+        : `<span class="text-sm text-stone-400 italic">No children listed</span>`;
+
+      content.innerHTML = `
+        <div class="flex items-start justify-between gap-2 pb-3 border-b border-stone-100">
+          <div>
+            <div class="text-[11px] text-stone-500 flex flex-wrap items-center gap-1 mb-1">
+              ${breadcrumbs}
+            </div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-xs font-bold px-2 py-0.5 rounded-md ${node.isEthelBranch ? "bg-amber-600 text-white" : "bg-stone-800 text-white"}">${node.id}</span>
+              <h2 class="font-serif-display text-xl font-bold text-stone-900">${node.name}</h2>
+            </div>
+            ${node.isEthelBranch ? `<div class="text-xs font-semibold text-amber-700 mt-1">★ Member of Ethel Allcock's Branch</div>` : ""}
+          </div>
+        </div>
+
+        <div class="space-y-4 mt-4">
+          <div class="grid grid-cols-2 gap-3 bg-stone-50 rounded-xl p-3 border border-stone-100">
+            <div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Born</div>
+              <div class="text-sm font-medium text-stone-900 mt-0.5">${node.born || "—"}</div>
+            </div>
+            <div>
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-500">Died</div>
+              <div class="text-sm font-medium text-stone-900 mt-0.5">${node.died || "—"}</div>
+            </div>
+          </div>
+
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 mb-1.5">Status</div>
+            <div class="flex flex-wrap gap-1.5">${statusBadges}</div>
+          </div>
+
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 mb-1">Marriage(s)</div>
+            ${marriagesList}
+          </div>
+
+          ${node.notes ? `
+            <div class="bg-amber-50/70 border border-amber-200 rounded-xl p-3">
+              <div class="text-[10px] font-semibold uppercase tracking-wider text-amber-800 mb-1">Notes</div>
+              <div class="text-xs sm:text-sm text-amber-950 leading-relaxed">${node.notes}</div>
+            </div>
+          ` : ""}
+
+          ${node.crossRefId ? `
+            <button data-jump="${node.crossRefId}" class="jump-ref w-full py-2.5 px-3 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 text-indigo-800 text-xs sm:text-sm font-semibold transition">
+              ↔ Jump to cross-referenced entry ${node.crossRefId}
+            </button>
+          ` : ""}
+
+          <div>
+            <div class="text-[10px] font-semibold uppercase tracking-wider text-stone-500 mb-1">
+              Children (${node.children ? node.children.length : 0})
+            </div>
+            ${childrenList}
+          </div>
+        </div>
+      `;
+
+      content.querySelectorAll(".jump-ref").forEach(btn => {
+        btn.addEventListener("click", () => jumpToNode(btn.getAttribute("data-jump")));
+      });
+    }
+
+    // Jump & expand path to a specific node ID
+    function jumpToNode(id) {
+      const target = nodeIndex.get(id);
+      if (!target) return;
+
+      if (activeFilter !== "all") {
+        activeFilter = "all";
+        updateFilterButtons();
+      }
+
+      let p = target._parent;
+      while (p) {
+        expanded.add(p.id);
+        p = p._parent;
+      }
+      if (target.children && target.children.length) {
+        expanded.add(target.id);
+      }
+
+      selectedId = target.id;
+      renderTree();
+      renderDetailPanel();
+
+      const el = document.getElementById(`node-${target.id.replace(/\./g, '-')}`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+      showToast(`Focused on ${target.id} ${target.name}`);
+    }
+
+    function showToast(msg) {
+      const t = document.getElementById("toast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => t.classList.add("hidden"), 2500);
+    }
+
+    function updateFilterButtons() {
+      document.querySelectorAll(".filter-btn").forEach(btn => {
+        const f = btn.getAttribute("data-filter");
+        if (f === activeFilter) {
+          btn.className = "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-stone-900 text-white shadow-sm";
+        } else if (f === "ethel") {
+          btn.className = "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-amber-100 text-amber-900 hover:bg-amber-200 border border-amber-300";
+        } else {
+          btn.className = "filter-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-stone-700 hover:bg-stone-100 border border-stone-300";
+        }
+      });
+    }
+
+    // Bind controls
+    document.querySelectorAll(".filter-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        activeFilter = btn.getAttribute("data-filter");
+        updateFilterButtons();
+        renderTree();
+      });
+    });
+
+    const searchInput = document.getElementById("searchInput");
+    const clearSearch = document.getElementById("clearSearch");
+    searchInput.addEventListener("input", () => {
+      searchQuery = searchInput.value.trim().toLowerCase();
+      clearSearch.classList.toggle("hidden", !searchQuery);
+      renderTree();
+    });
+    clearSearch.addEventListener("click", () => {
+      searchInput.value = "";
+      searchQuery = "";
+      clearSearch.classList.add("hidden");
+      renderTree();
+    });
+
+    document.getElementById("expandAllBtn").addEventListener("click", () => {
+      nodeIndex.forEach((n, id) => {
+        if (n.children && n.children.length) expanded.add(id);
+      });
+      renderTree();
+    });
+
+    document.getElementById("collapseAllBtn").addEventListener("click", () => {
+      expanded.clear();
+      expanded.add("ROOT");
+      renderTree();
+    });
+
+    document.getElementById("jumpEthelBtn").addEventListener("click", () => {
+      expandEthelBranch();
+      jumpToNode("9");
+    });
+
+    // Initial render
+    renderTree();
+    renderDetailPanel();
+  </script>
+</body>
+</html>
