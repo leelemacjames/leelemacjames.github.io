@@ -348,18 +348,34 @@ function readShift(){
   g+=`<text x="${sx+4}" y="${sy-10}" ${TXT}>the star</text>`;
   g+=`<text x="10" y="18" style="fill:var(--red);font:600 11px var(--sans)">red: the part you can measure</text>`;
   $('#arrowfig').innerHTML=svgEl(W,H,g,'A star moving at an angle to the line of sight');
-  /* spectrum */
-  const W2=280,H2=185,LO=380,HI=700,X=l=>24+(l-LO)/(HI-LO)*(W2-42);
+  /* spectrum: full strip, plus a magnified detail where the shift is actually visible */
+  const W2=280,H2=250,LO=380,HI=700,X=l=>24+(l-LO)/(HI-LO)*(W2-42);
+  const col=rad>1?'#F0735A':rad<-1?'#6FA8FF':'#9FB4D8';
   let s=`<rect x="0" y="0" width="${W2}" height="${H2}" rx="8" fill="#0A0D18"/>`;
-  s+=`<text x="${W2/2}" y="20" style="fill:#9FB4D8;font:11px var(--sans)" text-anchor="middle">at rest in the laboratory</text>`;
-  BAL.forEach(w=>{s+=`<line x1="${X(w).toFixed(1)}" y1="28" x2="${X(w).toFixed(1)}" y2="74" stroke="#9FB4D8" stroke-width="3"/>`});
-  s+=`<text x="${W2/2}" y="100" style="fill:#9FB4D8;font:11px var(--sans)" text-anchor="middle">what you record</text>`;
+  s+=`<text x="${W2/2}" y="18" style="fill:#9FB4D8;font:11px var(--sans)" text-anchor="middle">at rest in the laboratory</text>`;
+  BAL.forEach(w=>{s+=`<line x1="${X(w).toFixed(1)}" y1="26" x2="${X(w).toFixed(1)}" y2="62" stroke="#9FB4D8" stroke-width="3"/>`});
+  s+=`<text x="${W2/2}" y="84" style="fill:#9FB4D8;font:11px var(--sans)" text-anchor="middle">what you record</text>`;
   BAL.forEach(w=>{const o=w*(1+rad/C);
-    s+=`<line x1="${X(o).toFixed(1)}" y1="108" x2="${X(o).toFixed(1)}" y2="154" stroke="${rad>1?'#F0735A':rad<-1?'#6FA8FF':'#9FB4D8'}" stroke-width="3"/>`;
-    s+=`<line x1="${X(w).toFixed(1)}" y1="108" x2="${X(w).toFixed(1)}" y2="154" stroke="#9FB4D8" stroke-width="1" stroke-dasharray="3 3" opacity=".5"/>`;});
-  s+=`<text x="24" y="172" style="fill:#9FB4D8;font:10px var(--sans)">380 nm</text>`;
-  s+=`<text x="${W2-18}" y="172" style="fill:#9FB4D8;font:10px var(--sans)" text-anchor="end">700 nm</text>`;
-  $('#linefig').innerHTML=svgEl(W2,H2,s,'Four hydrogen lines at rest and as recorded');
+    s+=`<line x1="${X(w).toFixed(1)}" y1="92" x2="${X(w).toFixed(1)}" y2="128" stroke="#9FB4D8" stroke-width="1" stroke-dasharray="3 3" opacity=".45"/>`;
+    s+=`<line x1="${X(o).toFixed(1)}" y1="92" x2="${X(o).toFixed(1)}" y2="128" stroke="${col}" stroke-width="3"/>`;});
+  s+=`<text x="24" y="144" style="fill:#9FB4D8;font:10px var(--sans)">380 nm</text>`;
+  s+=`<text x="${W2-18}" y="144" style="fill:#9FB4D8;font:10px var(--sans)" text-anchor="end">700 nm</text>`;
+  /* magnified detail around the red line */
+  const Z0=646.3,Z1=666.3,XZ=l=>26+(l-Z0)/(Z1-Z0)*(W2-46),oz=656.3*(1+rad/C);
+  s+=`<rect x="18" y="160" width="${W2-36}" height="72" rx="5" fill="none" stroke="#3A4766" stroke-width="1.2"/>`;
+  s+=`<text x="${W2/2}" y="156" style="fill:#C9A227;font:600 10.5px var(--sans)" text-anchor="middle">the red line, magnified 16 times</text>`;
+  s+=`<line x1="${XZ(656.3).toFixed(1)}" y1="168" x2="${XZ(656.3).toFixed(1)}" y2="212" stroke="#9FB4D8" stroke-width="1.6" stroke-dasharray="4 3"/>`;
+  s+=`<line x1="${XZ(oz).toFixed(1)}" y1="168" x2="${XZ(oz).toFixed(1)}" y2="212" stroke="${col}" stroke-width="3.4"/>`;
+  if(Math.abs(oz-656.3)>0.25){
+    const y=224,xa=XZ(656.3),xb=XZ(oz),dir=xb>xa?1:-1;
+    s+=`<line x1="${xa.toFixed(1)}" y1="${y}" x2="${xb.toFixed(1)}" y2="${y}" stroke="#C9A227" stroke-width="1.6"/>`;
+    s+=`<path d="M${xb.toFixed(1)} ${y} l${-4*dir} -3 m${4*dir} 3 l${-4*dir} 3" stroke="#C9A227" stroke-width="1.6" fill="none"/>`;
+    s+=`<text x="${((xa+xb)/2).toFixed(1)}" y="${y-5}" style="fill:#C9A227;font:600 10px var(--sans)" text-anchor="middle">${Math.abs(oz-656.3).toFixed(2)} nm</text>`;
+  }else{
+    s+=`<text x="${W2/2}" y="226" style="fill:#9FB4D8;font:10px var(--sans)" text-anchor="middle">no shift at all</text>`;}
+  s+=`<text x="26" y="244" style="fill:#9FB4D8;font:10px var(--sans)">646 nm</text>`;
+  s+=`<text x="${W2-20}" y="244" style="fill:#9FB4D8;font:10px var(--sans)" text-anchor="end">666 nm</text>`;
+  $('#linefig').innerHTML=svgEl(W2,H2,s,'Four hydrogen lines at rest and as recorded, with the red line magnified');
   $('#srd').innerHTML=rcs([
     ['True speed',sp+' km/s'],
     ['Along the line of sight',Math.round(rad)+' km/s',true],
