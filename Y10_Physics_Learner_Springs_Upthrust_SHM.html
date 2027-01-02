@@ -305,7 +305,7 @@ footer {
 <body>
 
 <header>
-  <h1>Y10 Physics</h1>
+  <h1>MYP Physics</h1>
   <span>Springs · Upthrust · SHM</span>
   <nav>
     <a href="#springs">Springs</a>
@@ -947,7 +947,7 @@ footer {
 </main>
 
 <footer>
-  Constructed by Silicon · Anthropic Claude &mdash; Architect Carbon · LeeMcCullochJames &nbsp;|&nbsp; Dwight School London · Y10 Physics
+  Constructed by Silicon · Anthropic Claude &mdash; Architect Carbon · LeeMcCullochJames &nbsp;|&nbsp; Dwight School London · MYP Year 5 (Y10)
 </footer>
 
 <script>
@@ -1376,7 +1376,7 @@ function updateFloat(){
 }
 function drawFloatCanvas(rhoObj, rhoFl, frac, floats){
   const cv = document.getElementById('floatCanvas'), ctx = ctxOf(cv);
-  const W = cv._w, H = cv._h, wTop = 62;
+  const W = cv._w, H = cv._h, wTop = 94;   /* deep enough that a near-weightless block still fits above it */
   ctx.fillStyle=C.waterLight; ctx.fillRect(0,wTop,W,H-wTop);
   ctx.strokeStyle=C.water; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(0,wTop); ctx.lineTo(W,wTop); ctx.stroke();
@@ -1439,7 +1439,11 @@ function shmLoop(ts){
   shmLast = ts;
   shmPhase = (shmPhase + shmOmega*dt) % (2*Math.PI);
 
-  const cv = document.getElementById('shmCanvas'), ctx = ctxOf(cv);
+  const cv = document.getElementById('shmCanvas');
+  if(document.hidden || !document.getElementById('panel-motion').classList.contains('visible')){
+    shmAnim = requestAnimationFrame(shmLoop); return;
+  }
+  const ctx = ctxOf(cv);
   const W = cv._w, H = cv._h;
   const x = shmA*Math.cos(shmPhase);
   const v = -shmA*shmOmega*Math.sin(shmPhase);
@@ -1469,7 +1473,16 @@ function shmLoop(ts){
   ctx.fillStyle=C.ink2; ctx.textAlign='right'; ctx.font='9px Georgia';
   ctx.fillText('2A', 104, eqY+3);
 
-  if(Math.abs(v) > 0.002) drawArrow(ctx, 196, 12+springPx+17, 196, 12+springPx+17 + v*140, C.teal, 2);
+  /* scaled against this oscillator's own v_max, so the arrow stays on the canvas
+     whatever the sliders are set to; a fixed 140 px per m/s ran 613 px long at
+     the stiff-and-light end of the ranges */
+  const vmax = shmOmega*shmA;
+  if(vmax > 1e-6 && Math.abs(v) > 0.002*vmax/0.5){
+    const ay = 12+springPx+17;
+    drawArrow(ctx, 196, ay, 196, ay + (v/vmax)*40, C.teal, 2);
+    ctx.fillStyle=C.teal; ctx.font='9px Georgia'; ctx.textAlign='left';
+    ctx.fillText('v', 202, ay+3);
+  }
 
   const rx = W*0.46;
   ctx.fillStyle=C.paper; ctx.fillRect(rx,10,W-rx-10,H-20);
@@ -1495,7 +1508,7 @@ function graphLoop(ts){
   if(graphLast===null) graphLast=ts;
   graphPhase = (graphPhase + (ts-graphLast)/1000*1.6) % (2*Math.PI);
   graphLast = ts;
-  drawGraphs();
+  if(!document.hidden && document.getElementById('panel-graphs').classList.contains('visible')) drawGraphs();
   graphAnim = requestAnimationFrame(graphLoop);
 }
 function drawGraphs(){
@@ -1610,8 +1623,11 @@ function drawEnergyCanvas(k,A,Et,xc){
       i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
     }
     ctx.stroke();
-    ctx.fillStyle=col; ctx.font='bold 10px Georgia'; ctx.textAlign=align;
-    ctx.fillText(lab, align==='left'?ox+6:ox+gw-4, oy-gh*0.56);
+    ctx.font='bold 10px Georgia'; ctx.textAlign='center';
+    const lx = ox + gw*(align==='left'?0.30:0.70), ly = oy - gh*(align==='left'?0.80:0.30);
+    const lw2 = ctx.measureText(lab).width;
+    ctx.fillStyle=C.cream; ctx.fillRect(lx-lw2/2-3, ly-9, lw2+6, 13);
+    ctx.fillStyle=col; ctx.fillText(lab, lx, ly);
   };
   curve(xv=>0.5*k*xv*xv, C.amber, 'PE = \u00BDkx\u00B2', 'left');
   curve(xv=>0.5*k*(A*A-xv*xv), C.blue, 'KE = \u00BDk(A\u00B2\u2212x\u00B2)', 'right');
@@ -1628,16 +1644,20 @@ function drawEnergyCanvas(k,A,Et,xc){
     ctx.beginPath(); ctx.moveTo(px,oy); ctx.lineTo(px,py); ctx.stroke();
     ctx.setLineDash([]);
     ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2); ctx.fillStyle=C.red; ctx.fill();
-    ctx.fillStyle=C.red; ctx.font='8px Georgia'; ctx.textAlign='center';
-    ctx.fillText('KE = PE', px, py-9);
-    ctx.fillText('x = '+(xv*100).toFixed(1)+' cm', px, py-19);
+    ctx.font='8px Georgia'; ctx.textAlign='center';
+    const t1='KE = PE', t2='x = '+(xv*100).toFixed(1)+' cm';
+    const bw=Math.max(ctx.measureText(t1).width, ctx.measureText(t2).width)+6;
+    ctx.fillStyle=C.cream; ctx.fillRect(px-bw/2, py-27, bw, 22);
+    ctx.fillStyle=C.red; ctx.fillText(t1, px, py-9); ctx.fillText(t2, px, py-19);
   });
 
   /* the quarter-energy point the ranking problem in section 7 asks about */
   const pq = ox+(A/2+A)*xS, pqy = oy - 0.25*Et*yS;
   ctx.beginPath(); ctx.arc(pq,pqy,4,0,Math.PI*2); ctx.fillStyle=C.amber; ctx.fill();
-  ctx.fillStyle=C.amber; ctx.font='italic 8px Georgia'; ctx.textAlign='left';
-  ctx.fillText('at A/2, PE is \u00BC of the total', pq+7, pqy+3);
+  ctx.font='italic 8px Georgia'; ctx.textAlign='center';
+  const nt='at A/2, PE is \u00BC of the total', nw=ctx.measureText(nt).width+6;
+  ctx.fillStyle=C.cream; ctx.fillRect(pq-nw/2, pqy+8, nw, 12);
+  ctx.fillStyle=C.amber; ctx.fillText(nt, pq, pqy+17);
 }
 /* Six ranking problems, one per section above. Items are listed in their defensible
    order; `g` is the tier, and items sharing a tier may be placed either way round. */
@@ -1980,6 +2000,7 @@ window.addEventListener('load', ()=>{
   prep('upthrustCanvas', 680, 280); prep('archCanvas', 680, 240);
   prep('floatCanvas', 680, 240);
   prep('shmCanvas', 680, 190); prep('graphsCanvas', 680, 300);
+  prep('energyCanvas', 680, 300);
   ['phaseXT','phaseVT','phaseAT','phaseVX'].forEach(id=>prep(id,280,140));
 
   readPalette();
