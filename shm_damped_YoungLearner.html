@@ -1,17 +1,19 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Oscillations: From Springs to Oobleck</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=IBM+Plex+Mono:wght@300;400;500&family=IBM+Plex+Sans:wght@300;400;500&display=swap" rel="stylesheet">
 <style>
 :root {
   --gold: #c9a84c;
   --bg: #0d0d0d;
   --bg2: #141414;
   --bg3: #1a1a1a;
+  --canvas: #080808;
   --border: #2a2a2a;
   --border-gold: rgba(201,168,76,0.3);
   --text: #e8e2d4;
@@ -20,8 +22,49 @@
   --blue: #3498db;
   --teal: #1abc9c;
   --amber: #f39c12;
+  --red: #e74c3c;
+  --spring: #777;
+  --spring2: #555;
+  --axis: rgba(255,255,255,0.06);
+  --ghost: rgba(232,226,212,0.16);
+  --shadow: rgba(0,0,0,0.6);
+  color-scheme: dark;
+}
+:root[data-theme="light"] {
+  --gold: #8a6820;
+  --bg: #f7f4ec;
+  --bg2: #efebe0;
+  --bg3: #e8e3d5;
+  --canvas: #fcfaf4;
+  --border: #d9d2c0;
+  --border-gold: rgba(138,104,32,0.35);
+  --text: #1d1b16;
+  --text-dim: #6d6657;
+  --text-mid: #4a4538;
+  --blue: #1f6fa8;
+  --teal: #13806b;
+  --amber: #a9690a;
+  --red: #b33a2b;
+  --spring: #8d8575;
+  --spring2: #aea694;
+  --axis: rgba(30,28,22,0.12);
+  --ghost: rgba(40,36,28,0.18);
+  --shadow: rgba(80,66,36,0.18);
+  color-scheme: light;
+}
+@media (prefers-color-scheme: light) {
+  :root[data-theme="auto"] {
+    --gold:#8a6820; --bg:#f7f4ec; --bg2:#efebe0; --bg3:#e8e3d5; --canvas:#fcfaf4;
+    --border:#d9d2c0; --border-gold:rgba(138,104,32,0.35);
+    --text:#1d1b16; --text-dim:#6d6657; --text-mid:#4a4538;
+    --blue:#1f6fa8; --teal:#13806b; --amber:#a9690a; --red:#b33a2b;
+    --spring:#8d8575; --spring2:#aea694; --axis:rgba(30,28,22,0.12);
+    --ghost:rgba(40,36,28,0.18); --shadow:rgba(80,66,36,0.18); color-scheme: light;
+  }
 }
 * { box-sizing: border-box; margin: 0; padding: 0; }
+html[data-size="s"] body { font-size: 16.5px; }
+html[data-size="l"] body { font-size: 19.5px; }
 body {
   background: var(--bg);
   color: var(--text);
@@ -32,6 +75,9 @@ body {
   margin: 0 auto;
   padding: 3rem 2rem 6rem;
 }
+:focus-visible { outline: 1px solid var(--gold); outline-offset: 2px; }
+.head-top { display: flex; align-items: flex-start; gap: 1.2rem; }
+.head-top > div:first-child { flex: 1 1 auto; min-width: 0; }
 h1 { font-size: 2.8rem; font-weight: 300; letter-spacing: 0.04em; color: var(--gold); border-bottom: 1px solid var(--border-gold); padding-bottom: 1rem; margin-bottom: 0.4rem; }
 .subtitle { font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--text-dim); letter-spacing: 0.12em; text-transform: uppercase; margin-bottom: 3rem; }
 h2 { font-size: 1.7rem; font-weight: 400; color: var(--gold); margin: 3rem 0 0.8rem; padding-bottom: 0.3rem; border-bottom: 1px solid var(--border); }
@@ -49,17 +95,18 @@ em { font-style: italic; color: var(--gold); }
 
 .sim-panel { background: var(--bg2); border: 1px solid var(--border); border-radius: 6px; padding: 1.5rem; margin: 2rem 0; }
 .sim-title { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; letter-spacing: 0.15em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 1rem; }
-canvas { display: block; background: #080808; border-radius: 4px; border: 1px solid var(--border); width: 100%; }
+canvas { display: block; background: var(--canvas); border-radius: 4px; border: 1px solid var(--border); width: 100%; }
 .controls { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-top: 1rem; }
+@media (max-width: 560px) { .controls { grid-template-columns: 1fr; } }
 .ctrl-row { display: flex; flex-direction: column; gap: 0.3rem; }
-.ctrl-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; letter-spacing: 0.07em; color: var(--text-dim); display: flex; justify-content: space-between; }
+.ctrl-label { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; letter-spacing: 0.07em; color: var(--text-dim); display: flex; justify-content: space-between; gap: 0.6rem; }
 .ctrl-label span { color: var(--gold); }
 input[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 3px; background: var(--border); outline: none; border-radius: 2px; }
 input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--gold); cursor: pointer; }
 input[type=range]::-moz-range-thumb { width: 14px; height: 14px; border-radius: 50%; background: var(--gold); border: none; cursor: pointer; }
 .btn-row { display: flex; gap: 0.6rem; margin-top: 1rem; flex-wrap: wrap; }
 button { font-family: 'IBM Plex Mono', monospace; font-size: 0.7rem; letter-spacing: 0.08em; text-transform: uppercase; padding: 0.4rem 1rem; background: transparent; border: 1px solid var(--border-gold); color: var(--gold); border-radius: 3px; cursor: pointer; transition: background 0.15s; }
-button:hover { background: rgba(201,168,76,0.1); }
+button:hover { background: rgba(201,168,76,0.12); }
 button.active { background: rgba(201,168,76,0.12); border-color: var(--gold); }
 
 .fluid-btn { flex: 1; text-align: center; padding: 0.55rem 0.4rem; border: 1px solid var(--border); background: var(--bg3); color: var(--text-dim); font-size: 0.65rem; letter-spacing: 0.05em; border-radius: 3px; line-height: 1.4; }
@@ -71,6 +118,60 @@ button.active { background: rgba(201,168,76,0.12); border-color: var(--gold); }
 .info-row .iv { color: var(--gold); }
 
 hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
+
+/* ── settings ── */
+.setwrap { position: relative; flex: 0 0 auto; padding-top: 0.5rem; }
+.gearbtn { display: flex; align-items: center; gap: 0.45em; font-size: 0.62rem; letter-spacing: 0.14em; color: var(--text-dim); border-color: var(--border); }
+.gearbtn:hover { color: var(--gold); border-color: var(--border-gold); background: transparent; }
+.gearbtn svg { width: 0.85rem; height: 0.85rem; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+@media (max-width: 520px) { .gearbtn span { display: none; } }
+.setpop { position: absolute; right: 0; top: calc(100% + 0.5rem); width: 15.5rem; z-index: 60; background: var(--bg2); border: 1px solid var(--border-gold); border-radius: 4px; padding: 1rem; box-shadow: 0 14px 34px var(--shadow); }
+.setpop[hidden] { display: none; }
+.setpop fieldset { border: 0; margin: 0 0 0.9rem; padding: 0; }
+.setpop fieldset:last-child { margin: 0; }
+.setpop legend { font-family: 'IBM Plex Mono', monospace; font-size: 0.6rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--text-dim); padding: 0; margin-bottom: 0.45rem; }
+.seg { display: flex; border: 1px solid var(--border); border-radius: 3px; overflow: hidden; }
+.seg button { flex: 1; border: 0; border-right: 1px solid var(--border); border-radius: 0; padding: 0.4rem 0.3rem; font-size: 0.62rem; color: var(--text-dim); }
+.seg button:last-child { border-right: 0; }
+.seg button:hover { color: var(--text); background: transparent; }
+.seg button[aria-pressed="true"] { background: var(--gold); color: var(--bg); }
+
+/* ── reflection questions ── */
+.qcard { background: var(--bg2); border: 1px solid var(--border); border-left: 3px solid var(--gold); border-radius: 0 5px 5px 0; padding: 1.2rem 1.4rem; margin: 1.2rem 0; }
+.qhead { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 0.5rem; }
+.qnum { font-family: 'IBM Plex Mono', monospace; font-size: 0.62rem; letter-spacing: 0.15em; color: var(--gold); }
+.qtag { font-family: 'IBM Plex Mono', monospace; font-size: 0.58rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--text-dim); }
+.qtext { font-size: 1.15rem; line-height: 1.45; margin-bottom: 0.9rem; }
+.qopts { display: flex; flex-direction: column; gap: 0.45rem; }
+.qopt {
+  display: flex; gap: 0.7rem; align-items: flex-start; width: 100%; text-align: left;
+  background: var(--bg3); border: 1px solid var(--border); border-radius: 3px;
+  padding: 0.6rem 0.75rem; cursor: pointer; color: var(--text);
+  font-family: 'Cormorant Garamond', Georgia, serif; font-size: 0.97rem; line-height: 1.5;
+  letter-spacing: 0; text-transform: none; transition: border-color .15s, background .15s;
+}
+.qopt:hover:not(:disabled) { border-color: var(--border-gold); background: var(--bg3); }
+.qopt:disabled { cursor: default; }
+.qopt .mk {
+  flex: 0 0 1.4rem; height: 1.4rem; border: 1px solid var(--border); border-radius: 2px;
+  font-family: 'IBM Plex Mono', monospace; font-size: 0.72rem; color: var(--text-dim);
+  display: flex; align-items: center; justify-content: center;
+}
+.qopt .ot { flex: 1 1 auto; min-width: 0; }
+.qopt.best { border-color: var(--teal); }
+.qopt.best .mk { border-color: var(--teal); color: var(--teal); }
+.qopt.notbest { border-color: var(--border); opacity: 0.85; }
+.qopt.chosen-wrong { border-color: var(--red); }
+.qopt.chosen-wrong .mk { border-color: var(--red); color: var(--red); }
+.qwhy { font-size: 0.87rem; line-height: 1.6; color: var(--text-dim); margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid var(--border); }
+.qfoot { display: flex; justify-content: space-between; align-items: center; gap: 0.8rem; margin-top: 0.9rem; flex-wrap: wrap; }
+.qverdict { font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; letter-spacing: 0.06em; }
+.qverdict.ok { color: var(--teal); }
+.qverdict.no { color: var(--red); }
+.qtally { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; background: var(--bg2); border: 1px solid var(--border); border-radius: 5px; padding: 0.9rem 1.2rem; margin: 1.5rem 0; font-family: 'IBM Plex Mono', monospace; font-size: 0.68rem; color: var(--text-dim); }
+.qtally b { color: var(--gold); font-weight: 500; }
+.qmeter { flex: 1 1 7rem; height: 4px; background: var(--bg3); border-radius: 2px; overflow: hidden; min-width: 5rem; }
+.qmeter i { display: block; height: 100%; background: var(--gold); transition: width .3s; }
 
 .appendix { margin-top: 4rem; border-top: 1px solid var(--border); padding-top: 2rem; }
 .appendix h2 { font-size: 1.2rem; color: var(--text-dim); border-bottom-color: transparent; margin-top: 0; }
@@ -88,8 +189,34 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
 </head>
 <body>
 
-<h1>Oscillations</h1>
-<div class="subtitle">Year 10 Physics · Springs, Fluids &amp; Oobleck · A Learner</div>
+<div class="head-top">
+  <div>
+    <h1>Oscillations</h1>
+    <div class="subtitle">Year 10 Physics &middot; Springs, Fluids &amp; Oobleck &middot; A Learner</div>
+  </div>
+  <div class="setwrap">
+    <button type="button" class="gearbtn" id="gearBtn" aria-haspopup="true" aria-expanded="false" aria-controls="setPop">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"></path></svg>
+      <span>Settings</span>
+    </button>
+    <div class="setpop" id="setPop" hidden>
+      <fieldset><legend>Colours</legend>
+        <div class="seg" id="segTheme">
+          <button type="button" data-v="auto" aria-pressed="false">Device</button>
+          <button type="button" data-v="light" aria-pressed="false">Light</button>
+          <button type="button" data-v="dark" aria-pressed="true">Dark</button>
+        </div>
+      </fieldset>
+      <fieldset><legend>Text size</legend>
+        <div class="seg" id="segSize">
+          <button type="button" data-v="s" aria-pressed="false">Smaller</button>
+          <button type="button" data-v="m" aria-pressed="true">Normal</button>
+          <button type="button" data-v="l" aria-pressed="false">Larger</button>
+        </div>
+      </fieldset>
+    </div>
+  </div>
+</div>
 
 <!-- ═══════════════════ PREAMBLE ═══════════════════ -->
 <h2>Before we start — from triangles to waves</h2>
@@ -160,6 +287,9 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
     <button id="shmPlayBtn" class="active" onclick="toggleSHM()">Pause</button>
     <button onclick="resetSHM()">Reset</button>
   </div>
+  <p style="font-family:'IBM Plex Mono',monospace; font-size:0.66rem; color:var(--text-dim); margin:0.8rem 0 0; line-height:1.5;">
+    The graph always shows the same eight seconds, so the amplitude slider changes the height of the wave and nothing else, while the mass and stiffness sliders change how many swings fit into the window. The newest moment is at the left, beside the mass.
+  </p>
 </div>
 
 <h3>Where is the mass moving fastest?</h3>
@@ -185,7 +315,7 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
 
 <div class="callout teal">
   <div class="callout-title ct-teal">Explore — Simulator 2</div>
-  Start with low damping and watch the oscillations slowly decay. Increase the damping slider steadily. At a certain value the bouncing disappears — that transition is critical damping. Keep increasing and notice the return to zero slows down again. The badge labels each regime as you go.
+  Start with low damping and watch the oscillations slowly decay. Increase the damping slider steadily. At a certain value the bouncing disappears, and that transition is critical damping; since it sits at b = 2&radic;(mk), which almost never falls on a round number, the <em>Set to critical</em> button works it out from the current mass and stiffness and takes you exactly there. Keep increasing past it and notice the return to zero slows down again. The badge names each regime as you go.
 </div>
 
 <div class="sim-panel">
@@ -202,7 +332,7 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
     </div>
     <div class="ctrl-row">
       <div class="ctrl-label">Damping strength <span id="dbVal">0.8</span></div>
-      <input type="range" id="dampB" min="0.0" max="14" step="0.1" value="0.8">
+      <input type="range" id="dampB" min="0.0" max="14" step="0.01" value="0.80">
     </div>
     <div class="ctrl-row" style="justify-content:flex-end; padding-bottom:4px;">
       <div id="regimeBadge" class="regime-badge">Underdamped</div>
@@ -210,6 +340,7 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
   </div>
   <div class="btn-row">
     <button id="dampPlayBtn" class="active" onclick="toggleDamp()">Pause</button>
+    <button onclick="setCritical()">Set to critical</button>
     <button onclick="resetDamp()">Reset</button>
   </div>
 </div>
@@ -238,7 +369,7 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
 
 <div class="callout amber">
   <div class="callout-title ct-amber">Explore — Simulator 3</div>
-  Start in Vacuum (no drag) to see pure SHM. Switch to Water and watch the clean exponential decay. Then switch to Oobleck 2:1 and compare: the first swing is dramatically shorter, but the final tiny oscillations linger. Dense Oobleck exaggerates this further. Watch the trace below the animation to compare the decay shapes directly.
+  Start in Vacuum (no drag) to see pure SHM. Switch to Water and watch the clean exponential decay. Then switch to Oobleck 2:1 and compare: the first swing is dramatically shorter, but the final tiny oscillations linger. Dense Oobleck exaggerates this further. Each fluid you run leaves its trace behind as a faint ghost on the graph, so the shapes can be laid over one another and compared directly rather than remembered.
 </div>
 
 <div class="sim-panel">
@@ -251,7 +382,8 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
     <button class="fluid-btn" id="fBtn3" onclick="setFluid(3)">Oobleck<br>(2:1 corn)</button>
     <button class="fluid-btn" id="fBtn4" onclick="setFluid(4)">Dense oobleck<br>(extra thick)</button>
   </div>
-  <canvas id="fluidTrace" height="110" style="margin-top:2px;"></canvas>
+  <canvas id="fluidTrace" height="120" style="margin-top:2px;"></canvas>
+  <div class="btn-row" style="margin-top:0.5rem"><button id="clearGhosts" onclick="clearGhosts()">Clear the ghost traces</button></div>
   <div class="info-row">
     <span>Fluid: <span class="iv" id="fluidModel">Vacuum</span></span>
     <span>Drag type: <span class="iv" id="fluidN">None</span></span>
@@ -270,7 +402,7 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
 
 <p>So far we have plotted position against time — the familiar wave. There is a more revealing picture: plot <em>position against velocity</em> at every moment simultaneously. This is called a <em>phase portrait</em>.</p>
 
-<p>In undamped SHM the phase portrait is a closed ellipse. This makes sense: the system returns to exactly the same state — same position, same velocity — every cycle, and the path loops back on itself perfectly. The ellipse is fat when there is a lot of velocity for a given position (fast oscillation) and tall when position is large relative to velocity.</p>
+<p>In undamped SHM the phase portrait is a closed loop. That is the whole content of the picture: the system comes back to exactly the same state, the same position and the same velocity, every cycle, so the path has to join up with itself. Position runs along the horizontal axis and velocity up the vertical, and since the two are scaled independently here to fill the frame, the loop is drawn as a circle; on unscaled axes it would be an ellipse whose height is &omega; times its width, which is another way of saying that a fast oscillator reaches a greater speed for the same amplitude.</p>
 
 <p>For a damped oscillator, the path spirals inward. Each cycle the system arrives back with a little less amplitude and a little less velocity than before — the ellipse shrinks. The speed of the inward spiral reflects the strength of the damping. Set damping to zero and watch the closed ellipse re-appear.</p>
 
@@ -310,13 +442,27 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
 
 <p>Oobleck sits at an unusual boundary — a material that is neither solid nor liquid depending on how you treat it. Research into shear-thickening fluids is ongoing: flexible body armour, protective packaging for electronics, and even experimental road surfaces have drawn on this same physics.</p>
 
+<hr class="div">
+
+<!-- ═══════════════════ §6 REFLECTION ═══════════════════ -->
+<h2>&sect;6 &mdash; Which Explanation Is Best?</h2>
+
+<p>Each question below comes with three explanations, and the awkward thing about them is that none is simply wrong. Every one of them fits what the simulators show. They differ in how much they explain, and that is the judgement being asked for.</p>
+
+<p>Choose the one you think does most of the work, and the other two will be discussed alongside it. Look for the answer that names a mechanism rather than a word, that would let you predict something you have not yet been told, and that could be checked and found wanting. An explanation nothing could contradict is not the strongest of the three; it is the weakest.</p>
+
+<div class="qtally">
+  <span>Answered <b id="qDone">0</b> of <b id="qTotal">0</b></span>
+  <span class="qmeter"><i id="qMeter" style="width:0%"></i></span>
+  <span id="qScore">nothing answered yet</span>
+  <button id="qReset">Start again</button>
+</div>
+
+<div id="qHolder"></div>
+
 <div class="callout">
-  <div class="callout-title ct-gold">Questions to carry with you</div>
-  1. Why does the period of a spring-mass system not depend on amplitude? What in the mechanism explains this?<br>
-  2. A heavier mass on the same spring — faster or slower, and why?<br>
-  3. Why does critical damping return to equilibrium faster than overdamping, even though overdamping is stronger?<br>
-  4. What would the phase portrait look like for the oobleck case compared to water?<br>
-  5. Can you think of a situation in everyday life where you would actually want overdamping rather than critical damping?
+  <div class="callout-title ct-gold">One more, with no answer supplied</div>
+  Can you think of a situation in everyday life where you would actually want <em>over</em>damping rather than critical damping &mdash; where arriving slowly matters more than arriving quickly? There is no single right answer, which is why it is not among the questions above. A hint: think about what critical damping costs you if something goes slightly wrong, or about a door you would not want slamming.
 </div>
 
 <!-- ═══════════════════ APPENDIX ═══════════════════ -->
@@ -374,77 +520,98 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
 <div class="foot">Constructed by Silicon · Anthropic Claude — Architect Carbon · LeeMcCullochJames</div>
 
 <script>
-/* ── Preamble: sine from rotating point ── */
-(function(){
-  const cv=document.getElementById('sinePreCanvas');
-  const ctx=cv.getContext('2d');
-  let W,H,t=0;
-  const trail=[];
-  function resize(){ W=cv.offsetWidth; H=175; cv.width=W; cv.height=H; }
-  function draw(){
-    ctx.fillStyle='#080808'; ctx.fillRect(0,0,W,H);
-    const cx=H*0.5, cy=H*0.5, r=H*0.33;
-    const wL=H+18, wR=W-14;
+'use strict';
 
-    ctx.strokeStyle='rgba(201,168,76,0.16)'; ctx.lineWidth=1.2;
+/* ══════════ palette read from the stylesheet, so canvases follow the theme ══════════ */
+const P = {};
+function readPalette(){
+  const cs = getComputedStyle(document.documentElement);
+  ['gold','canvas','text','text-dim','blue','teal','amber','red','spring','spring2','axis','ghost','border']
+    .forEach(n => P[n.replace('-','')] = cs.getPropertyValue('--'+n).trim());
+}
+function hexA(col, a){
+  /* an alpha suffix only works on a 6-digit hex; otherwise fall back to the colour itself */
+  return /^#[0-9a-f]{6}$/i.test(col) ? col + Math.round(a*255).toString(16).padStart(2,'0') : col;
+}
+
+/* ══════════ crisp canvases ══════════ */
+const SIZED = [];
+function fit(cv, h){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = cv.clientWidth || cv.offsetWidth || 600;
+  cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+  cv.style.height = h + 'px';
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  cv._w = w; cv._h = h;
+  return ctx;
+}
+function register(fn){ SIZED.push(fn); }
+function clear(ctx, cv){ ctx.clearRect(0,0,cv._w,cv._h); ctx.fillStyle=P.canvas; ctx.fillRect(0,0,cv._w,cv._h); }
+
+/* ══════════ preamble: sine from a rotating point ══════════ */
+(function(){
+  const cv=document.getElementById('sinePreCanvas'); let ctx=cv.getContext('2d');
+  let t=0; const trail=[];
+  function resize(){ ctx=fit(cv,175); trail.length=0; }
+  register(resize);
+  function draw(){
+    const W=cv._w, H=cv._h;
+    clear(ctx,cv);
+    const cx=H*0.5, cy=H*0.5, r=H*0.33, wL=H+18, wR=W-14;
+    ctx.strokeStyle=hexA(P.gold,0.16); ctx.lineWidth=1.2;
     ctx.beginPath(); ctx.arc(cx,cy,r,0,Math.PI*2); ctx.stroke();
-    ctx.strokeStyle='rgba(255,255,255,0.05)'; ctx.lineWidth=0.8;
+    ctx.strokeStyle=P.axis; ctx.lineWidth=0.8;
     ctx.beginPath(); ctx.moveTo(cx-r-6,cy); ctx.lineTo(cx+r+6,cy); ctx.stroke();
     ctx.beginPath(); ctx.moveTo(cx,cy-r-6); ctx.lineTo(cx,cy+r+6); ctx.stroke();
-
     const px=cx+r*Math.cos(t), py=cy-r*Math.sin(t);
-
     ctx.setLineDash([3,4]);
     ctx.beginPath(); ctx.moveTo(px,py); ctx.lineTo(wL,py);
-    ctx.strokeStyle='rgba(201,168,76,0.18)'; ctx.lineWidth=0.8; ctx.stroke();
+    ctx.strokeStyle=hexA(P.gold,0.2); ctx.lineWidth=0.8; ctx.stroke();
     ctx.setLineDash([]);
-
     ctx.beginPath(); ctx.moveTo(cx,cy); ctx.lineTo(px,py);
-    ctx.strokeStyle='rgba(201,168,76,0.55)'; ctx.lineWidth=1.8; ctx.stroke();
-
+    ctx.strokeStyle=hexA(P.gold,0.55); ctx.lineWidth=1.8; ctx.stroke();
     const wW=wR-wL;
-    trail.push(py);
-    if(trail.length>Math.floor(wW)) trail.shift();
+    trail.push(py); if(trail.length>Math.floor(wW)) trail.shift();
     if(trail.length>1){
       ctx.beginPath();
       for(let i=0;i<trail.length;i++){
         const wx=wL+(i/trail.length)*wW;
         i===0?ctx.moveTo(wx,trail[i]):ctx.lineTo(wx,trail[i]);
       }
-      ctx.strokeStyle='#c9a84c'; ctx.lineWidth=1.8; ctx.stroke();
-    }
-    ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2);
-    ctx.fillStyle='#c9a84c'; ctx.fill();
-
-    if(trail.length>1){
+      ctx.strokeStyle=P.gold; ctx.lineWidth=1.8; ctx.stroke();
       const fx=wL+((trail.length-1)/trail.length)*wW;
-      ctx.beginPath(); ctx.arc(fx,trail[trail.length-1],4,0,Math.PI*2);
-      ctx.fillStyle='#c9a84c'; ctx.fill();
+      ctx.beginPath(); ctx.arc(fx,trail[trail.length-1],4,0,Math.PI*2); ctx.fillStyle=P.gold; ctx.fill();
     }
-
-    ctx.font='10px IBM Plex Mono'; ctx.fillStyle='rgba(201,168,76,0.4)';
+    ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2); ctx.fillStyle=P.gold; ctx.fill();
+    ctx.font='10px IBM Plex Mono'; ctx.fillStyle=hexA(P.gold,0.45);
     ctx.fillText('rotate',cx-20,cy+r+16);
-    ctx.fillText('→ sine wave',wL+4,cy-r-5);
-    ctx.fillStyle='rgba(255,255,255,0.18)';
+    ctx.fillText('\u2192 sine wave',wL+4,cy-r-5);
+    ctx.fillStyle=P.textdim;
     ctx.fillText('A',cx+r+5,cy-4);
     ctx.beginPath(); ctx.moveTo(cx+r+3,cy); ctx.lineTo(cx+r+3,py);
-    ctx.strokeStyle='rgba(255,255,255,0.18)'; ctx.lineWidth=1; ctx.stroke();
+    ctx.strokeStyle=hexA(P.gold,0.3); ctx.lineWidth=1; ctx.stroke();
   }
   function tick(){ t+=0.024; draw(); requestAnimationFrame(tick); }
-  window.addEventListener('resize',()=>{ resize(); trail.length=0; });
   resize(); tick();
 })();
 
-/* ── Sim 1: Pure SHM ── */
+/* ══════════ Simulator 1 — pure SHM ══════════
+   A fixed eight-second window, so the amplitude slider changes only the height
+   of the wave while mass and stiffness change how many swings fit. The newest
+   moment sits at the left beside the mass, which is where the marker is: in the
+   original the marker was drawn at the left while the newest value was at the
+   right, so the dot and the trace disagreed.                                   */
 (function(){
-  const cv=document.getElementById('shmCanvas');
-  const ctx=cv.getContext('2d');
-  let W,H,playing=true,t=0,m=1.0,k=10,A=0.20;
-  function resize(){ W=cv.offsetWidth; H=200; cv.width=W; cv.height=H; }
+  const cv=document.getElementById('shmCanvas'); let ctx=cv.getContext('2d');
+  let playing=true,t=0,m=1.0,k=10,A=0.20;
+  const TWIN=8;
+  function resize(){ ctx=fit(cv,200); }
+  register(resize);
   function drawSpring(x1,y1,y2){
     const coils=12,r=8;
     ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x1,y1+(y2-y1)*0.08);
-    ctx.strokeStyle='#555'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.strokeStyle=P.spring2; ctx.lineWidth=1.5; ctx.stroke();
     ctx.beginPath();
     for(let i=0;i<=coils*8;i++){
       const f=i/(coils*8);
@@ -452,48 +619,50 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
       const sy=y1+(y2-y1)*0.1+f*(y2-y1)*0.8;
       i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
     }
-    ctx.strokeStyle='#777'; ctx.lineWidth=1.5; ctx.stroke();
+    ctx.strokeStyle=P.spring; ctx.lineWidth=1.5; ctx.stroke();
     ctx.beginPath(); ctx.moveTo(x1,y1+(y2-y1)*0.9); ctx.lineTo(x1,y2);
-    ctx.strokeStyle='#555'; ctx.stroke();
+    ctx.strokeStyle=P.spring2; ctx.stroke();
   }
   function draw(){
-    ctx.fillStyle='#080808'; ctx.fillRect(0,0,W,H);
-    const omega=Math.sqrt(k/m);
-    const x=A*Math.cos(omega*t);
-    const pts=420, tWin=Math.max(8,2.5*2*Math.PI/omega);
-    ctx.beginPath();
-    for(let i=0;i<pts;i++){
-      const tt=(i/pts)*tWin-tWin+t;
-      const xx=A*Math.cos(omega*tt);
-      const px=W*0.35+(i/pts)*(W*0.62);
-      const py=H/2-xx*(H*0.82)/2;
-      i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
-    }
-    ctx.strokeStyle='#c9a84c'; ctx.lineWidth=1.8; ctx.stroke();
+    const W=cv._w, H=cv._h;
+    clear(ctx,cv);
+    const omega=Math.sqrt(k/m), x=A*Math.cos(omega*t);
+    const L=W*0.35, R=W-6, amp=(H*0.82)/2;
     ctx.setLineDash([3,5]);
     [1,-1].forEach(s=>{
-      ctx.beginPath(); ctx.moveTo(W*0.35,H/2-s*A*(H*0.82)/2); ctx.lineTo(W,H/2-s*A*(H*0.82)/2);
-      ctx.strokeStyle='rgba(201,168,76,0.14)'; ctx.lineWidth=0.8; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(L,H/2-s*A*amp); ctx.lineTo(R,H/2-s*A*amp);
+      ctx.strokeStyle=hexA(P.gold,0.16); ctx.lineWidth=0.8; ctx.stroke();
     });
-    ctx.beginPath(); ctx.moveTo(W*0.35,H/2); ctx.lineTo(W,H/2);
-    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(L,H/2); ctx.lineTo(R,H/2);
+    ctx.strokeStyle=P.axis; ctx.stroke();
     ctx.setLineDash([]);
-    const massY=H/2-x*(H*0.82)/2;
+    /* newest at the left, history streaming away to the right */
+    const pts=440;
+    ctx.beginPath();
+    for(let i=0;i<=pts;i++){
+      const tt=t-(i/pts)*TWIN;
+      const py=H/2-A*Math.cos(omega*Math.max(tt,0))*amp;
+      const px=L+(i/pts)*(R-L);
+      i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.strokeStyle=P.gold; ctx.lineWidth=1.8; ctx.stroke();
+    const massY=H/2-x*amp;
     drawSpring(W*0.16,12,massY);
     ctx.beginPath(); ctx.arc(W*0.16,massY,12,0,Math.PI*2);
-    ctx.fillStyle='#222'; ctx.fill(); ctx.strokeStyle='#c9a84c'; ctx.lineWidth=2; ctx.stroke();
-    ctx.beginPath(); ctx.arc(W*0.35,massY,5,0,Math.PI*2);
-    ctx.fillStyle='#c9a84c'; ctx.fill();
-    ctx.font='10px IBM Plex Mono'; ctx.fillStyle='rgba(201,168,76,0.4)';
-    const T=2*Math.PI/omega;
-    ctx.fillText('T = '+T.toFixed(2)+'s', W*0.36, H-6);
+    ctx.fillStyle=P.canvas; ctx.fill(); ctx.strokeStyle=P.gold; ctx.lineWidth=2; ctx.stroke();
+    ctx.beginPath(); ctx.arc(L,massY,5,0,Math.PI*2); ctx.fillStyle=P.gold; ctx.fill();
+    ctx.font='10px IBM Plex Mono'; ctx.fillStyle=hexA(P.gold,0.45);
+    ctx.fillText('now',L+6,16);
+    ctx.textAlign='right'; ctx.fillText('8 s ago',R,16); ctx.textAlign='left';
+    ctx.fillStyle=hexA(P.gold,0.45);
+    ctx.fillText('T = '+(2*Math.PI/omega).toFixed(2)+' s', L+6, H-6);
   }
   function tick(){ if(playing) t+=0.016; draw(); requestAnimationFrame(tick); }
   function up(){
     m=+document.getElementById('shmM').value;
     k=+document.getElementById('shmK').value;
     A=+document.getElementById('shmA').value;
-    const omega=Math.sqrt(k/m),T=2*Math.PI/omega;
+    const T=2*Math.PI/Math.sqrt(k/m);
     document.getElementById('mVal').textContent=m.toFixed(1)+' kg';
     document.getElementById('kVal').textContent=k+' N/m';
     document.getElementById('aVal').textContent=A.toFixed(2)+' m';
@@ -501,64 +670,72 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
     document.getElementById('freqVal').textContent=(1/T).toFixed(2)+' Hz';
   }
   ['shmM','shmK','shmA'].forEach(id=>document.getElementById(id).addEventListener('input',up));
-  window.toggleSHM=function(){ playing=!playing; const b=document.getElementById('shmPlayBtn'); b.textContent=playing?'Pause':'Play'; b.classList.toggle('active',playing); };
+  window.toggleSHM=function(){ playing=!playing; const b=document.getElementById('shmPlayBtn');
+    b.textContent=playing?'Pause':'Play'; b.classList.toggle('active',playing); };
   window.resetSHM=function(){ t=0; };
-  window.addEventListener('resize',resize);
   resize(); up(); tick();
 })();
 
-/* ── Sim 2: Damped HM ── */
+/* ══════════ Simulator 2 — damped ══════════
+   All three regimes now start from rest at x = A, as the text describes.
+   The original underdamped branch used A e^-gt cos(wd t), whose velocity at
+   t = 0 is -A*gamma rather than zero, so the mass was given a shove.          */
 (function(){
-  const cv=document.getElementById('dampCanvas');
-  const ctx=cv.getContext('2d');
-  let W,H,playing=true,t=0,m=0.5,k=20,b=0.8,A=0.28;
-  function resize(){ W=cv.offsetWidth; H=220; cv.width=W; cv.height=H; }
+  const cv=document.getElementById('dampCanvas'); let ctx=cv.getContext('2d');
+  let playing=true,t=0,m=0.5,k=20,b=0.8; const A=0.28;
+  function resize(){ ctx=fit(cv,220); }
+  register(resize);
+  function params(){
+    const w0=Math.sqrt(k/m), g=b/(2*m), z=b/(2*Math.sqrt(m*k));
+    return {w0:w0, g:g, z:z, wd:Math.sqrt(Math.max(0,w0*w0-g*g))};
+  }
   function xAt(tt){
-    const omega0=Math.sqrt(k/m),gamma=b/(2*m),zeta=b/(2*Math.sqrt(m*k));
     if(tt<0) return A;
-    if(zeta<0.999){ const omD=Math.sqrt(Math.max(0,omega0*omega0-gamma*gamma)); return A*Math.exp(-gamma*tt)*Math.cos(omD*tt); }
-    if(zeta<1.001) return A*Math.exp(-gamma*tt)*(1+gamma*tt);
-    const s=Math.sqrt(gamma*gamma-omega0*omega0),r1=-gamma+s,r2=-gamma-s;
+    const {w0,g,z,wd}=params();
+    if(z<0.995) return A*Math.exp(-g*tt)*(Math.cos(wd*tt)+(g/wd)*Math.sin(wd*tt));
+    if(z<1.005) return A*Math.exp(-g*tt)*(1+g*tt);
+    const s=Math.sqrt(g*g-w0*w0), r1=-g+s, r2=-g-s;
     return A/(r1-r2)*(r1*Math.exp(r2*tt)-r2*Math.exp(r1*tt));
   }
   function draw(){
-    ctx.fillStyle='#080808'; ctx.fillRect(0,0,W,H);
-    const gamma=b/(2*m),zeta=b/(2*Math.sqrt(m*k));
-    const tWin=Math.max(6,10/Math.max(gamma,0.3));
-    const pts=500;
-    if(zeta<1){
+    const W=cv._w, H=cv._h;
+    clear(ctx,cv);
+    const {w0,g,z,wd}=params();
+    const tWin=Math.max(6,10/Math.max(g,0.3)), pts=520, amp=(H*0.82)/2;
+    const env = t2 => A*(w0/wd)*Math.exp(-g*t2);
+    if(z<0.995){
       ctx.beginPath();
-      for(let i=0;i<pts;i++){ const tt=(i/pts)*tWin; ctx.lineTo ? ctx.lineTo((i/pts)*W,H/2-A*Math.exp(-gamma*tt)*(H*0.82)/2) : ctx.moveTo((i/pts)*W,H/2-A*Math.exp(-gamma*tt)*(H*0.82)/2); }
-      for(let i=pts-1;i>=0;i--){ ctx.lineTo((i/pts)*W,H/2+A*Math.exp(-gamma*(i/pts)*tWin)*(H*0.82)/2); }
-      ctx.closePath(); ctx.fillStyle='rgba(201,168,76,0.04)'; ctx.fill();
-      [[1,'above'],[-1,'below']].forEach(([s])=>{
+      for(let i=0;i<=pts;i++){ const tt=(i/pts)*tWin; const px=(i/pts)*W;
+        i===0?ctx.moveTo(px,H/2-env(tt)*amp):ctx.lineTo(px,H/2-env(tt)*amp); }
+      for(let i=pts;i>=0;i--){ const tt=(i/pts)*tWin; ctx.lineTo((i/pts)*W,H/2+env(tt)*amp); }
+      ctx.closePath(); ctx.fillStyle=hexA(P.gold,0.05); ctx.fill();
+      [1,-1].forEach(s=>{
         ctx.beginPath();
-        for(let i=0;i<pts;i++){
-          const tt=(i/pts)*tWin, py=H/2-s*A*Math.exp(-gamma*tt)*(H*0.82)/2;
-          i===0?ctx.moveTo(0,py):ctx.lineTo((i/pts)*W,py);
-        }
-        ctx.strokeStyle='rgba(201,168,76,0.17)'; ctx.lineWidth=0.8; ctx.stroke();
+        for(let i=0;i<=pts;i++){ const tt=(i/pts)*tWin, px=(i/pts)*W, py=H/2-s*env(tt)*amp;
+          i===0?ctx.moveTo(px,py):ctx.lineTo(px,py); }
+        ctx.strokeStyle=hexA(P.gold,0.2); ctx.lineWidth=0.8; ctx.stroke();
       });
     }
-    ctx.beginPath();
-    for(let i=0;i<pts;i++){
-      const tt=(i/pts)*tWin, py=H/2-xAt(tt)*(H*0.82)/2;
-      i===0?ctx.moveTo(0,py):ctx.lineTo((i/pts)*W,py);
-    }
-    ctx.strokeStyle='#c9a84c'; ctx.lineWidth=1.8; ctx.stroke();
-    const tMod=t%tWin;
-    ctx.beginPath(); ctx.arc((tMod/tWin)*W,H/2-xAt(tMod)*(H*0.82)/2,5,0,Math.PI*2);
-    ctx.fillStyle='#c9a84c'; ctx.fill();
     ctx.setLineDash([4,5]);
     ctx.beginPath(); ctx.moveTo(0,H/2); ctx.lineTo(W,H/2);
-    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=0.8; ctx.stroke();
+    ctx.strokeStyle=P.axis; ctx.lineWidth=0.8; ctx.stroke();
     ctx.setLineDash([]);
+    ctx.beginPath();
+    for(let i=0;i<=pts;i++){ const tt=(i/pts)*tWin, py=H/2-xAt(tt)*amp;
+      i===0?ctx.moveTo(0,py):ctx.lineTo((i/pts)*W,py); }
+    ctx.strokeStyle=P.gold; ctx.lineWidth=1.8; ctx.stroke();
+    const tMod=t%tWin;
+    ctx.beginPath(); ctx.arc((tMod/tWin)*W,H/2-xAt(tMod)*amp,5,0,Math.PI*2);
+    ctx.fillStyle=P.gold; ctx.fill();
+    ctx.font='10px IBM Plex Mono'; ctx.fillStyle=hexA(P.gold,0.4);
+    ctx.fillText('released from rest at x = A',6,14);
+    ctx.textAlign='right'; ctx.fillText(tWin.toFixed(1)+' s',W-6,14); ctx.textAlign='left';
     let regime,col;
-    if(zeta<0.999){ regime='Underdamped (ζ = '+zeta.toFixed(2)+')'; col='#c9a84c'; }
-    else if(zeta<1.001){ regime='Critically damped (ζ ≈ 1.00)'; col='#1abc9c'; }
-    else { regime='Overdamped (ζ = '+zeta.toFixed(2)+')'; col='#e74c3c'; }
+    if(z<0.995){ regime='Underdamped (\u03b6 = '+z.toFixed(2)+')'; col=P.gold; }
+    else if(z<1.005){ regime='Critically damped (\u03b6 \u2248 1.00)'; col=P.teal; }
+    else { regime='Overdamped (\u03b6 = '+z.toFixed(2)+')'; col=P.red; }
     const badge=document.getElementById('regimeBadge');
-    badge.textContent=regime; badge.style.color=col; badge.style.borderColor=col+'55';
+    if(badge.textContent!==regime){ badge.textContent=regime; badge.style.color=col; badge.style.borderColor=hexA(col,0.4); }
   }
   function tick(){ if(playing) t+=0.025; draw(); requestAnimationFrame(tick); }
   function up(){
@@ -567,109 +744,131 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
     b=+document.getElementById('dampB').value;
     document.getElementById('dmVal').textContent=m.toFixed(1)+' kg';
     document.getElementById('dkVal').textContent=k+' N/m';
-    document.getElementById('dbVal').textContent=b.toFixed(1);
+    document.getElementById('dbVal').textContent=b.toFixed(2);
+    document.getElementById('regimeBadge').textContent='';
   }
   ['dampM','dampK','dampB'].forEach(id=>document.getElementById(id).addEventListener('input',up));
-  window.toggleDamp=function(){ playing=!playing; const b=document.getElementById('dampPlayBtn'); b.textContent=playing?'Pause':'Play'; b.classList.toggle('active',playing); };
+  window.toggleDamp=function(){ playing=!playing; const el=document.getElementById('dampPlayBtn');
+    el.textContent=playing?'Pause':'Play'; el.classList.toggle('active',playing); };
   window.resetDamp=function(){ t=0; };
-  window.addEventListener('resize',resize);
+  /* b = 2*sqrt(mk) is never a multiple of the slider step, so critical damping
+     was unreachable even though the text promises the badge will name it */
+  window.setCritical=function(){
+    const el=document.getElementById('dampB');
+    const bc=2*Math.sqrt(m*k);
+    el.value=Math.min(+el.max, bc); b=+el.value; t=0;
+    document.getElementById('dbVal').textContent=b.toFixed(2)+'  (critical)';
+  };
   resize(); up(); tick();
 })();
 
-/* ── Sim 3: Fluid RK4 ── */
+/* ══════════ Simulator 3 — fluids, RK4 ══════════
+   The velocity arrow is now vertical and points the way the mass is travelling;
+   it used to be drawn horizontally and always to the right whatever the sign.
+   Each fluid leaves a ghost trace so the decay shapes can be compared.         */
 (function(){
-  const cv=document.getElementById('fluidCanvas');
-  const ctx=cv.getContext('2d');
-  const tcv=document.getElementById('fluidTrace');
-  const tctx=tcv.getContext('2d');
-  let W,H,TW,TH,playing=true;
+  const cv=document.getElementById('fluidCanvas'); let ctx=cv.getContext('2d');
+  const tcv=document.getElementById('fluidTrace'); let tctx=tcv.getContext('2d');
+  let playing=true;
   const FLUIDS=[
-    {label:'Vacuum',n:1,K:0,color:'#888',dragStr:'None',regStr:'Undamped'},
-    {label:'Water',n:1,K:1.4,color:'#3498db',dragStr:'Linear (n = 1)',regStr:'Underdamped'},
-    {label:'Dilute mix',n:1.4,K:4,color:'#9b8adb',dragStr:'Power-law n = 1.4',regStr:'Nonlinear'},
-    {label:'Oobleck 2:1',n:2.0,K:12,color:'#c9a84c',dragStr:'Power-law n = 2.0',regStr:'Nonlinear - fast decay early'},
-    {label:'Dense oobleck',n:3.0,K:28,color:'#e87a1a',dragStr:'Power-law n = 3.0',regStr:'Nonlinear - very fast early'},
+    {label:'Vacuum',n:1,K:0,key:'gold',dragStr:'None',regStr:'Undamped'},
+    {label:'Water',n:1,K:1.4,key:'blue',dragStr:'Linear (n = 1)',regStr:'Underdamped'},
+    {label:'Dilute mix',n:1.4,K:4,key:'teal',dragStr:'Power-law n = 1.4',regStr:'Nonlinear'},
+    {label:'Oobleck 2:1',n:2.0,K:12,key:'gold',dragStr:'Power-law n = 2.0',regStr:'Nonlinear \u2014 fast decay early'},
+    {label:'Dense oobleck',n:3.0,K:28,key:'amber',dragStr:'Power-law n = 3.0',regStr:'Nonlinear \u2014 very fast early'}
   ];
+  const col = f => P[f.key];
   let fi=0;
-  const mass=0.6,spring=18,A0=0.26;
-  let state={x:A0,v:0},history=[],maxH=700;
+  const mass=0.6, spring=18, A0=0.26;
+  let state={x:A0,v:0}, history=[], ghosts={}; const maxH=700;
   function deriv(x,v){
     const f=FLUIDS[fi];
     const drag=f.K>0?-f.K*Math.pow(Math.abs(v),f.n-1)*v:0;
-    return {dx:v,dv:(-spring*x+drag)/mass};
+    return {dx:v, dv:(-spring*x+drag)/mass};
   }
   function step(dt){
-    const {x,v}=state;
-    const k1=deriv(x,v),k2=deriv(x+.5*dt*k1.dx,v+.5*dt*k1.dv);
-    const k3=deriv(x+.5*dt*k2.dx,v+.5*dt*k2.dv),k4=deriv(x+dt*k3.dx,v+dt*k3.dv);
+    const x=state.x, v=state.v;
+    const k1=deriv(x,v), k2=deriv(x+.5*dt*k1.dx,v+.5*dt*k1.dv);
+    const k3=deriv(x+.5*dt*k2.dx,v+.5*dt*k2.dv), k4=deriv(x+dt*k3.dx,v+dt*k3.dv);
     state.x+=dt*(k1.dx+2*k2.dx+2*k3.dx+k4.dx)/6;
     state.v+=dt*(k1.dv+2*k2.dv+2*k3.dv+k4.dv)/6;
-    history.push({x:state.x}); if(history.length>maxH) history.shift();
+    history.push(state.x); if(history.length>maxH) history.shift();
+    ghosts[fi]=history.slice();
   }
-  function resize(){ W=cv.offsetWidth; H=310; cv.width=W; cv.height=H; TW=tcv.offsetWidth; TH=110; tcv.width=TW; tcv.height=TH; }
+  function resize(){ ctx=fit(cv,272); tctx=fit(tcv,120); }
+  register(resize);
   function drawFluid(){
-    const f=FLUIDS[fi];
-    ctx.fillStyle='#080808'; ctx.fillRect(0,0,W,H);
-    const fy=H*0.14;
-    ctx.fillStyle=f.color+'09'; ctx.fillRect(0,fy,W,H-fy);
-    ctx.strokeStyle=f.color+'2a'; ctx.lineWidth=0.8; ctx.strokeRect(0,fy,W,H-fy);
+    const W=cv._w, H=cv._h, f=FLUIDS[fi], c=col(f);
+    clear(ctx,cv);
+    const fy=H*0.13;
+    ctx.fillStyle=hexA(c,0.05); ctx.fillRect(0,fy,W,H-fy);
+    ctx.strokeStyle=hexA(c,0.18); ctx.lineWidth=0.8; ctx.strokeRect(0.5,fy,W-1,H-fy-0.5);
     if(fi>=3){
-      const spd=Math.abs(state.v),density=fi===4?30:20;
-      const alpha=Math.min(0.3,0.07+spd*0.35);
-      ctx.fillStyle=f.color+Math.round(alpha*255).toString(16).padStart(2,'0');
+      const alpha=Math.min(0.32,0.07+Math.abs(state.v)*0.35), density=fi===4?30:20;
+      ctx.fillStyle=hexA(c,alpha);
       for(let i=0;i<density;i++){
-        const px=((i*137)%100)/100*W;
-        const py=fy+((i*73)%100)/100*(H-fy-20)+10;
-        const r=2+((i*31)%10)/10*2.5;
+        const px=((i*137)%100)/100*W, py=fy+((i*73)%100)/100*(H-fy-20)+10, r=2+((i*31)%10)/10*2.5;
         ctx.beginPath(); ctx.arc(px,py,r,0,Math.PI*2); ctx.fill();
       }
     }
-    const anchorX=W/2,anchorY=10;
-    const massY=fy+38+(0.5-state.x)*(H*0.5);
-    const massR=20;
+    const anchorX=W/2, anchorY=10, massR=19;
+    const span=H-fy-56;
+    const eqY=fy+28+span/2;
+    const massY=eqY-state.x*(span/2)/0.34;
     const coils=14;
     ctx.beginPath();
     for(let i=0;i<=coils*8;i++){
       const fr=i/(coils*8);
-      ctx.lineTo ? ctx.lineTo(anchorX+10*Math.sin(fr*coils*Math.PI*2),anchorY+fr*(massY-anchorY-massR)) : ctx.moveTo(anchorX+10*Math.sin(fr*coils*Math.PI*2),anchorY+fr*(massY-anchorY-massR));
+      const sx=anchorX+10*Math.sin(fr*coils*Math.PI*2), sy=anchorY+fr*(massY-anchorY-massR);
+      i===0?ctx.moveTo(sx,sy):ctx.lineTo(sx,sy);
     }
-    ctx.strokeStyle='#555'; ctx.lineWidth=1.6; ctx.stroke();
-    ctx.beginPath(); ctx.arc(anchorX,massY,massR,0,Math.PI*2);
-    ctx.fillStyle='#1a1a1a'; ctx.fill(); ctx.strokeStyle=f.color; ctx.lineWidth=2.5; ctx.stroke();
-    const eqY=fy+38+0.5*(H*0.5);
+    ctx.strokeStyle=P.spring; ctx.lineWidth=1.6; ctx.stroke();
     ctx.setLineDash([4,5]);
     ctx.beginPath(); ctx.moveTo(30,eqY); ctx.lineTo(W-30,eqY);
-    ctx.strokeStyle='rgba(255,255,255,0.06)'; ctx.lineWidth=0.8; ctx.stroke();
+    ctx.strokeStyle=P.axis; ctx.lineWidth=0.8; ctx.stroke();
     ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(anchorX,massY,massR,0,Math.PI*2);
+    ctx.fillStyle=P.canvas; ctx.fill(); ctx.strokeStyle=c; ctx.lineWidth=2.5; ctx.stroke();
+    /* velocity arrow: vertical, and pointing where the mass is actually going */
     if(Math.abs(state.v)>0.006){
-      const len=Math.min(48,Math.abs(state.v)*16),dir=Math.sign(state.v);
-      const ax=anchorX+massR+6,ay=massY;
-      ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ax+len,ay);
-      ctx.strokeStyle=f.color+'aa'; ctx.lineWidth=2; ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(ax+len,ay-5); ctx.lineTo(ax+len+5*dir,ay); ctx.lineTo(ax+len,ay+5);
-      ctx.fillStyle=f.color+'aa'; ctx.fill();
+      const len=Math.min(46,Math.abs(state.v)*16);
+      const dir=state.v>0?-1:1;              /* +v raises the mass, which is -y */
+      const ax=anchorX+massR+14, ay=massY, ty=ay+dir*len;
+      ctx.beginPath(); ctx.moveTo(ax,ay); ctx.lineTo(ax,ty);
+      ctx.strokeStyle=hexA(c,0.75); ctx.lineWidth=2; ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(ax-5,ty-dir*5); ctx.lineTo(ax,ty); ctx.lineTo(ax+5,ty-dir*5);
+      ctx.closePath(); ctx.fillStyle=hexA(c,0.75); ctx.fill();
+      ctx.font='9px IBM Plex Mono'; ctx.fillStyle=hexA(c,0.7); ctx.textAlign='left';
+      ctx.fillText('v', ax+8, ay+3);
     }
-    ctx.font='11px IBM Plex Mono'; ctx.fillStyle=f.color+'77';
-    ctx.fillText(f.label,10,fy+13);
-    ctx.fillStyle='rgba(201,168,76,0.5)';
-    ctx.fillText('x = '+state.x.toFixed(3)+' m',W-118,13);
+    ctx.font='11px IBM Plex Mono'; ctx.textAlign='left'; ctx.fillStyle=hexA(c,0.75);
+    ctx.fillText(f.label,10,fy+14);
+    ctx.fillStyle=hexA(P.gold,0.5); ctx.textAlign='right';
+    ctx.fillText('x = '+state.x.toFixed(3)+' m',W-10,14); ctx.textAlign='left';
   }
   function drawTrace(){
-    tctx.fillStyle='#080808'; tctx.fillRect(0,0,TW,TH);
-    const f=FLUIDS[fi];
-    if(history.length<2) return;
-    tctx.beginPath();
-    for(let i=0;i<history.length;i++){
-      const px=(i/maxH)*TW,py=TH/2-history[i].x*(TH*0.82)/2;
-      i===0?tctx.moveTo(px,py):tctx.lineTo(px,py);
-    }
-    tctx.strokeStyle=f.color; tctx.lineWidth=1.6; tctx.stroke();
+    const TW=tcv._w, TH=tcv._h;
+    clear(tctx,tcv);
     tctx.setLineDash([3,4]);
     tctx.beginPath(); tctx.moveTo(0,TH/2); tctx.lineTo(TW,TH/2);
-    tctx.strokeStyle='rgba(255,255,255,0.06)'; tctx.lineWidth=0.8; tctx.stroke();
+    tctx.strokeStyle=P.axis; tctx.lineWidth=0.8; tctx.stroke();
     tctx.setLineDash([]);
-    tctx.font='10px IBM Plex Mono'; tctx.fillStyle='rgba(201,168,76,0.38)';
-    tctx.fillText('x(t)',4,12);
+    const plot=(arr,style,width)=>{
+      if(arr.length<2) return;
+      tctx.beginPath();
+      for(let i=0;i<arr.length;i++){
+        const px=(i/maxH)*TW, py=TH/2-arr[i]*(TH*0.82)/2;
+        i===0?tctx.moveTo(px,py):tctx.lineTo(px,py);
+      }
+      tctx.strokeStyle=style; tctx.lineWidth=width; tctx.stroke();
+    };
+    Object.keys(ghosts).forEach(g=>{ if(+g!==fi) plot(ghosts[g], P.ghost, 1); });
+    plot(history, col(FLUIDS[fi]), 1.7);
+    tctx.font='10px IBM Plex Mono'; tctx.fillStyle=hexA(P.gold,0.42);
+    tctx.fillText('x(t)',5,13);
+    const n=Object.keys(ghosts).filter(g=>+g!==fi).length;
+    if(n){ tctx.textAlign='right'; tctx.fillStyle=P.textdim;
+      tctx.fillText(n+' ghost'+(n>1?'s':''),TW-5,13); tctx.textAlign='left'; }
   }
   function updateInfo(){
     const f=FLUIDS[fi];
@@ -682,91 +881,277 @@ hr.div { border: none; border-top: 1px solid var(--border); margin: 3rem 0; }
     if(playing){ const dt=last?Math.min((ts-last)/1000,0.02):0.016; step(dt); last=ts; } else last=null;
     drawFluid(); drawTrace(); requestAnimationFrame(tick);
   }
-  window.setFluid=function(idx){ fi=idx; state={x:A0,v:0}; history=[]; document.querySelectorAll('.fluid-btn').forEach((b,i)=>b.classList.toggle('sel',i===idx)); updateInfo(); };
-  window.toggleFluid=function(){ playing=!playing; const b=document.getElementById('fluidPlayBtn'); b.textContent=playing?'Pause':'Play'; b.classList.toggle('active',playing); };
+  window.setFluid=function(idx){ fi=idx; state={x:A0,v:0}; history=[]; last=null;
+    document.querySelectorAll('.fluid-btn').forEach((b,i)=>b.classList.toggle('sel',i===idx)); updateInfo(); };
+  window.toggleFluid=function(){ playing=!playing; const b=document.getElementById('fluidPlayBtn');
+    b.textContent=playing?'Pause':'Play'; b.classList.toggle('active',playing); };
   window.resetFluid=function(){ state={x:A0,v:0}; history=[]; last=null; };
-  window.addEventListener('resize',resize);
+  window.clearGhosts=function(){ ghosts={}; history=[]; state={x:A0,v:0}; last=null; };
   resize(); updateInfo(); requestAnimationFrame(tick);
 })();
 
-/* ── Sim 4: Phase portrait ── */
+/* ══════════ Simulator 4 — phase portrait ══════════
+   Same from-rest solution as Simulator 2, so the two agree.                    */
 (function(){
-  const pcv=document.getElementById('phaseCanvas'),pctx=pcv.getContext('2d');
-  const xcv=document.getElementById('phaseTrace'),xctx=xcv.getContext('2d');
-  const vcv=document.getElementById('phaseVTrace'),vctx=vcv.getContext('2d');
-  let W,H,XW,XH,VW,VH,playing=true,t=0,b=1.0,A=0.25;
-  const m=0.5,k=15,trail=[],maxT=320;
-  function resize(){
-    W=pcv.offsetWidth; H=pcv.offsetHeight||260; pcv.width=W; pcv.height=H;
-    XW=xcv.offsetWidth; XH=128; xcv.width=XW; xcv.height=XH;
-    VW=vcv.offsetWidth; VH=128; vcv.width=VW; vcv.height=VH;
-  }
+  const pcv=document.getElementById('phaseCanvas'); let pctx=pcv.getContext('2d');
+  const xcv=document.getElementById('phaseTrace'); let xctx=xcv.getContext('2d');
+  const vcv=document.getElementById('phaseVTrace'); let vctx=vcv.getContext('2d');
+  let playing=true,t=0,b=1.0,A=0.25;
+  const m=0.5,k=15; let trail=[]; const maxT=320;
+  function resize(){ pctx=fit(pcv,260); xctx=fit(xcv,128); vctx=fit(vcv,128); trail=[]; t=0; }
+  register(resize);
   function getState(tt){
-    const omega0=Math.sqrt(k/m),gamma=b/(2*m),zeta=b/(2*Math.sqrt(m*k));
-    if(zeta<1){
-      const omD=Math.sqrt(Math.max(0,omega0*omega0-gamma*gamma));
-      return {x:A*Math.exp(-gamma*tt)*Math.cos(omD*tt), v:-A*Math.exp(-gamma*tt)*(gamma*Math.cos(omD*tt)+omD*Math.sin(omD*tt))};
+    const w0=Math.sqrt(k/m), g=b/(2*m), z=b/(2*Math.sqrt(m*k));
+    if(z<0.999){
+      const wd=Math.sqrt(Math.max(1e-9,w0*w0-g*g));
+      const e=Math.exp(-g*tt);
+      return { x:A*e*(Math.cos(wd*tt)+(g/wd)*Math.sin(wd*tt)),
+               v:-A*(w0*w0/wd)*e*Math.sin(wd*tt) };
     }
-    const s=Math.sqrt(Math.max(0,gamma*gamma-omega0*omega0)),r1=-gamma+s,r2=-gamma-s;
-    if(Math.abs(r1-r2)<0.001) return {x:A*Math.exp(-gamma*tt)*(1+gamma*tt),v:-A*gamma*Math.exp(-gamma*tt)*gamma*tt};
-    return {x:A/(r1-r2)*(r1*Math.exp(r2*tt)-r2*Math.exp(r1*tt)),v:A/(r1-r2)*(r1*r2*(Math.exp(r2*tt)-Math.exp(r1*tt)))};
+    if(z<1.001){ const e=Math.exp(-g*tt); return { x:A*e*(1+g*tt), v:-A*g*g*tt*e }; }
+    const s=Math.sqrt(g*g-w0*w0), r1=-g+s, r2=-g-s;
+    return { x:A/(r1-r2)*(r1*Math.exp(r2*tt)-r2*Math.exp(r1*tt)),
+             v:A*r1*r2/(r1-r2)*(Math.exp(r2*tt)-Math.exp(r1*tt)) };
   }
   function draw(){
-    const maxX=A*1.15,maxV=A*Math.sqrt(k/m)*1.4;
-    pctx.fillStyle='#080808'; pctx.fillRect(0,0,W,H);
-    pctx.strokeStyle='rgba(255,255,255,0.06)'; pctx.lineWidth=0.8;
+    const W=pcv._w, H=pcv._h;
+    const maxX=A*1.15, maxV=A*Math.sqrt(k/m)*1.4;
+    clear(pctx,pcv);
+    pctx.strokeStyle=P.axis; pctx.lineWidth=0.8;
     pctx.beginPath(); pctx.moveTo(W/2,4); pctx.lineTo(W/2,H-4); pctx.stroke();
     pctx.beginPath(); pctx.moveTo(4,H/2); pctx.lineTo(W-4,H/2); pctx.stroke();
-    pctx.font='10px IBM Plex Mono'; pctx.fillStyle='rgba(201,168,76,0.32)';
-    pctx.fillText('position →',W-70,H/2-5);
-    pctx.fillText('↑ velocity',W/2+4,12);
+    pctx.font='10px IBM Plex Mono'; pctx.fillStyle=hexA(P.gold,0.38);
+    pctx.textAlign='right'; pctx.fillText('position \u2192',W-6,H/2-6); pctx.textAlign='left';
+    pctx.fillText('\u2191 velocity',W/2+5,13);
     for(let i=1;i<trail.length;i++){
-      const alpha=i/trail.length;
+      const a=i/trail.length;
       pctx.beginPath();
       pctx.moveTo(W/2+trail[i-1].x/maxX*(W/2-12),H/2-trail[i-1].v/maxV*(H/2-12));
       pctx.lineTo(W/2+trail[i].x/maxX*(W/2-12),H/2-trail[i].v/maxV*(H/2-12));
-      pctx.strokeStyle='rgba(201,168,76,'+(alpha*0.88).toFixed(2)+')';
-      pctx.lineWidth=1.6; pctx.stroke();
+      pctx.strokeStyle=hexA(P.gold,Math.max(0.06,a*0.9)); pctx.lineWidth=1.6; pctx.stroke();
     }
-    const {x,v}=getState(t);
-    pctx.beginPath(); pctx.arc(W/2+x/maxX*(W/2-12),H/2-v/maxV*(H/2-12),5,0,Math.PI*2);
-    pctx.fillStyle='#c9a84c'; pctx.fill();
+    const s=getState(t);
+    pctx.beginPath(); pctx.arc(W/2+s.x/maxX*(W/2-12),H/2-s.v/maxV*(H/2-12),5,0,Math.PI*2);
+    pctx.fillStyle=P.gold; pctx.fill();
 
-    xctx.fillStyle='#080808'; xctx.fillRect(0,0,XW,XH);
-    xctx.beginPath();
-    for(let i=0;i<trail.length;i++){
-      const px=(i/maxT)*XW,py=XH/2-trail[i].x/maxX*(XH/2-6);
-      i===0?xctx.moveTo(px,py):xctx.lineTo(px,py);
-    }
-    xctx.strokeStyle='#c9a84c'; xctx.lineWidth=1.5; xctx.stroke();
-    xctx.setLineDash([3,4]); xctx.beginPath(); xctx.moveTo(0,XH/2); xctx.lineTo(XW,XH/2);
-    xctx.strokeStyle='rgba(255,255,255,0.06)'; xctx.lineWidth=0.8; xctx.stroke(); xctx.setLineDash([]);
-    xctx.font='10px IBM Plex Mono'; xctx.fillStyle='rgba(201,168,76,0.38)'; xctx.fillText('position x(t)',4,12);
-
-    vctx.fillStyle='#080808'; vctx.fillRect(0,0,VW,VH);
-    vctx.beginPath();
-    for(let i=0;i<trail.length;i++){
-      const px=(i/maxT)*VW,py=VH/2-trail[i].v/maxV*(VH/2-6);
-      i===0?vctx.moveTo(px,py):vctx.lineTo(px,py);
-    }
-    vctx.strokeStyle='#3498db'; vctx.lineWidth=1.5; vctx.stroke();
-    vctx.setLineDash([3,4]); vctx.beginPath(); vctx.moveTo(0,VH/2); vctx.lineTo(VW,VH/2);
-    vctx.strokeStyle='rgba(255,255,255,0.06)'; vctx.lineWidth=0.8; vctx.stroke(); vctx.setLineDash([]);
-    vctx.font='10px IBM Plex Mono'; vctx.fillStyle='rgba(52,152,219,0.38)'; vctx.fillText('velocity v(t)',4,12);
+    const strip=(c2,ctx2,key,colr,label,maxVal)=>{
+      const CW=c2._w, CH=c2._h;
+      clear(ctx2,c2);
+      ctx2.setLineDash([3,4]);
+      ctx2.beginPath(); ctx2.moveTo(0,CH/2); ctx2.lineTo(CW,CH/2);
+      ctx2.strokeStyle=P.axis; ctx2.lineWidth=0.8; ctx2.stroke();
+      ctx2.setLineDash([]);
+      ctx2.beginPath();
+      for(let i=0;i<trail.length;i++){
+        const px=(i/maxT)*CW, py=CH/2-trail[i][key]/maxVal*(CH/2-6);
+        i===0?ctx2.moveTo(px,py):ctx2.lineTo(px,py);
+      }
+      ctx2.strokeStyle=colr; ctx2.lineWidth=1.5; ctx2.stroke();
+      ctx2.font='10px IBM Plex Mono'; ctx2.fillStyle=hexA(colr,0.5); ctx2.fillText(label,5,13);
+    };
+    strip(xcv,xctx,'x',P.gold,'position x(t)',maxX);
+    strip(vcv,vctx,'v',P.blue,'velocity v(t)',maxV);
   }
   function tick(){ if(playing){ t+=0.04; trail.push(getState(t)); if(trail.length>maxT) trail.shift(); } draw(); requestAnimationFrame(tick); }
   function up(){
     b=+document.getElementById('phaseB').value;
     A=+document.getElementById('phaseA').value;
-    document.getElementById('pdbVal').textContent=b.toFixed(1);
+    const z=b/(2*Math.sqrt(m*k));
+    document.getElementById('pdbVal').textContent=b.toFixed(1)+'  (\u03b6 '+z.toFixed(2)+')';
     document.getElementById('pdaVal').textContent=A.toFixed(2)+' m';
   }
-  ['phaseB','phaseA'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{ up(); resetPhase(); }));
-  window.togglePhase=function(){ playing=!playing; const btn=document.getElementById('phasePlayBtn'); btn.textContent=playing?'Pause':'Play'; btn.classList.toggle('active',playing); };
+  ['phaseB','phaseA'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{ up(); window.resetPhase(); }));
+  window.togglePhase=function(){ playing=!playing; const btn=document.getElementById('phasePlayBtn');
+    btn.textContent=playing?'Pause':'Play'; btn.classList.toggle('active',playing); };
   window.resetPhase=function(){ t=0; trail.length=0; };
-  window.addEventListener('resize',()=>{ resize(); resetPhase(); });
   resize(); up(); tick();
 })();
+/* Reflection questions. `best` names the index of the strongest account; each
+   option carries its own discussion, shown for all three once a choice is made. */
+const QS = [
+{ id:'Q1', tag:'Simulator 1',
+  q:'Pull the mass twice as far from the centre and release it. The period does not change. Why not?',
+  best:1,
+  opts:[
+   {t:'The period of a spring-mass system is set by the mass and the stiffness alone, and the formula T = 2\u03c0\u221a(m/k) has no amplitude in it.',
+    w:'True, and it is how you would settle the matter in an exam, but it reads the answer off a result instead of accounting for it. It cannot tell you what would have to change for amplitude to start mattering, which is the interesting part: pull a pendulum far enough and the period does begin to creep up, because the restoring force stops being proportional to the displacement.'},
+   {t:'Pulling it twice as far doubles the stretch of the spring, so it doubles the force and therefore the acceleration; the mass has twice as far to travel but does it at twice the speed, and the two changes cancel exactly.',
+    w:'The strongest of the three. It names the two things that change, shows that they change by the same factor, and locates the cancellation in the proportionality between force and displacement. That last point is what makes the result special rather than obvious, and it is why the same argument fails for a wide pendulum swing.'},
+   {t:'The spring has a natural frequency of its own, and it will always oscillate at that frequency no matter how it is started.',
+    w:'True as a statement and empty as a reason. \u201cNatural frequency\u201d is the name we give to the frequency it settles at, so offering it as the explanation repeats the observation in more technical words. Notice that nothing could ever count against it, which is the mark of an account that is not doing any work.'}]},
+
+{ id:'Q2', tag:'Simulator 1',
+  q:'Hang a heavier mass on the same spring. The oscillation slows down. Why?',
+  best:0,
+  opts:[
+   {t:'The spring pulls with the same force at any given displacement, since the spring has not changed; a greater mass accelerates less under that same force, so it takes longer to be turned round and brought back.',
+    w:'The strongest. It holds fixed the thing that has not changed, which is the force the spring supplies at each position, and lets the mass do the only varying. Everything else follows, including the fact that the period goes as the square root of the mass rather than in proportion to it, because doubling the mass halves the acceleration but does not double the distance.'},
+   {t:'A heavier mass has more inertia, so it resists changing its motion and everything happens more slowly.',
+    w:'The right idea in one word, and that word is doing the work that the explanation ought to do. Inertia is the name for resistance to being accelerated; saying the mass resists because it has inertia is close to saying it is slow because it is slow. It points in the right direction without telling you by how much.'},
+   {t:'A heavier mass stretches the spring further, so it has further to travel on every swing.',
+    w:'It does hang lower, and that is a real effect, but it is the wrong one. Hanging lower only shifts where the centre of the oscillation sits; the mass still swings the same distance either side of that new centre. The amplitude is set by how far you pull it, not by how heavy it is, and in any case the period would not depend on the amplitude even if it were.'}]},
+
+{ id:'Q3', tag:'Simulator 2',
+  q:'Critical damping returns the system to the centre faster than overdamping, even though overdamping is the stronger damping. How can more damping be slower?',
+  best:2,
+  opts:[
+   {t:'Overdamping is so strong that it stops the system before it reaches the centre, so it has to creep the rest of the way.',
+    w:'Close to something true, but it misdescribes what happens. The system is never stopped short: it approaches the centre the whole time and simply never quite arrives, in either regime. What changes is how quickly it closes the remaining gap, not whether it gets stuck.'},
+   {t:'Beyond critical damping the system is no longer oscillating, and anything that is not oscillating returns slowly.',
+    w:'False as a general claim, and it is contradicted by the simulator itself. Critical damping does not oscillate either, and it is the fastest return of all. Whether something oscillates and how fast it settles are two separate questions, which is exactly what this case is designed to show.'},
+   {t:'Damping is a force that opposes motion, so it resists the return to the centre just as much as it resists the departure from it; past the critical value, the extra resistance it adds to the homeward journey costs more than the overshoot it saves.',
+    w:'The strongest, because it recognises that damping does not know which way the system is going. Up to the critical value, killing the overshoot is worth the drag; past it, you are paying drag on a journey that had no overshoot left to prevent. The critical point is the exact balance between those two, which is why it is a minimum rather than an endpoint.'}]},
+
+{ id:'Q4', tag:'Simulator 3',
+  q:'In oobleck the first few swings are crushed far more quickly than water would manage, yet the last small wobbles linger far longer. Why does the same fluid do both?',
+  best:0,
+  opts:[
+   {t:'The drag in a shear-thickening fluid grows faster than in proportion to speed, so at the high speeds of the early large swings it far exceeds what water would give, while at the low speeds of the late small ones it falls below it.',
+    w:'The strongest, and it explains both halves with one fact rather than two. The drag law is the same throughout; what changes is the speed it is being applied at, and a law that rises steeply with speed must also fall away steeply as the speed drops.'},
+   {t:'Oobleck solidifies when it is hit hard and flows when it is left alone, so early on the mass is moving through a solid and later through a liquid.',
+    w:'A vivid and largely true picture of what the cornstarch is doing, and it gets the direction right. It is second because \u201csolid\u201d and \u201cliquid\u201d are two boxes where the real behaviour is a smooth scale, and because it describes the material without saying what it does to the oscillation. The first account covers the same ground and gives you a number.'},
+   {t:'The large swings have more energy to lose, so naturally they lose it faster, and the small ones have less left to lose.',
+    w:'True of every damped oscillator including the one in water, so it cannot be what makes oobleck different. An account that would be unchanged if you swapped the fluid is not explaining the fluid. Run the Water setting and you will see the same thing said of a decay that is perfectly uniform.'}]},
+
+{ id:'Q5', tag:'Simulator 4',
+  q:'What would the phase portrait of the oobleck case look like, set beside the portrait for water?',
+  best:1,
+  opts:[
+   {t:'It would spiral inward more quickly, because oobleck damps more strongly than water.',
+    w:'Half right and it misses the feature worth predicting. Oobleck does not simply damp more; it damps more at speed and less when slow, so \u201cmore quickly\u201d cannot be the whole answer. Applied to the late stage of the motion it gets the direction wrong.'},
+   {t:'It would collapse sharply over the first turn or two and then wind in very slowly, so the outer part of the spiral would be far more widely spaced than the inner part, where water\u2019s spiral keeps the same proportion between one turn and the next.',
+    w:'The strongest, and the one you could check against the screen. Water loses a fixed fraction of its amplitude per cycle, so its spiral shrinks in equal proportion each time round; oobleck loses a large fraction early and a small one late, so its turns bunch up. The shape of the spacing is the signature of the drag law.'},
+   {t:'It would not be a spiral at all, because oobleck is not a Newtonian fluid and the motion is not simple harmonic.',
+    w:'It is true that the motion is not simple harmonic, and the conclusion does not follow. A phase portrait can be drawn for any motion whatever; it is just position plotted against velocity. Anything losing energy and being pulled back towards a centre will still wind inwards, whatever the drag law.'}]},
+
+{ id:'Q6', tag:'Preamble',
+  q:'Why should a rotating point have anything to do with a bouncing spring? They look nothing alike.',
+  best:2,
+  opts:[
+   {t:'Both are repeating motions, and all repeating motions can be described by sine waves.',
+    w:'The second half is not true. A heartbeat repeats, a sawtooth voltage repeats, a bouncing ball repeats, and none of them traces a sine. Repetition alone is not enough; something more specific is needed, and this account does not say what.'},
+   {t:'The sine function is defined by the rotating point, so anything described by a sine is describing a rotation somewhere.',
+    w:'It gets the mathematical connection right but the physical direction backwards. There is no wheel turning anywhere in a spring, and the spring is not secretly rotating. The sine is a shape that both situations happen to produce, which is a different claim from one of them containing the other.'},
+   {t:'In both cases the restoring pull is proportional to the displacement from the centre, and that single condition is what forces the motion into the sine shape; the rotating point is simply the easiest place to watch it happen.',
+    w:'The strongest, because it names the shared condition rather than the shared appearance. A point going round a circle at constant speed has a height whose acceleration is proportional to that height and directed back towards the middle, which is the identical condition the spring imposes. Same condition, same motion, however different the apparatus looks.'}]}
+];
+
+/* ══════════ §6 — choose the best explanation ══════════ */
+(function(){
+  const KEY='osc-q-1';
+  const st={};
+  QS.forEach(q=>st[q.id]={picked:null});
+  try{ const v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object') Object.keys(st).forEach(k=>{ if(v[k]&&typeof v[k].picked==='number') st[k].picked=v[k].picked; });
+  }catch(e){}
+  const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(st)); }catch(e){} };
+
+  /* a fixed shuffle per question, so the best answer is not always in the same place,
+     and so every copy of the page presents them in the same order */
+  function hash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+  const ORDER={};
+  QS.forEach(q=>{
+    const a=[0,1,2]; let h=hash(q.id);
+    for(let j=2;j>0;j--){ h=Math.imul(h^(h>>>15),2246822507)>>>0; const k=h%(j+1); const t=a[j]; a[j]=a[k]; a[k]=t; }
+    ORDER[q.id]=a;
+  });
+
+  const LET=['A','B','C'];
+  function cardHTML(q,i){
+    const picked=st[q.id].picked, done=picked!==null;
+    const opts=ORDER[q.id].map((oi,slot)=>{
+      const o=q.opts[oi], isBest=oi===q.best, isPick=oi===picked;
+      let cls='qopt';
+      if(done) cls += isBest ? ' best' : (isPick ? ' chosen-wrong' : ' notbest');
+      const mark = done ? (isBest ? '\u2713' : (isPick ? '\u2717' : LET[slot])) : LET[slot];
+      return '<button type="button" class="'+cls+'" data-q="'+q.id+'" data-o="'+oi+'"'+(done?' disabled':'')+'>'
+        +'<span class="mk">'+mark+'</span><span class="ot">'+o.t
+        +(done?'<div class="qwhy">'+o.w+'</div>':'')+'</span></button>';
+    }).join('');
+    let foot='';
+    if(done){
+      const right=picked===q.best;
+      foot='<div class="qfoot"><span class="qverdict '+(right?'ok':'no')+'">'
+        +(right?'\u2713 That is the strongest of the three.':'\u2717 The strongest is the one marked with a tick.')
+        +'</span><button type="button" data-retry="'+q.id+'">Choose again</button></div>';
+    }
+    return '<div class="qcard" data-card="'+q.id+'">'
+      +'<div class="qhead"><span class="qnum">Question '+(i+1)+'</span><span class="qtag">'+q.tag+'</span></div>'
+      +'<p class="qtext">'+q.q+'</p><div class="qopts">'+opts+'</div>'+foot+'</div>';
+  }
+
+  function tally(){
+    const done=QS.filter(q=>st[q.id].picked!==null);
+    document.getElementById('qDone').textContent=done.length;
+    document.getElementById('qTotal').textContent=QS.length;
+    document.getElementById('qMeter').style.width=(100*done.length/QS.length)+'%';
+    const el=document.getElementById('qScore');
+    if(!done.length){ el.textContent='nothing answered yet'; return; }
+    const right=done.filter(q=>st[q.id].picked===q.best).length;
+    el.textContent = right+' of '+done.length+' answered with the strongest account'
+      + (right===done.length && done.length===QS.length ? ' \u2014 now argue with one of them' : '');
+  }
+  function renderAll(){
+    document.getElementById('qHolder').innerHTML = QS.map(cardHTML).join('');
+    tally();
+  }
+  function renderOne(id){
+    const i=QS.findIndex(q=>q.id===id);
+    const el=document.querySelector('.qcard[data-card="'+id+'"]');
+    if(el) el.outerHTML=cardHTML(QS[i],i);
+    tally();
+  }
+  document.addEventListener('click', e=>{
+    const pick=e.target.closest('.qopt[data-q]');
+    if(pick && !pick.disabled){ st[pick.dataset.q].picked=+pick.dataset.o; save(); renderOne(pick.dataset.q); return; }
+    const again=e.target.closest('button[data-retry]');
+    if(again){ st[again.dataset.retry].picked=null; save(); renderOne(again.dataset.retry); }
+  });
+  document.getElementById('qReset').addEventListener('click', ()=>{
+    QS.forEach(q=>st[q.id].picked=null); save(); renderAll();
+  });
+  renderAll();
+})();
+
+/* ══════════ settings ══════════ */
+(function(){
+  const KEY='osc-set-1';
+  const set={ theme:'dark', size:'m' };
+  try{ const v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'){ if(v.theme)set.theme=v.theme; if(v.size)set.size=v.size; } }catch(e){}
+  const mark=(id,val)=>{ const g=document.getElementById(id); if(g)
+    g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.v===val))); };
+  function apply(resize){
+    document.documentElement.setAttribute('data-theme',set.theme);
+    document.documentElement.setAttribute('data-size',set.size);
+    mark('segTheme',set.theme); mark('segSize',set.size);
+    readPalette();
+    if(resize) SIZED.forEach(f=>f());
+    try{ localStorage.setItem(KEY,JSON.stringify(set)); }catch(e){}
+  }
+  [['segTheme','theme'],['segSize','size']].forEach(([id,key])=>{
+    const g=document.getElementById(id); if(!g) return;
+    g.addEventListener('click', e=>{ const b=e.target.closest('button'); if(!b) return;
+      set[key]=b.dataset.v; apply(true); });
+  });
+  const btn=document.getElementById('gearBtn'), pop=document.getElementById('setPop');
+  if(btn&&pop){
+    btn.addEventListener('click', e=>{ e.stopPropagation();
+      const opening=pop.hasAttribute('hidden');
+      opening?pop.removeAttribute('hidden'):pop.setAttribute('hidden','');
+      btn.setAttribute('aria-expanded',String(opening)); });
+    document.addEventListener('click', e=>{ if(pop.hasAttribute('hidden')) return;
+      if(!pop.contains(e.target)&&e.target!==btn){ pop.setAttribute('hidden',''); btn.setAttribute('aria-expanded','false'); } });
+    document.addEventListener('keydown', e=>{ if(e.key==='Escape'&&!pop.hasAttribute('hidden')){
+      pop.setAttribute('hidden',''); btn.setAttribute('aria-expanded','false'); btn.focus(); } });
+  }
+  if(window.matchMedia) try{ window.matchMedia('(prefers-color-scheme: dark)')
+    .addEventListener('change', ()=>{ if(set.theme==='auto'){ readPalette(); SIZED.forEach(f=>f()); } }); }catch(e){}
+  apply(true);
+})();
+
+let _rt=null;
+window.addEventListener('resize', ()=>{ clearTimeout(_rt); _rt=setTimeout(()=>SIZED.forEach(f=>f()), 160); });
 </script>
 </body>
 </html>
