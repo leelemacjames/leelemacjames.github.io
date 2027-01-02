@@ -10,6 +10,7 @@
 <style>
   :root{
     --bg:#0b0c0f;
+    --bg-glow:#16181d;
     --bg-panel:#15171b;
     --bg-panel-2:#1b1e23;
     --rule: rgba(233,230,223,0.10);
@@ -27,16 +28,61 @@
     --serif-display:'Fraunces', 'Iowan Old Style', Georgia, serif;
     --serif-body:'Source Serif 4', Georgia, 'Times New Roman', serif;
     --mono:'JetBrains Mono', 'SF Mono', Consolas, monospace;
+    color-scheme:dark;
+  }
+  /* the page is dark by its nature; light is offered, and chosen, never imposed */
+  :root[data-theme="light"]{
+    --bg:#f7f4ed;
+    --bg-glow:#fffdf8;
+    --bg-panel:#eeeae1;
+    --bg-panel-2:#e4dfd4;
+    --rule: rgba(28,26,22,0.14);
+    --rule-strong: rgba(28,26,22,0.26);
+    --ink:#1c1a16;
+    --ink-dim:#56504773;
+    --ink-dim:#565047;
+    --ink-faint:#8b847a;
+    --brass:#8a6a1f;
+    --brass-dim:#b0933f;
+    --teal:#2b616b;
+    --teal-dim:#87aab1;
+    --danger:#9d4a2e;
+    --med1:#dbe6ef;
+    --med2:#efe4d5;
+    color-scheme:light;
+  }
+  @media (prefers-color-scheme:light){
+    :root[data-theme="auto"]{
+      --bg:#f7f4ed;
+      --bg-glow:#fffdf8;
+      --bg-panel:#eeeae1;
+      --bg-panel-2:#e4dfd4;
+      --rule: rgba(28,26,22,0.14);
+      --rule-strong: rgba(28,26,22,0.26);
+      --ink:#1c1a16;
+      --ink-dim:#565047;
+      --ink-faint:#8b847a;
+      --brass:#8a6a1f;
+      --brass-dim:#b0933f;
+      --teal:#2b616b;
+      --teal-dim:#87aab1;
+      --danger:#9d4a2e;
+      --med1:#dbe6ef;
+      --med2:#efe4d5;
+      color-scheme:light;
+    }
   }
 
   *{ box-sizing:border-box; }
   html{ scroll-behavior:smooth; }
+  html[data-size="s"] body{ font-size:15.5px; }
+  html[data-size="l"] body{ font-size:18.5px; }
   @media (prefers-reduced-motion: reduce){ html{ scroll-behavior:auto; } }
 
   body{
     margin:0;
     background:
-      radial-gradient(ellipse 1200px 700px at 50% -10%, #16181d 0%, var(--bg) 55%);
+      radial-gradient(ellipse 1200px 700px at 50% -10%, var(--bg-glow) 0%, var(--bg) 55%);
     background-color:var(--bg);
     color:var(--ink);
     font-family:var(--serif-body);
@@ -45,7 +91,7 @@
     -webkit-font-smoothing:antialiased;
   }
 
-  ::selection{ background:var(--brass-dim); color:#0b0c0f; }
+  ::selection{ background:var(--brass-dim); color:var(--bg); }
 
   a{ color:var(--brass); }
   a:focus-visible, button:focus-visible, [tabindex]:focus-visible, input:focus-visible{
@@ -131,10 +177,6 @@
   .aside{ background:var(--bg-panel); border:1px solid var(--rule); padding:1rem 1.2rem; margin:1.2rem 0; max-width:600px; border-radius:2px; }
   .aside .label{ font-family:var(--mono); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--teal); margin-bottom:0.5rem; display:block; }
 
-  .sketch-row{ display:grid; grid-template-columns:repeat(auto-fit, minmax(190px, 1fr)); gap:1rem; margin:1.3rem 0 1.6rem; max-width:560px; }
-  .sketch{ background:var(--bg-panel); border:1px solid var(--rule); padding:0.7rem 0.7rem 0.9rem; border-radius:2px; }
-  .sketch svg{ width:100%; height:auto; display:block; }
-  .sketch .cap{ font-family:var(--mono); font-size:0.72rem; color:var(--ink-dim); text-align:center; margin-top:0.5rem; letter-spacing:0.02em; }
 
   /* ---------- interactive tool ---------- */
   .tool2{
@@ -199,11 +241,91 @@
   .chip-row{ display:flex; flex-wrap:wrap; gap:0.55rem; margin:1rem 0 0.4rem; }
   .chip{ font-family:var(--mono); font-size:0.75rem; padding:0.4rem 0.85rem; border:1px solid var(--rule-strong); border-radius:999px; color:var(--ink-dim); }
 
+  /* ---------- settings ---------- */
+  .setwrap{ position:fixed; top:0.9rem; right:0.9rem; z-index:60; }
+  .gearbtn{
+    display:flex; align-items:center; gap:0.45em; font-family:var(--mono); font-size:0.74rem;
+    letter-spacing:0.06em; text-transform:uppercase; color:var(--ink-dim);
+    background:var(--bg-panel); border:1px solid var(--rule-strong); border-radius:2px;
+    padding:0.45rem 0.7rem; cursor:pointer;
+  }
+  .gearbtn:hover{ color:var(--brass); border-color:var(--brass-dim); }
+  .gearbtn svg{ width:0.95rem; height:0.95rem; stroke:currentColor; fill:none; stroke-width:1.7; stroke-linecap:round; }
+  @media (max-width:520px){ .gearbtn span{ display:none; } }
+  .setpop{
+    position:absolute; right:0; top:calc(100% + 0.5rem); width:16rem;
+    background:var(--bg-panel); border:1px solid var(--rule-strong); border-radius:2px;
+    padding:1rem; box-shadow:0 14px 34px rgba(0,0,0,0.45);
+  }
+  .setpop[hidden]{ display:none; }
+  .setpop fieldset{ border:0; margin:0 0 0.9rem; padding:0; }
+  .setpop fieldset:last-child{ margin:0; }
+  .setpop legend{
+    font-family:var(--mono); font-size:0.68rem; letter-spacing:0.1em; text-transform:uppercase;
+    color:var(--ink-faint); padding:0; margin-bottom:0.45rem;
+  }
+  .seg{ display:flex; border:1px solid var(--rule-strong); border-radius:2px; overflow:hidden; }
+  .seg button{
+    flex:1; background:transparent; border:0; border-right:1px solid var(--rule-strong);
+    padding:0.42rem 0.3rem; font-family:var(--mono); font-size:0.72rem; color:var(--ink-dim); cursor:pointer;
+  }
+  .seg button:last-child{ border-right:0; }
+  .seg button:hover{ color:var(--ink); }
+  .seg button[aria-pressed="true"]{ background:var(--brass); color:var(--bg); font-weight:500; }
+
+  /* ---------- live angle figure ---------- */
+  .tool3{ background:var(--bg-panel); border:1px solid var(--rule); border-radius:2px; padding:1.3rem; margin:1.3rem 0 1.6rem; max-width:640px; }
+  .tool3-panes{ display:grid; grid-template-columns:1fr 1fr; gap:1rem; }
+  @media (max-width:620px){ .tool3-panes{ grid-template-columns:1fr; } }
+  .pane3{ background:var(--bg); border:1px solid var(--rule); border-radius:2px; padding:0.55rem 0.55rem 0.7rem; }
+  .pane3 svg{ width:100%; height:auto; display:block; touch-action:none; cursor:ew-resize; }
+  .pane3 .cap{ font-family:var(--mono); font-size:0.72rem; color:var(--ink-dim); text-align:center; margin:0.45rem 0 0; }
+  .pane3 .cap b{ color:var(--teal); font-weight:500; }
+  .a-bound{ stroke:var(--rule-strong); stroke-width:1.5; fill:none; }
+  .a-norm{ stroke:var(--ink-faint); stroke-width:1.2; stroke-dasharray:3 4; fill:none; }
+  .a-ray{ stroke:var(--brass); stroke-width:2.2; fill:none; stroke-linecap:round; }
+  .a-ray-back{ stroke:var(--brass-dim); stroke-width:2.2; fill:none; stroke-linecap:round; }
+  .a-arc{ stroke:var(--teal); stroke-width:1.8; fill:none; }
+  .a-vert{ fill:var(--ink); }
+  .a-lab{ font-family:var(--mono); font-size:13px; fill:var(--teal); }
+  .a-comp{ stroke:var(--danger); stroke-width:1.6; fill:none; }
+  .a-comp-lab{ font-family:var(--mono); font-size:11px; fill:var(--danger); }
+  .tool3-read{ display:flex; flex-wrap:wrap; gap:0.5rem 1.4rem; font-family:var(--mono); font-size:0.82rem; margin:1rem 0 0.2rem; }
+  .tool3-read span{ color:var(--ink-dim); }
+  .tool3-read b{ color:var(--ink); font-weight:500; }
+  .tool3-note{ font-family:var(--serif-body); font-size:0.93rem; color:var(--ink-dim); font-style:italic; margin:0.7rem 0 0; min-height:2.6em; }
+  .tool3-note.hit{ color:var(--brass); font-style:normal; }
+
   footer{ padding:2.6rem 0 3.4rem; text-align:center; }
   .stamp{ font-family:var(--mono); font-size:0.7rem; letter-spacing:0.06em; color:var(--ink-faint); }
 </style>
 </head>
 <body>
+
+<div class="setwrap">
+  <button type="button" class="gearbtn" id="gearBtn" aria-haspopup="true" aria-expanded="false" aria-controls="setPop">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"></path></svg>
+    <span>Settings</span>
+  </button>
+  <div class="setpop" id="setPop" hidden>
+    <fieldset>
+      <legend>Colours</legend>
+      <div class="seg" id="segTheme">
+        <button type="button" data-v="auto" aria-pressed="false">Device</button>
+        <button type="button" data-v="light" aria-pressed="false">Light</button>
+        <button type="button" data-v="dark" aria-pressed="true">Dark</button>
+      </div>
+    </fieldset>
+    <fieldset>
+      <legend>Text size</legend>
+      <div class="seg" id="segSize">
+        <button type="button" data-v="s" aria-pressed="false">Smaller</button>
+        <button type="button" data-v="m" aria-pressed="true">Normal</button>
+        <button type="button" data-v="l" aria-pressed="false">Larger</button>
+      </div>
+    </fieldset>
+  </div>
+</div>
 
 <div class="layout">
   <nav id="stagenav" aria-label="Stages">
@@ -326,31 +448,40 @@
       <div class="stage-head"><span class="stage-num">05</span><h2>Geometry appears</h2></div>
       <p class="measure">Sooner or later, describing how steep each leg of the path is requires a consistent way to talk about angle, and there are two equally reasonable places to measure it from: relative to the boundary itself, or relative to the line perpendicular to it, the normal. Only now is it worth introducing either.</p>
 
-      <div class="sketch-row">
-        <div class="sketch">
-          <svg viewBox="0 0 200 120">
-            <line x1="10" y1="60" x2="190" y2="60" stroke="var(--rule-strong)" stroke-width="1.5"></line>
-            <line x1="40" y1="10" x2="160" y2="110" stroke="var(--brass)" stroke-width="2"></line>
-            <path d="M75,60 A35,35 0 0,1 90,27" fill="none" stroke="var(--teal)" stroke-width="1.5"></path>
-            <circle cx="100" cy="60" r="2.5" fill="var(--ink)"></circle>
-            <text x="60" y="45" font-family="var(--mono)" font-size="12" fill="var(--teal)">&phi;</text>
-          </svg>
-          <p class="cap">measured from the boundary</p>
+      <div class="tool3">
+        <div class="tool3-panes">
+          <div class="pane3">
+            <svg id="paneBound" viewBox="0 0 240 150" role="img" aria-label="The same ray with its angle measured from the boundary"></svg>
+            <p class="cap">measured from the boundary &nbsp;<b id="phiCap">&phi;</b></p>
+          </div>
+          <div class="pane3">
+            <svg id="paneNorm" viewBox="0 0 240 150" role="img" aria-label="The same ray with its angle measured from the normal"></svg>
+            <p class="cap">measured from the normal &nbsp;<b id="thetaCap">&theta;</b></p>
+          </div>
         </div>
-        <div class="sketch">
-          <svg viewBox="0 0 200 120">
-            <line x1="10" y1="60" x2="190" y2="60" stroke="var(--rule-strong)" stroke-width="1.5"></line>
-            <line x1="100" y1="10" x2="100" y2="110" stroke="var(--ink-faint)" stroke-width="1.3" stroke-dasharray="3 4"></line>
-            <line x1="40" y1="10" x2="160" y2="110" stroke="var(--brass)" stroke-width="2"></line>
-            <path d="M100,35 A25,25 0 0,1 118,45" fill="none" stroke="var(--teal)" stroke-width="1.5"></path>
-            <circle cx="100" cy="60" r="2.5" fill="var(--ink)"></circle>
-            <text x="106" y="30" font-family="var(--mono)" font-size="12" fill="var(--teal)">&theta;</text>
-          </svg>
-          <p class="cap">measured from the normal</p>
+
+        <div class="slider-row" style="margin-top:1rem">
+          <label for="angSlider">swing the ray &mdash; drag either picture, or use this</label>
+          <input type="range" id="angSlider" min="0" max="85" step="1" value="50">
+        </div>
+
+        <div class="tool3-read">
+          <div><span>from the normal &nbsp;</span><b id="thOut">&mdash;</b></div>
+          <div><span>from the boundary &nbsp;</span><b id="phOut">&mdash;</b></div>
+          <div><span>sum &nbsp;</span><b id="sumOut">&mdash;</b></div>
+          <div><span>sin&thinsp;&theta; &nbsp;</span><b id="sinOut">&mdash;</b></div>
+        </div>
+        <p class="tool3-note" id="angNote"></p>
+
+        <div class="tool2-controls" style="margin-top:0.6rem">
+          <button type="button" id="straightBtn" class="btn btn-ghost">Send it straight through</button>
+          <button type="button" id="compBtn" class="btn btn-ghost" aria-pressed="false">Show the two components</button>
         </div>
       </div>
 
-      <p class="measure">The normal wins out for reasons that only become obvious once both are drawn: a ray travelling straight through, undeflected, gets a clean angle of zero from the normal, while from the boundary it would awkwardly be ninety degrees; the normal also makes reflection symmetric in a way the boundary angle does not; and the perpendicular distances used back in stage one, <i>a</i> and <i>b</i>, are themselves already measured from the boundary along the normal direction. The normal turns out to be motivated, not arbitrary.</p>
+      <p class="measure">Swing the ray and the two readings move in step, always adding to ninety degrees, so neither can be said to carry information the other lacks. The case for the normal is made instead by three things that the picture above shows as soon as you look for them. Send the ray straight through and the normal reading falls to zero while the boundary reading rises to an awkward ninety, and zero is the value a convention ought to give to the case where nothing happens. Turn on the two components and the reason becomes sharper still: what the crossing actually cares about is how much of the ray&#8217;s travel runs <i>along</i> the boundary, and that component is sin&#8201;&theta; when the angle is taken from the normal, where from the boundary it would have to be written cos&#8201;&phi;. The quantity that survives stage seven is a sine, and it is a sine only in the normal&#8217;s convention.</p>
+      <p class="measure">The third reason is the one that outlasts this diagram. A flat boundary has a direction of its own, so measuring from it is possible here; a curved surface has no single such direction, and in three dimensions the boundary is a whole plane while the normal remains one line. The normal is defined by the surface at the point where the ray meets it, and is therefore the only one of the two that still means anything when the surface bends. The perpendicular distances <i>a</i> and <i>b</i> written down back in stage one were already measured along it, which is a hint that the choice had quietly been made before anyone noticed.</p>
+
     </section>
 
     <section class="stage" id="stage-6">
@@ -445,6 +576,165 @@
     sections.forEach(function(s){ observer.observe(s); });
   }
 
+
+  /* ---------------- settings: colours and text size ---------------- */
+  (function(){
+    var KEY='fc-set-1';
+    var set={ theme:'dark', size:'m' };
+    try{ var v=JSON.parse(localStorage.getItem(KEY)||'null'); if(v&&typeof v==='object'){ if(v.theme)set.theme=v.theme; if(v.size)set.size=v.size; } }catch(e){}
+    function apply(){
+      document.documentElement.setAttribute('data-theme', set.theme);
+      document.documentElement.setAttribute('data-size', set.size);
+      mark('segTheme', set.theme); mark('segSize', set.size);
+      try{ localStorage.setItem(KEY, JSON.stringify(set)); }catch(e){}
+    }
+    function mark(id, val){
+      var g=document.getElementById(id); if(!g) return;
+      Array.prototype.forEach.call(g.querySelectorAll('button'), function(b){
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-v')===val));
+      });
+    }
+    function wire(id, key){
+      var g=document.getElementById(id); if(!g) return;
+      g.addEventListener('click', function(e){
+        var b=e.target.closest('button'); if(!b) return;
+        set[key]=b.getAttribute('data-v'); apply();
+      });
+    }
+    wire('segTheme','theme'); wire('segSize','size');
+    var btn=document.getElementById('gearBtn'), pop=document.getElementById('setPop');
+    if(btn&&pop){
+      btn.addEventListener('click', function(e){
+        e.stopPropagation();
+        var open=pop.hasAttribute('hidden');
+        if(open){ pop.removeAttribute('hidden'); } else { pop.setAttribute('hidden',''); }
+        btn.setAttribute('aria-expanded', String(open));
+      });
+      document.addEventListener('click', function(e){
+        if(pop.hasAttribute('hidden')) return;
+        if(!pop.contains(e.target) && e.target!==btn){ pop.setAttribute('hidden',''); btn.setAttribute('aria-expanded','false'); }
+      });
+      document.addEventListener('keydown', function(e){
+        if(e.key==='Escape' && !pop.hasAttribute('hidden')){ pop.setAttribute('hidden',''); btn.setAttribute('aria-expanded','false'); btn.focus(); }
+      });
+    }
+    apply();
+  })();
+
+  /* ---------------- stage 5: the angle, measured both ways ---------------- */
+  (function(){
+    var paneB=document.getElementById('paneBound'), paneN=document.getElementById('paneNorm');
+    if(!paneB||!paneN) return;
+    var slider=document.getElementById('angSlider');
+    var thOut=document.getElementById('thOut'), phOut=document.getElementById('phOut');
+    var sumOut=document.getElementById('sumOut'), sinOut=document.getElementById('sinOut');
+    var note=document.getElementById('angNote');
+    var phiCap=document.getElementById('phiCap'), thetaCap=document.getElementById('thetaCap');
+    var straightBtn=document.getElementById('straightBtn'), compBtn=document.getElementById('compBtn');
+
+    var VX=120, VY=80, RAY=62, UNIT=58, MAXA=85;
+    var theta=50, showComp=false;
+    var DEG=Math.PI/180;
+
+    /* arcs are drawn as polylines: every point is at the same radius from the
+       vertex by construction, which is what the two hand-written arcs were not */
+    function arc(cx,cy,r,t0,t1){
+      var n=Math.max(8, Math.round(Math.abs(t1-t0)/3)), d='';
+      for(var i=0;i<=n;i++){
+        var t=(t0+(t1-t0)*i/n)*DEG;
+        d+=(i?'L':'M')+(cx+r*Math.cos(t)).toFixed(2)+','+(cy+r*Math.sin(t)).toFixed(2);
+      }
+      return d;
+    }
+    function pt(r,tDeg){ return [VX+r*Math.cos(tDeg*DEG), VY+r*Math.sin(tDeg*DEG)]; }
+
+    /* screen bearings, y down: 270 is straight up, 180 is along the boundary to the left.
+       the ray arrives from bearing (270 - theta) and continues to (90 - theta). */
+    function draw(which){
+      var back=270-theta, fwd=90-theta;
+      var pB=pt(RAY,back), pF=pt(RAY,fwd);
+      var g='';
+      g+='<path class="a-bound" d="M12,'+VY+' L228,'+VY+'"/>';
+      if(which==='norm') g+='<path class="a-norm" d="M'+VX+',14 L'+VX+',146"/>';
+      g+='<path class="a-ray-back" d="M'+VX+','+VY+' L'+pB[0].toFixed(1)+','+pB[1].toFixed(1)+'"/>';
+      g+='<path class="a-ray" d="M'+VX+','+VY+' L'+pF[0].toFixed(1)+','+pF[1].toFixed(1)+'"/>';
+
+      if(which==='bound'){
+        g+='<path class="a-arc" d="'+arc(VX,VY,30,180,back)+'"/>';
+        var lp=pt(44,(180+back)/2);
+        g+='<text class="a-lab" x="'+(lp[0]-6).toFixed(1)+'" y="'+(lp[1]+5).toFixed(1)+'">\u03c6</text>';
+      }else{
+        g+='<path class="a-arc" d="'+arc(VX,VY,30,270,back)+'"/>';
+        var lp2=pt(44,(270+back)/2);
+        g+='<text class="a-lab" x="'+(lp2[0]-11).toFixed(1)+'" y="'+(lp2[1]+4).toFixed(1)+'">\u03b8</text>';
+        if(showComp){
+          var tip=pt(UNIT,fwd);
+          g+='<path class="a-comp" d="M'+VX+','+VY+' L'+tip[0].toFixed(1)+','+VY+'"/>';
+          g+='<path class="a-comp" d="M'+tip[0].toFixed(1)+','+VY+' L'+tip[0].toFixed(1)+','+tip[1].toFixed(1)+'" stroke-dasharray="3 3"/>';
+          g+='<circle cx="'+tip[0].toFixed(1)+'" cy="'+tip[1].toFixed(1)+'" r="2.6" fill="var(--danger)"/>';
+          var mid=(VX+tip[0])/2;
+          g+='<text class="a-comp-lab" x="'+mid.toFixed(1)+'" y="'+(VY-6)+'" text-anchor="middle">sin \u03b8</text>';
+          g+='<text class="a-comp-lab" x="'+(tip[0]+5).toFixed(1)+'" y="'+((VY+tip[1])/2+4).toFixed(1)+'">cos \u03b8</text>';
+        }
+      }
+      g+='<circle class="a-vert" cx="'+VX+'" cy="'+VY+'" r="3"/>';
+      return g;
+    }
+
+    function render(){
+      paneB.innerHTML=draw('bound');
+      paneN.innerHTML=draw('norm');
+      var phi=90-theta;
+      thOut.textContent=theta.toFixed(0)+'\u00b0';
+      phOut.textContent=phi.toFixed(0)+'\u00b0';
+      sumOut.textContent='90\u00b0';
+      sinOut.textContent=Math.sin(theta*DEG).toFixed(3);
+      phiCap.textContent='\u03c6 = '+phi.toFixed(0)+'\u00b0';
+      thetaCap.textContent='\u03b8 = '+theta.toFixed(0)+'\u00b0';
+      if(slider.value!==String(theta)) slider.value=theta;
+      if(theta<0.5){
+        note.className='tool3-note hit';
+        note.textContent='Straight through, deflecting nothing. The normal calls this zero; the boundary calls it ninety. Only one of those is the answer a convention ought to give to the case where nothing has happened.';
+      }else if(showComp){
+        note.className='tool3-note';
+        note.textContent='Of one unit of travel along the ray, '+Math.sin(theta*DEG).toFixed(3)+' of it runs along the boundary and '+Math.cos(theta*DEG).toFixed(3)+' across it. The first of those is the quantity stage seven finds to be conserved, and it is a sine only because the angle was taken from the normal.';
+      }else{
+        note.className='tool3-note';
+        note.textContent='The two readings always add to ninety, so neither holds information the other lacks. What separates them is which one gives the tidy answer in the special cases, and which one still means anything once the surface curves.';
+      }
+    }
+
+    function setTheta(v){ theta=Math.max(0, Math.min(MAXA, v)); render(); }
+
+    slider.addEventListener('input', function(){ setTheta(parseFloat(slider.value)); });
+    straightBtn.addEventListener('click', function(){ setTheta(0); });
+    compBtn.addEventListener('click', function(){
+      showComp=!showComp;
+      compBtn.setAttribute('aria-pressed', String(showComp));
+      compBtn.textContent = showComp ? 'Hide the two components' : 'Show the two components';
+      render();
+    });
+
+    [paneB,paneN].forEach(function(sv){
+      var drag=false;
+      function fromPointer(e){
+        var r=sv.getBoundingClientRect();
+        var px=(e.clientX-r.left)*(240/r.width), py=(e.clientY-r.top)*(150/r.height);
+        var dx=px-VX, dy=py-VY;
+        if(Math.hypot(dx,dy)<6) return;
+        /* the ray arrives from above: read the bearing of the upper half only */
+        var a=Math.atan2(-dx, -dy)/DEG;
+        setTheta(a);
+      }
+      sv.addEventListener('pointerdown', function(e){ drag=true; try{ sv.setPointerCapture(e.pointerId); }catch(err){} fromPointer(e); });
+      sv.addEventListener('pointermove', function(e){ if(drag) fromPointer(e); });
+      sv.addEventListener('pointerup', function(){ drag=false; });
+      sv.addEventListener('pointercancel', function(){ drag=false; });
+    });
+
+    render();
+  })();
+
   var svg = document.getElementById('crossSvg');
   if(!svg) return;
 
@@ -514,13 +804,14 @@
     while(trailGroup.firstChild) trailGroup.removeChild(trailGroup.firstChild);
     for(var i = 0; i < trail.length; i++){
       var pt = trail[i];
-      var op = 0.15 + 0.65 * (i / Math.max(1, trail.length - 1));
-      var r = (i === trail.length - 1) ? 4 : 2.4;
+      var last = (i === trail.length - 1);
+      var op = last ? 1 : (trail.length < 2 ? 0.9 : 0.3 + 0.45 * (i / (trail.length - 1)));
+      var r = last ? 4.2 : 2.4;
       var circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
       circle.setAttribute('cx', graphX(pt.x));
       circle.setAttribute('cy', graphY(pt.T));
       circle.setAttribute('r', r);
-      circle.setAttribute('fill', i === trail.length - 1 ? 'var(--brass)' : 'var(--teal)');
+      circle.setAttribute('fill', last ? 'var(--brass)' : 'var(--teal)');
       circle.setAttribute('opacity', op.toFixed(2));
       trailGroup.appendChild(circle);
     }
