@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Y10 Physics · Springs, Upthrust & SHM</title>
+<title>MYP Physics · Springs, Upthrust &amp; SHM</title>
 <style>
 /* ── TOKENS ─────────────────────────────────────────── */
 :root {
@@ -17,14 +17,57 @@
   --teal:     #1a8a7a;
   --amber:    #c07820;
   --green:    #287a38;
-  --spring-col: #c07820;
-  --water-col:  #3a90d0;
+  --water:    #3a90d0;
+  --water-fill: rgba(58,144,208,0.22);
+  --solid:    #1a2030;   /* drawn objects: masses, ceilings, blocks */
+  --solid-ink:#ffffff;   /* lettering on those objects */
+  --slab:     #1a2030;   /* header, footer, readouts, formula strips */
+  --slab-ink: #f5f2eb;
+  --slab-dim: #9aabbb;
+  --slab-acc: #ffd080;
+  --shadow:   rgba(26,32,48,0.18);
   --mono: 'Courier New', monospace;
+  color-scheme: light;
+}
+:root[data-theme="dark"] {
+  --ink:      #e4e1d8;
+  --ink2:     #a6b1c0;
+  --paper:    #12151c;
+  --cream:    #1b202a;
+  --rule:     #39414f;
+  --red:      #e2766c;
+  --blue:     #6fa9e8;
+  --teal:     #3fbfa9;
+  --amber:    #dca155;
+  --green:    #62c271;
+  --water:    #5aa6dc;
+  --water-fill: rgba(90,166,220,0.16);
+  --solid:    #aeb9c8;
+  --solid-ink:#12151c;
+  --slab:     #0c1016;
+  --slab-ink: #e4e1d8;
+  --slab-dim: #8b98a8;
+  --slab-acc: #ffd080;
+  --shadow:   rgba(0,0,0,0.55);
+  color-scheme: dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root[data-theme="auto"] {
+    --ink:#e4e1d8; --ink2:#a6b1c0; --paper:#12151c; --cream:#1b202a; --rule:#39414f;
+    --red:#e2766c; --blue:#6fa9e8; --teal:#3fbfa9; --amber:#dca155; --green:#62c271;
+    --water:#5aa6dc; --water-fill:rgba(90,166,220,0.16);
+    --solid:#aeb9c8; --solid-ink:#12151c;
+    --slab:#0c1016; --slab-ink:#e4e1d8; --slab-dim:#8b98a8; --slab-acc:#ffd080;
+    --shadow:rgba(0,0,0,0.55); color-scheme: dark;
+  }
 }
 
 /* ── RESET & BASE ───────────────────────────────────── */
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
 html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce){ html { scroll-behavior: auto; } }
+html[data-size="s"] body { font-size: 14.5px; }
+html[data-size="l"] body { font-size: 17.5px; }
 body {
   font-family: 'Georgia', serif;
   background: var(--paper);
@@ -32,65 +75,95 @@ body {
   font-size: 16px;
   line-height: 1.65;
 }
+:focus-visible { outline: 2px solid var(--red); outline-offset: 2px; }
 
 /* ── HEADER ─────────────────────────────────────────── */
 header {
-  background: var(--ink);
-  color: var(--paper);
-  padding: 28px 40px 22px;
+  background: var(--slab);
+  color: var(--slab-ink);
+  padding: 22px 28px 18px;
   border-bottom: 3px solid var(--red);
   position: sticky; top: 0; z-index: 100;
-  display: flex; align-items: baseline; gap: 20px; flex-wrap: wrap;
+  display: flex; align-items: baseline; gap: 16px; flex-wrap: wrap;
 }
 header h1 {
-  font-size: 1.3rem; font-weight: normal; letter-spacing: 0.06em;
+  font-size: 1.25rem; font-weight: normal; letter-spacing: 0.06em;
   text-transform: uppercase;
 }
-header span { font-size: 0.78rem; color: #9aabbb; letter-spacing: 0.12em; }
-nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; }
+header > span { font-size: 0.76rem; color: var(--slab-dim); letter-spacing: 0.12em; }
+nav { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; align-items: center; }
 nav a {
-  color: #9aabbb; text-decoration: none; font-size: 0.75rem;
+  color: var(--slab-dim); text-decoration: none; font-size: 0.74rem;
   letter-spacing: 0.1em; text-transform: uppercase;
   padding: 4px 10px; border: 1px solid #3a4a5a;
-  transition: all 0.2s;
+  transition: color 0.2s, border-color 0.2s;
 }
-nav a:hover { color: var(--paper); border-color: var(--paper); }
+nav a:hover { color: var(--slab-ink); border-color: var(--slab-ink); }
+
+/* ── SETTINGS ───────────────────────────────────────── */
+.setwrap { position: relative; }
+.gearbtn {
+  display: flex; align-items: center; gap: 6px;
+  font-family: Georgia, serif; font-size: 0.74rem; letter-spacing: 0.1em;
+  text-transform: uppercase; color: var(--slab-dim);
+  background: transparent; border: 1px solid #3a4a5a;
+  padding: 4px 10px; cursor: pointer;
+}
+.gearbtn:hover { color: var(--slab-ink); border-color: var(--slab-ink); }
+.gearbtn svg { width: 13px; height: 13px; stroke: currentColor; fill: none; stroke-width: 1.8; stroke-linecap: round; }
+.setpop {
+  position: absolute; right: 0; top: calc(100% + 8px); width: 15.5rem; z-index: 140;
+  background: var(--cream); color: var(--ink);
+  border: 1px solid var(--rule); padding: 14px;
+  box-shadow: 0 14px 30px var(--shadow);
+}
+.setpop[hidden] { display: none; }
+.setpop fieldset { border: 0; margin: 0 0 12px; padding: 0; }
+.setpop fieldset:last-child { margin: 0; }
+.setpop legend {
+  font-size: 0.66rem; letter-spacing: 0.14em; text-transform: uppercase;
+  color: var(--ink2); padding: 0; margin-bottom: 6px;
+}
+.seg { display: flex; border: 1px solid var(--rule); }
+.seg button {
+  flex: 1; background: transparent; border: 0; border-right: 1px solid var(--rule);
+  padding: 6px 4px; font-family: Georgia, serif; font-size: 0.76rem;
+  color: var(--ink2); cursor: pointer;
+}
+.seg button:last-child { border-right: 0; }
+.seg button:hover { color: var(--ink); }
+.seg button[aria-pressed="true"] { background: var(--slab); color: var(--slab-ink); }
 
 /* ── LAYOUT ─────────────────────────────────────────── */
 main { max-width: 960px; margin: 0 auto; padding: 48px 24px 80px; }
-
-section { margin-bottom: 64px; }
+section { margin-bottom: 64px; scroll-margin-top: 90px; }
 
 .section-label {
   font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase;
   color: var(--red); border-top: 2px solid var(--red);
   padding-top: 6px; margin-bottom: 8px;
 }
-section > h2 {
-  font-size: 1.8rem; font-weight: normal;
-  color: var(--ink); margin-bottom: 4px;
-}
+section > h2 { font-size: 1.8rem; font-weight: normal; color: var(--ink); margin-bottom: 4px; }
+section > h3 { font-size: 1.15rem; font-weight: normal; color: var(--ink); margin: 26px 0 6px; }
 .lead {
   font-size: 1.05rem; color: var(--ink2); margin-bottom: 24px;
   border-left: 3px solid var(--rule); padding-left: 14px;
 }
+p + p { margin-top: 0.85em; }
 
 /* ── FORMULA BOX ────────────────────────────────────── */
 .formula-strip {
-  background: var(--ink); color: var(--paper);
+  background: var(--slab); color: var(--slab-ink);
   padding: 14px 20px; margin: 16px 0;
   display: flex; flex-wrap: wrap; gap: 24px; align-items: center;
   font-family: var(--mono); font-size: 0.95rem;
 }
-.formula-strip .f { color: #ffd080; }
-.formula-strip .note { font-size: 0.78rem; color: #9aabbb; font-family: Georgia, serif; }
+.formula-strip .f { color: var(--slab-acc); }
+.formula-strip .note { font-size: 0.78rem; color: var(--slab-dim); font-family: Georgia, serif; }
 
 /* ── CONCEPT CARDS ──────────────────────────────────── */
 .card-grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(240px,1fr)); gap: 16px; margin: 20px 0; }
-.card {
-  background: var(--cream); border: 1px solid var(--rule);
-  padding: 18px 20px;
-}
+.card { background: var(--cream); border: 1px solid var(--rule); padding: 18px 20px; }
 .card h4 { font-size: 0.85rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); margin-bottom: 6px; }
 .card p { font-size: 0.93rem; }
 .card.blue  { border-left: 4px solid var(--blue); }
@@ -104,106 +177,125 @@ section > h2 {
   padding: 7px 18px; font-size: 0.82rem; letter-spacing: 0.08em;
   text-transform: uppercase; border: 1.5px solid var(--ink2);
   background: transparent; color: var(--ink2); cursor: pointer;
-  font-family: Georgia, serif; transition: all 0.18s;
+  font-family: Georgia, serif; transition: background 0.18s, color 0.18s;
 }
 .tog:hover  { background: var(--ink2); color: var(--paper); }
-.tog.active { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-
+.tog.active { background: var(--slab); border-color: var(--slab); color: var(--slab-ink); }
 .panel { display: none; }
 .panel.visible { display: block; }
 
-/* ── INTERACTIVE CANVAS AREAS ───────────────────────── */
-.sim-wrap {
-  background: var(--cream); border: 1px solid var(--rule);
-  padding: 20px; margin: 20px 0;
-}
-.sim-title {
-  font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--ink2); margin-bottom: 12px;
-}
-canvas { display: block; }
+/* ── CANVAS AREAS ───────────────────────────────────── */
+.sim-wrap { background: var(--cream); border: 1px solid var(--rule); padding: 20px; margin: 20px 0; }
+.sim-title { font-size: 0.72rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink2); margin-bottom: 12px; }
+canvas { display: block; width: 100%; height: auto; }
+.cap { font-size: 0.78rem; color: var(--ink2); margin-top: 8px; font-style: italic; }
 
 /* ── SLIDERS ─────────────────────────────────────────── */
 .ctrl-row { display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start; margin-top: 14px; }
-.ctrl { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
+.ctrl { display: flex; flex-direction: column; gap: 4px; min-width: 160px; flex: 1 1 160px; }
 .ctrl label { font-size: 0.78rem; color: var(--ink2); letter-spacing: 0.06em; }
-.ctrl input[type=range] {
-  -webkit-appearance: none; width: 100%; height: 4px;
-  background: var(--rule); outline: none; cursor: pointer;
-}
-.ctrl input[type=range]::-webkit-slider-thumb {
-  -webkit-appearance: none; width: 14px; height: 14px;
-  background: var(--ink); border-radius: 50%;
-}
-.ctrl .val {
-  font-family: var(--mono); font-size: 0.85rem;
-  color: var(--red); font-weight: bold;
-}
+.ctrl input[type=range] { width: 100%; accent-color: var(--red); cursor: pointer; }
+.ctrl .val { font-family: var(--mono); font-size: 0.85rem; color: var(--red); font-weight: bold; }
 
-/* ── READOUT TABLE ───────────────────────────────────── */
-.readout {
-  display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr));
-  gap: 10px; margin-top: 14px;
-}
-.readout-item {
-  background: var(--ink); color: var(--paper);
-  padding: 10px 14px;
-}
-.readout-item .rl { font-size: 0.7rem; letter-spacing: 0.1em; color: #9aabbb; text-transform: uppercase; }
-.readout-item .rv { font-family: var(--mono); font-size: 1.1rem; color: #ffd080; }
+/* ── READOUT ─────────────────────────────────────────── */
+.readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px,1fr)); gap: 10px; margin-top: 14px; }
+.readout-item { background: var(--slab); color: var(--slab-ink); padding: 10px 14px; }
+.readout-item .rl { font-size: 0.7rem; letter-spacing: 0.1em; color: var(--slab-dim); text-transform: uppercase; }
+.readout-item .rv { font-family: var(--mono); font-size: 1.1rem; color: var(--slab-acc); }
 
-/* ── SERIES/PARALLEL DIAGRAM ────────────────────────── */
+/* ── SERIES/PARALLEL ────────────────────────────────── */
 .sp-wrap { display: flex; gap: 24px; flex-wrap: wrap; align-items: flex-start; margin: 16px 0; }
-.sp-box {
-  flex: 1; min-width: 220px; background: var(--cream);
-  border: 1px solid var(--rule); padding: 16px;
-  text-align: center;
-}
+.sp-box { flex: 1 1 220px; background: var(--cream); border: 1px solid var(--rule); padding: 16px; text-align: center; }
 .sp-box h4 { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink2); margin-bottom: 10px; }
-.sp-box canvas { margin: 0 auto; }
-.sp-box .verdict {
-  margin-top: 10px; font-family: var(--mono); font-size: 0.88rem;
-  background: var(--ink); color: #ffd080; padding: 6px 10px;
-}
+.sp-box canvas { max-width: 200px; margin: 0 auto; }
+.sp-box .verdict { margin-top: 10px; font-family: var(--mono); font-size: 0.88rem; background: var(--slab); color: var(--slab-acc); padding: 6px 10px; }
 
-/* ── SHM PHASE DIAGRAM ───────────────────────────────── */
+/* ── PHASE GRID ─────────────────────────────────────── */
 .phase-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
 @media(max-width:600px){ .phase-grid { grid-template-columns: 1fr; } }
 .phase-box { background: var(--cream); border: 1px solid var(--rule); padding: 14px; }
 .phase-box h4 { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink2); margin-bottom: 8px; }
 
-/* ── MISCONCEPTION BOX ───────────────────────────────── */
-.misconception {
-  border: 2px dashed var(--red); padding: 14px 18px; margin: 20px 0;
-  position: relative;
-}
+/* ── MISCONCEPTION ──────────────────────────────────── */
+.misconception { border: 2px dashed var(--red); padding: 16px 18px 14px; margin: 20px 0; position: relative; }
 .misconception::before {
-  content: '⚠ Common Error';
-  position: absolute; top: -11px; left: 12px;
+  content: '\26A0 Common Error'; position: absolute; top: -11px; left: 12px;
   background: var(--paper); padding: 0 6px;
   font-size: 0.7rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--red);
 }
 .misconception p { font-size: 0.93rem; }
 
-/* ── WORKED EXAMPLE ──────────────────────────────────── */
-.worked {
-  background: var(--cream); border: 1px solid var(--rule);
-  padding: 18px 20px; margin: 16px 0;
-}
-.worked-title {
-  font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase;
-  color: var(--teal); margin-bottom: 10px;
-}
+/* ── WORKED EXAMPLE ─────────────────────────────────── */
+.worked { background: var(--cream); border: 1px solid var(--rule); padding: 18px 20px; margin: 16px 0; }
+.worked-title { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--teal); margin-bottom: 10px; }
 .worked ol { padding-left: 20px; }
 .worked ol li { margin-bottom: 6px; font-size: 0.93rem; }
-.worked .ans {
-  font-family: var(--mono); background: var(--ink); color: #ffd080;
-  display: inline-block; padding: 2px 8px; margin-top: 4px;
-}
+.worked .ans { font-family: var(--mono); background: var(--slab); color: var(--slab-acc); display: inline-block; padding: 2px 8px; margin-top: 4px; }
 
-/* ── FOOTER ──────────────────────────────────────────── */
+/* ── RANKING TAB ────────────────────────────────────── */
+.obs {
+  background: var(--cream); border: 1px solid var(--rule);
+  border-left: 4px solid var(--blue); padding: 16px 20px; margin: 0 0 16px;
+}
+.obs .lab { font-size: 0.66rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--blue); margin-bottom: 6px; }
+.obs p { font-size: 1.02rem; margin: 0; }
+.rq { font-size: 1.25rem; margin: 0 0 4px; }
+.rhelp { font-size: 0.8rem; color: var(--ink2); font-style: italic; margin-bottom: 12px; }
+ol.rank { list-style: none; margin: 0; padding: 0; }
+ol.rank li {
+  display: flex; gap: 12px; align-items: flex-start;
+  background: var(--cream); border: 1px solid var(--rule);
+  padding: 12px 14px; margin-bottom: 8px;
+}
+ol.rank .pos {
+  flex: 0 0 32px; height: 32px; background: var(--paper); border: 1px solid var(--rule);
+  font-family: var(--mono); font-size: 0.88rem; color: var(--ink2);
+  display: flex; align-items: center; justify-content: center;
+}
+ol.rank li.g1 .pos { border-color: var(--amber); color: var(--amber); }
+ol.rank .txt { flex: 1 1 auto; min-width: 0; font-size: 0.94rem; line-height: 1.55; }
+ol.rank .mv { flex: 0 0 auto; display: flex; flex-direction: column; gap: 3px; }
+ol.rank .mv button {
+  width: 32px; height: 22px; border: 1px solid var(--rule); background: var(--paper);
+  color: var(--ink2); cursor: pointer; font-size: 0.65rem; line-height: 1;
+  display: flex; align-items: center; justify-content: center; padding: 0;
+}
+ol.rank .mv button:hover:not(:disabled) { background: var(--slab); color: var(--slab-ink); border-color: var(--slab); }
+ol.rank .mv button:disabled { opacity: 0.28; cursor: default; }
+ol.rank li.right { border-color: var(--teal); border-left: 4px solid var(--teal); }
+ol.rank li.right .pos { border-color: var(--teal); color: var(--teal); }
+ol.rank li.wrong { border-color: var(--red); border-left: 4px solid var(--red); }
+ol.rank li.wrong .pos { background: var(--red); border-color: var(--red); color: #fff; }
+ol.rank li .why { font-size: 0.87rem; color: var(--ink2); margin-top: 8px; padding-top: 8px; border-top: 1px solid var(--rule); }
+.shift { font-family: var(--mono); font-size: 0.74rem; color: var(--red); white-space: nowrap; }
+.score { font-size: 1.8rem; text-align: center; color: var(--red); margin: 16px 0 2px; }
+.scoresub { text-align: center; color: var(--ink2); font-size: 0.88rem; margin: 0 0 4px; }
+.pairs { margin-top: 14px; }
+.pair { display: flex; gap: 10px; align-items: flex-start; padding: 9px 2px; border-top: 1px solid var(--rule); font-size: 0.9rem; line-height: 1.5; }
+.pair .ic { flex: 0 0 16px; font-weight: bold; }
+.pair.n .ic { color: var(--red); }
+.pair.y .ic { color: var(--teal); }
+.navrow { display: flex; gap: 10px; align-items: center; justify-content: space-between; flex-wrap: wrap; margin-top: 18px; }
+.dots { display: flex; gap: 5px; flex-wrap: wrap; }
+.dots button {
+  width: 30px; height: 30px; border: 1.5px solid var(--rule); background: var(--cream);
+  color: var(--ink2); font-family: var(--mono); font-size: 0.82rem; cursor: pointer; padding: 0;
+}
+.dots button[aria-current="true"] { border-color: var(--red); color: var(--red); font-weight: bold; }
+.dots button.seen { background: var(--slab); color: var(--slab-acc); border-color: var(--slab); }
+.btn-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+table.tally { border-collapse: collapse; width: 100%; font-size: 0.9rem; }
+table.tally th { font-size: 0.66rem; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink2); font-weight: normal; padding: 6px 10px; text-align: center; border-bottom: 1px solid var(--rule); }
+table.tally th.nm, table.tally td.nm { text-align: left; }
+table.tally td { padding: 9px 10px; text-align: center; border-bottom: 1px solid var(--rule); font-family: var(--mono); font-size: 0.86rem; }
+table.tally td.nm { font-family: Georgia, serif; }
+table.tally td.none { color: var(--ink2); font-family: Georgia, serif; font-style: italic; }
+table.tally small { display: block; color: var(--ink2); font-size: 0.74rem; }
+.scroll { overflow-x: auto; }
+
+/* ── FOOTER ─────────────────────────────────────────── */
 footer {
-  background: var(--ink); color: #9aabbb;
+  background: var(--slab); color: var(--slab-dim);
   text-align: center; padding: 20px;
   font-size: 0.72rem; letter-spacing: 0.1em;
   border-top: 2px solid var(--red);
@@ -222,6 +314,31 @@ footer {
     <a href="#floating">Floating</a>
     <a href="#shm">SHM</a>
     <a href="#energy">Energy</a>
+    <a href="#rank">Rank them</a>
+    <div class="setwrap">
+      <button type="button" class="gearbtn" id="gearBtn" aria-haspopup="true" aria-expanded="false" aria-controls="setPop">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"></path></svg>
+        Settings
+      </button>
+      <div class="setpop" id="setPop" hidden>
+        <fieldset>
+          <legend>Colours</legend>
+          <div class="seg" id="segTheme">
+            <button type="button" data-v="auto" aria-pressed="false">Device</button>
+            <button type="button" data-v="light" aria-pressed="true">Light</button>
+            <button type="button" data-v="dark" aria-pressed="false">Dark</button>
+          </div>
+        </fieldset>
+        <fieldset>
+          <legend>Text size</legend>
+          <div class="seg" id="segSize">
+            <button type="button" data-v="s" aria-pressed="false">Smaller</button>
+            <button type="button" data-v="m" aria-pressed="true">Normal</button>
+            <button type="button" data-v="l" aria-pressed="false">Larger</button>
+          </div>
+        </fieldset>
+      </div>
+    </div>
   </nav>
 </header>
 
@@ -264,12 +381,12 @@ footer {
     <div class="ctrl-row">
       <div class="ctrl">
         <label>Spring constant k (N m⁻¹)</label>
-        <input type="range" id="kSlider" min="20" max="200" value="80" step="5">
+        <input type="range" id="kSlider" min="40" max="200" value="80" step="5">
         <span class="val" id="kVal">80 N m⁻¹</span>
       </div>
       <div class="ctrl">
         <label>Applied force F (N)</label>
-        <input type="range" id="fSlider" min="0" max="40" value="10" step="1">
+        <input type="range" id="fSlider" min="0" max="20" value="10" step="0.5">
         <span class="val" id="fVal">10 N</span>
       </div>
     </div>
@@ -368,7 +485,7 @@ footer {
         </div>
         <div class="card teal" style="margin-top:12px">
           <h4>Why stiffer?</h4>
-          <p>Both springs share the load. Each only carries F/2. But both experience the same extension x. The combined force for extension x is k₁x + k₂x = (k₁+k₂)x — so the system behaves as a single spring with k_eff = k₁ + k₂.</p>
+          <p>Both springs share the load, each taking a share in proportion to its own stiffness, so they carry F/2 each only when they are identical. What they do always share is the extension x. The combined force for extension x is k₁x + k₂x = (k₁+k₂)x — so the system behaves as a single spring with k_eff = k₁ + k₂.</p>
         </div>
         <div class="ctrl-row" style="margin-top:10px">
           <div class="ctrl">
@@ -399,7 +516,7 @@ footer {
 
   <!-- COMPARE PANEL -->
   <div class="panel" id="panel-compare">
-    <canvas id="compareCanvas" width="680" height="300" style="margin:0 auto;display:block;max-width:100%"></canvas>
+    <canvas id="compareCanvas" width="680" height="300"></canvas>
     <div class="readout" style="margin-top:14px">
       <div class="readout-item"><div class="rl">Single spring k</div><div class="rv" id="cmpSingle">—</div></div>
       <div class="readout-item"><div class="rl">Series k_eff</div><div class="rv" id="cmpSeries">—</div></div>
@@ -445,7 +562,7 @@ footer {
   <div class="panel visible" id="panel-mechanism">
     <div class="sim-wrap">
       <div class="sim-title">Pressure difference → net upward force</div>
-      <canvas id="upthrustCanvas" width="680" height="280" style="max-width:100%"></canvas>
+      <canvas id="upthrustCanvas" width="680" height="280"></canvas>
       <div class="ctrl-row">
         <div class="ctrl">
           <label>Depth of top face h₁ (m)</label>
@@ -504,7 +621,7 @@ footer {
   <div class="panel" id="panel-calculator">
     <div class="sim-wrap">
       <div class="sim-title">Upthrust calculator — vary object and fluid</div>
-      <canvas id="archCanvas" width="680" height="240" style="max-width:100%"></canvas>
+      <canvas id="archCanvas" width="680" height="240"></canvas>
       <div class="ctrl-row">
         <div class="ctrl">
           <label>Object volume V (cm³)</label>
@@ -555,7 +672,7 @@ footer {
   <div class="panel visible" id="panel-density">
     <div class="sim-wrap">
       <div class="sim-title">Does it float? — adjust densities</div>
-      <canvas id="floatCanvas" width="680" height="240" style="max-width:100%"></canvas>
+      <canvas id="floatCanvas" width="680" height="240"></canvas>
       <div class="ctrl-row">
         <div class="ctrl">
           <label>Object density (kg m⁻³)</label>
@@ -649,7 +766,7 @@ footer {
   <div class="panel visible" id="panel-motion">
     <div class="sim-wrap">
       <div class="sim-title">SHM oscillator — watch x, v, a update in real time</div>
-      <canvas id="shmCanvas" width="680" height="220" style="max-width:100%"></canvas>
+      <canvas id="shmCanvas" width="680" height="220"></canvas>
       <div class="ctrl-row">
         <div class="ctrl">
           <label>Mass m (kg)</label>
@@ -683,7 +800,7 @@ footer {
   <div class="panel" id="panel-graphs">
     <div class="sim-wrap">
       <div class="sim-title">x(t), v(t) and a(t) — note the phase shifts</div>
-      <canvas id="graphsCanvas" width="680" height="300" style="max-width:100%"></canvas>
+      <canvas id="graphsCanvas" width="680" height="300"></canvas>
       <div class="card-grid" style="margin-top:12px">
         <div class="card blue"><h4>Displacement x</h4><p>x = A cos(ωt) — starts at maximum, sinusoidal.</p></div>
         <div class="card teal"><h4>Velocity v</h4><p>v = −Aω sin(ωt) — <strong>90° ahead</strong> of displacement. Max when x = 0.</p></div>
@@ -709,7 +826,7 @@ footer {
       <div class="phase-box">
         <h4>v vs x (phase portrait)</h4>
         <canvas id="phaseVX" width="280" height="140"></canvas>
-        <p style="font-size:0.78rem;margin-top:6px;color:var(--ink2)">The circular orbit shows that when |x| is max, v = 0, and vice versa.</p>
+        <p style="font-size:0.78rem;margin-top:6px;color:var(--ink2)">The closed orbit shows that when |x| is greatest, v = 0, and when x = 0, |v| is greatest. It is an ellipse when v is plotted against x, and becomes a circle if v/&omega; is plotted instead, which is why &omega; is sometimes described as the exchange rate between the two axes.</p>
       </div>
     </div>
   </div>
@@ -732,7 +849,7 @@ footer {
 
   <div class="sim-wrap">
     <div class="sim-title">Energy vs displacement — watch KE and PE interchange</div>
-    <canvas id="energyCanvas" width="680" height="300" style="max-width:100%"></canvas>
+    <canvas id="energyCanvas" width="680" height="300"></canvas>
     <div class="ctrl-row">
       <div class="ctrl">
         <label>Spring constant k (N m⁻¹)</label>
@@ -767,220 +884,273 @@ footer {
   </div>
 </section>
 
+<!-- ════════════════════════════════════════════════════
+     SECTION 7 — RANKING PROBLEMS
+     ════════════════════════════════════════════════════ -->
+<section id="rank">
+  <div class="section-label">Section 7</div>
+  <h2>Rank the Explanations</h2>
+  <p class="lead">Six observations drawn from the five sections above. Each comes with five accounts of it, and every one of them fits what was seen. The work is to put them in order, best account at the top, and the marking will tell you which of your comparisons it disagrees with.</p>
+
+  <div class="card-grid">
+    <div class="card amber">
+      <h4>Does it name a process?</h4>
+      <p>An account should say what happens, step by step, so that the thing observed comes out at the end. The commonest failure is to rename the observation in longer words.</p>
+    </div>
+    <div class="card blue">
+      <h4>Does it say what is fixed?</h4>
+      <p>Most of these have a quantity the situation has already settled. Name it, and what the rest must do follows. Miss it, and you will look for the answer among the things that were free all along.</p>
+    </div>
+    <div class="card teal">
+      <h4>Does it get the size right?</h4>
+      <p>Direction is cheap. An account that says the effect should be bigger, when the effect is four times bigger and the account explains a factor of two, has not finished.</p>
+    </div>
+    <div class="card red">
+      <h4>Could it be wrong?</h4>
+      <p>A false account that names a mechanism can be tested and corrected; one that cannot be wrong can never be improved. That is why the fourth place here usually goes to something false and the fifth to something empty.</p>
+    </div>
+  </div>
+
+  <div class="sim-wrap">
+    <div class="sim-title" id="rTopic">&nbsp;</div>
+    <div class="obs"><div class="lab">What was seen</div><p id="rObs"></p></div>
+    <p class="rq" id="rQ"></p>
+    <p class="rhelp" id="rHelp">Put them in order, best account at the top. Use the arrows, or focus a card and press the up and down keys.</p>
+    <div id="scorebox"></div>
+    <ol class="rank" id="rList"></ol>
+    <div id="pairbox"></div>
+    <div class="btn-row">
+      <button type="button" class="tog" id="markBtn">Mark my order</button>
+      <button type="button" class="tog" id="shuffleBtn">Shuffle and start over</button>
+    </div>
+    <div class="navrow">
+      <div class="dots" id="rDots" role="group" aria-label="Choose a problem"></div>
+      <div class="btn-row" style="margin:0">
+        <button type="button" class="tog" id="prevBtn">Previous</button>
+        <button type="button" class="tog" id="nextBtn">Next</button>
+      </div>
+    </div>
+  </div>
+
+  <h3>Where you spent your disagreements</h3>
+  <p>Every ranking breaks into ten separate comparisons, and these are the ones the marking disagreed with. A problem you found hard is more useful information than one you found easy.</p>
+  <div class="sim-wrap">
+    <div class="scroll"><table class="tally" id="tally"></table></div>
+    <p class="cap" id="tallyNote"></p>
+  </div>
+
+  <div class="misconception">
+    <p>Ranking is not multiple choice with more steps. In a multiple-choice question one answer is right and the rest are wrong, and the work is recognition; here several accounts are partly right and the work is to say in what respect one beats another. That respect is a criterion, and criteria can be argued with in a way that answers cannot. Some pairs below are marked as going either way round, and a student who argues for the other order with a reason has done exactly what was asked.</p>
+  </div>
+</section>
+
 </main>
 
 <footer>
-  Constructed by Silicon · Anthropic Claude &mdash; Architect Carbon · LeeMcCullochJames &nbsp;|&nbsp; Dwight School London · Y9 Physics
+  Constructed by Silicon · Anthropic Claude &mdash; Architect Carbon · LeeMcCullochJames &nbsp;|&nbsp; Dwight School London · Y10 Physics
 </footer>
 
-<!-- ════════════════════════════════════════════════════
-     JAVASCRIPT
-     ════════════════════════════════════════════════════ -->
 <script>
 'use strict';
-// ── COLOUR PALETTE ──────────────────────────────────
-const C = {
-  ink:    '#1a2030', ink2: '#3d4d62', paper: '#f5f2eb',
-  cream:  '#ede9df', rule: '#c8c0b0',
-  red:    '#b82030', blue: '#1a5fa8', teal: '#1a8a7a',
-  amber:  '#c07820', green: '#287a38',
-  spring: '#c07820', water: '#3a90d0', waterLight: 'rgba(58,144,208,0.22)'
-};
 
-// ── HELPERS ──────────────────────────────────────────
-function fmt(n, dp=2){ return n.toFixed(dp); }
-function sci(n){ return n < 0.001 ? n.toExponential(2) : n.toFixed(4); }
+/* ══════════════════════════════════════════════════════
+   PALETTE — read from the stylesheet so the canvases
+   follow whichever colour scheme is selected
+   ══════════════════════════════════════════════════════ */
+const C = {};
+function readPalette(){
+  const cs = getComputedStyle(document.documentElement);
+  const g = n => cs.getPropertyValue('--'+n).trim();
+  Object.assign(C, {
+    ink:g('ink'), ink2:g('ink2'), paper:g('paper'), cream:g('cream'), rule:g('rule'),
+    red:g('red'), blue:g('blue'), teal:g('teal'), amber:g('amber'), green:g('green'),
+    spring:g('amber'), water:g('water'), waterLight:g('water-fill'),
+    solid:g('solid'), solidInk:g('solid-ink')
+  });
+}
 
-function drawSpringCoil(ctx, x, y, w, totalH, coils=8, col='#c07820', lw=2.5){
-  const seg = totalH / (coils * 2 + 2);
+/* ── canvas sizing: logical coordinates, crisp on any display ── */
+const CANVASES = [];
+function prep(id, lw, lh){
+  const cv = document.getElementById(id);
+  if(!cv) return null;
+  cv._w = lw; cv._h = lh;
+  cv.style.maxWidth = lw+'px';
+  CANVASES.push(cv);
+  return cv;
+}
+function sizeCanvas(cv){
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  cv.width  = Math.round(cv._w * dpr);
+  cv.height = Math.round(cv._h * dpr);
+  const ctx = cv.getContext('2d');
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  return ctx;
+}
+function ctxOf(cv){
+  const ctx = cv.getContext('2d');
+  ctx.clearRect(0, 0, cv._w, cv._h);
+  return ctx;
+}
+
+/* ── drawing helpers ── */
+function drawSpringCoil(ctx, x, y, w, totalH, coils, col, lw){
+  coils = coils || 8; col = col || C.amber; lw = lw || 2.5;
+  const seg = totalH / (coils*2 + 2);
   ctx.beginPath();
-  ctx.moveTo(x, y);
-  ctx.lineTo(x, y + seg);
+  ctx.moveTo(x, y); ctx.lineTo(x, y + seg);
   for(let i = 0; i < coils; i++){
     ctx.lineTo(x + w, y + seg + (2*i+1)*seg);
     ctx.lineTo(x - w, y + seg + (2*i+2)*seg);
   }
   ctx.lineTo(x, y + seg + coils*2*seg);
   ctx.lineTo(x, y + totalH);
-  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.stroke();
+  ctx.strokeStyle = col; ctx.lineWidth = lw; ctx.lineJoin = 'round'; ctx.stroke();
 }
-
-function drawArrow(ctx, x1,y1,x2,y2,col='#b82030',lw=2){
-  const ang = Math.atan2(y2-y1, x2-x1);
-  const hs = 9;
+function drawArrow(ctx, x1,y1,x2,y2,col,lw){
+  col = col || C.red; lw = lw || 2;
+  const ang = Math.atan2(y2-y1, x2-x1), hs = 9;
   ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2);
   ctx.strokeStyle=col; ctx.lineWidth=lw; ctx.stroke();
-  ctx.beginPath();
-  ctx.moveTo(x2,y2);
+  ctx.beginPath(); ctx.moveTo(x2,y2);
   ctx.lineTo(x2-hs*Math.cos(ang-0.4), y2-hs*Math.sin(ang-0.4));
   ctx.lineTo(x2-hs*Math.cos(ang+0.4), y2-hs*Math.sin(ang+0.4));
   ctx.closePath(); ctx.fillStyle=col; ctx.fill();
 }
 
-// ── PANEL TOGGLES ────────────────────────────────────
-function showSP(id){
-  ['series','parallel','compare'].forEach(p=>{
-    document.getElementById('panel-'+p).classList.toggle('visible', p===id);
-  });
-  document.querySelectorAll('#series .tog').forEach((b,i)=>{
-    b.classList.toggle('active', ['series','parallel','compare'][i]===id);
-  });
-  if(id==='series')   updateSeries();
-  if(id==='parallel') updateParallel();
-  if(id==='compare')  updateCompare();
+/* ══════════════════════════════════════════════════════
+   PANEL TOGGLES
+   ══════════════════════════════════════════════════════ */
+function flip(sectionId, names, id, after){
+  names.forEach(p => document.getElementById('panel-'+p).classList.toggle('visible', p===id));
+  document.querySelectorAll('#'+sectionId+' .tog').forEach((b,i) => b.classList.toggle('active', names[i]===id));
+  if(after) after(id);
 }
-function showUT(id){
-  ['mechanism','archimedes','calculator'].forEach(p=>{
-    document.getElementById('panel-'+p).classList.toggle('visible', p===id);
-  });
-  document.querySelectorAll('#upthrust .tog').forEach((b,i)=>{
-    b.classList.toggle('active', ['mechanism','archimedes','calculator'][i]===id);
-  });
-  if(id==='calculator') updateArch();
-  if(id==='mechanism')  updateUpthrust();
-}
-function showFL(id){
-  ['density','fraction','ship'].forEach(p=>{
-    document.getElementById('panel-'+p).classList.toggle('visible', p===id);
-  });
-  document.querySelectorAll('#floating .tog').forEach((b,i)=>{
-    b.classList.toggle('active', ['density','fraction','ship'][i]===id);
-  });
-  if(id==='density') updateFloat();
-}
-function showSHM(id){
-  ['motion','graphs','phase'].forEach(p=>{
-    document.getElementById('panel-'+p).classList.toggle('visible', p===id);
-  });
-  document.querySelectorAll('#shm .tog').forEach((b,i)=>{
-    b.classList.toggle('active', ['motion','graphs','phase'][i]===id);
-  });
-  if(id==='phase') drawPhaseGraphs();
-  if(id==='graphs') startGraphLoop();
-}
+function showSP(id){ flip('series',['series','parallel','compare'],id,i=>{
+  if(i==='series') updateSeries(); if(i==='parallel') updateParallel(); if(i==='compare') updateCompare(); }); }
+function showUT(id){ flip('upthrust',['mechanism','archimedes','calculator'],id,i=>{
+  if(i==='calculator') updateArch(); if(i==='mechanism') updateUpthrust(); }); }
+function showFL(id){ flip('floating',['density','fraction','ship'],id,i=>{ if(i==='density') updateFloat(); }); }
+function showSHM(id){ flip('shm',['motion','graphs','phase'],id,i=>{
+  if(i==='phase') drawPhaseGraphs(); if(i==='graphs') drawGraphs(); }); }
 
-// ═══════════════════════════════════════════════
-// SECTION 1 — SPRING SIM
-// ═══════════════════════════════════════════════
-const springCvs = document.getElementById('springCanvas');
-const sCtx = springCvs.getContext('2d');
-const NATURAL_LEN = 80; // px at rest
+/* ══════════════════════════════════════════════════════
+   SECTION 1 — HOOKE'S LAW
+   One fixed scale in pixels per metre, so that raising k
+   visibly shortens the extension. The old version divided
+   by the maximum extension at the current k, which made
+   the drawing identical for every k.
+   ══════════════════════════════════════════════════════ */
+const SPRING_PX_PER_M = 180, SPRING_MAX_PX = 92, NATURAL_M = 0.12;
+let springCvs;
 
 function updateSpring(){
   const k = +document.getElementById('kSlider').value;
   const F = +document.getElementById('fSlider').value;
-  document.getElementById('kVal').textContent = k+' N m⁻¹';
-  document.getElementById('fVal').textContent = F+' N';
-  const x  = F / k;          // metres
-  const E  = 0.5 * k * x*x;
-  const NL = 0.12;            // natural length 12cm
+  document.getElementById('kVal').textContent = k+' N m\u207B\u00B9';
+  document.getElementById('fVal').textContent = F.toFixed(1)+' N';
+  const x = F / k, E = 0.5*k*x*x;
   document.getElementById('extOut').textContent = (x*100).toFixed(1)+' cm';
   document.getElementById('peOut').textContent  = E.toFixed(3)+' J';
-  document.getElementById('lenOut').textContent = ((NL+x)*100).toFixed(1)+' cm';
-
+  document.getElementById('lenOut').textContent = ((NATURAL_M+x)*100).toFixed(1)+' cm';
   drawSpring(k, F, x);
 }
 
 function drawSpring(k, F, x){
-  const cv = springCvs;
-  const ctx = sCtx;
-  ctx.clearRect(0,0,cv.width,cv.height);
-  const W = cv.width, H = cv.height;
+  const cv = springCvs, ctx = ctxOf(cv), W = cv._w, H = cv._h;
+  const wanted = x * SPRING_PX_PER_M;
+  const xPx = Math.min(wanted, SPRING_MAX_PX);
+  const clipped = wanted > SPRING_MAX_PX + 0.5;
 
-  // ceiling
-  ctx.fillStyle = C.ink;
-  ctx.fillRect(0, 0, W, 12);
+  ctx.fillStyle = C.solid; ctx.fillRect(0, 0, 300, 12);
 
-  // spring geometry
-  const cx = W/2;
-  const sprNatH = 100;
-  const maxExt  = 120; // px
-  const xPx     = Math.min((x / (40/k)) * maxExt, maxExt);
-  const sprH    = sprNatH + xPx;
+  const cx = 150, sprNatH = 70, sprH = sprNatH + xPx;
+  drawSpringCoil(ctx, cx, 12, 18, sprH, 10, C.amber, 2.5);
 
-  drawSpringCoil(ctx, cx, 12, 18, sprH, 10, C.spring, 2.5);
+  const blockW = 74, blockH = 32, by = 12 + sprH;
+  ctx.fillStyle = C.solid; ctx.fillRect(cx-blockW/2, by, blockW, blockH);
+  ctx.fillStyle = C.solidInk; ctx.font = '11px Georgia'; ctx.textAlign = 'center';
+  ctx.fillText('Load', cx, by+21);
 
-  // mass block
-  const blockW = 80, blockH = 40;
-  const by = 12 + sprH;
-  ctx.fillStyle = C.ink;
-  ctx.fillRect(cx-blockW/2, by, blockW, blockH);
-  ctx.fillStyle = '#fff';
-  ctx.font = '11px Georgia'; ctx.textAlign='center';
-  ctx.fillText('Load', cx, by+26);
-
-  // arrows
   if(F > 0){
-    const arrowLen = Math.min(F*3, 80);
-    drawArrow(ctx, cx+50, by+20, cx+50, by+20+arrowLen, C.red, 2.5);
-    ctx.fillStyle = C.red; ctx.font='11px Georgia'; ctx.textAlign='left';
-    ctx.fillText('F = '+F+' N', cx+56, by+20+arrowLen/2);
-    // upward tension
-    drawArrow(ctx, cx-50, by, cx-50, by-arrowLen, C.teal, 2);
-    ctx.fillStyle = C.teal;
-    ctx.fillText('T = '+F+' N', cx-44, by-arrowLen/2);
+    const aLen = Math.min(F*2.6, 52);
+    drawArrow(ctx, cx+46, by+18, cx+46, by+18+aLen, C.red, 2.5);
+    ctx.fillStyle = C.red; ctx.font = '11px Georgia'; ctx.textAlign = 'left';
+    ctx.fillText('F = '+F.toFixed(1)+' N', cx+52, by+18+aLen/2);
+    drawArrow(ctx, cx-46, by, cx-46, by-aLen, C.teal, 2);
+    ctx.fillStyle = C.teal; ctx.textAlign = 'right';
+    ctx.fillText('T = '+F.toFixed(1)+' N', cx-52, by-aLen/2);
   }
 
-  // extension bracket
-  if(xPx > 0){
-    const bx = cx + 80;
+  if(xPx > 1){
+    const bx = cx + 86;
     ctx.strokeStyle = C.amber; ctx.lineWidth = 1.5; ctx.setLineDash([4,3]);
     ctx.beginPath();
-    ctx.moveTo(bx, 12+sprNatH); ctx.lineTo(bx+15, 12+sprNatH);
-    ctx.moveTo(bx, 12+sprH);    ctx.lineTo(bx+15, 12+sprH);
+    ctx.moveTo(bx, 12+sprNatH); ctx.lineTo(bx+14, 12+sprNatH);
+    ctx.moveTo(bx, 12+sprH);    ctx.lineTo(bx+14, 12+sprH);
     ctx.moveTo(bx+7, 12+sprNatH); ctx.lineTo(bx+7, 12+sprH);
     ctx.stroke(); ctx.setLineDash([]);
-    ctx.fillStyle = C.amber; ctx.font='11px Georgia'; ctx.textAlign='left';
+    ctx.fillStyle = C.amber; ctx.font = '11px Georgia'; ctx.textAlign = 'left';
     ctx.fillText('x = '+(x*100).toFixed(1)+' cm', bx+18, 12+(sprNatH+sprH)/2+4);
+    if(clipped){
+      ctx.fillStyle = C.red; ctx.font = 'italic 10px Georgia';
+      ctx.fillText('(runs past the frame)', bx+18, 12+(sprNatH+sprH)/2+18);
+    }
   }
-
-  // F-x graph (small)
-  drawFxGraph(ctx, W-175, 20, 155, 110, k, F, x);
+  drawFxGraph(ctx, W-240, 16, 224, 196, k, F, x);
 }
 
+/* axes are fixed, so the gradient of the line IS k and changes when k does */
+const FX_MAXX = 0.60, FX_MAXF = 20;
 function drawFxGraph(ctx, ox, oy, gw, gh, k, F, x){
   ctx.save();
-  ctx.fillStyle = C.cream;
-  ctx.fillRect(ox, oy, gw, gh);
-  ctx.strokeStyle = C.rule; ctx.lineWidth=1;
-  ctx.strokeRect(ox, oy, gw, gh);
+  ctx.fillStyle = C.paper; ctx.fillRect(ox, oy, gw, gh);
+  ctx.strokeStyle = C.rule; ctx.lineWidth = 1; ctx.strokeRect(ox, oy, gw, gh);
 
-  const maxF = 50, maxX = maxF/k;
-  // axes
-  ctx.strokeStyle = C.ink2; ctx.lineWidth = 1;
-  ctx.beginPath();
-  ctx.moveTo(ox+24, oy+gh-20); ctx.lineTo(ox+gw-4, oy+gh-20); // x-axis
-  ctx.moveTo(ox+24, oy+4);     ctx.lineTo(ox+24, oy+gh-20);   // y-axis
-  ctx.stroke();
-  ctx.fillStyle=C.ink2; ctx.font='9px Georgia'; ctx.textAlign='center';
-  ctx.fillText('x', ox+gw/2+10, oy+gh-2);
-  ctx.textAlign='right'; ctx.fillText('F', ox+22, oy+14);
+  const L = ox+34, R = ox+gw-10, B = oy+gh-24, T = oy+16;
+  const px = xv => L + (xv/FX_MAXX)*(R-L);
+  const py = fv => B - (fv/FX_MAXF)*(B-T);
 
-  // Hooke line
-  ctx.beginPath();
-  ctx.moveTo(ox+24, oy+gh-20);
-  ctx.lineTo(ox+gw-4, oy+gh-20 - (gh-24)*(maxF/maxF));
-  ctx.strokeStyle = C.spring; ctx.lineWidth=2; ctx.stroke();
+  ctx.strokeStyle = C.rule; ctx.lineWidth = 1;
+  for(let i=1;i<=3;i++){ ctx.beginPath(); ctx.moveTo(L, py(i*5)); ctx.lineTo(R, py(i*5)); ctx.stroke(); }
+  ctx.strokeStyle = C.ink2; ctx.lineWidth = 1.2;
+  ctx.beginPath(); ctx.moveTo(L,T); ctx.lineTo(L,B); ctx.lineTo(R,B); ctx.stroke();
 
-  // current point
-  const px = ox+24 + (gw-28)*(x/maxX);
-  const py = oy+gh-20 - (gh-24)*(F/maxF);
-  if(F>0){
-    ctx.beginPath(); ctx.arc(Math.min(px, ox+gw-8), Math.max(py, oy+4), 4, 0, Math.PI*2);
-    ctx.fillStyle=C.red; ctx.fill();
+  ctx.fillStyle = C.ink2; ctx.font = '9px Georgia';
+  ctx.textAlign = 'right'; ctx.fillText('20', L-4, py(20)+3); ctx.fillText('0', L-4, B+3);
+  ctx.textAlign = 'center'; ctx.fillText('0.6', R, B+13); ctx.fillText('x / m', (L+R)/2, B+22);
+  ctx.save(); ctx.translate(ox+10, (T+B)/2); ctx.rotate(-Math.PI/2);
+  ctx.fillText('F / N', 0, 0); ctx.restore();
+
+  /* the Hooke line, clipped to whichever edge it leaves by */
+  const xAtTop = FX_MAXF/k;
+  const ex = Math.min(xAtTop, FX_MAXX), ef = k*ex;
+  ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(px(ex), py(ef));
+  ctx.strokeStyle = C.amber; ctx.lineWidth = 2.2; ctx.stroke();
+
+  ctx.font = 'bold 9px Georgia'; ctx.textAlign = 'left';
+  const gl = 'gradient = k = '+k, gw2 = ctx.measureText(gl).width;
+  ctx.fillStyle = C.paper; ctx.fillRect(L+4, T-6, gw2+6, 13);
+  ctx.fillStyle = C.amber; ctx.fillText(gl, L+7, T+4);
+
+  if(F > 0){
+    const cxp = px(Math.min(x, FX_MAXX)), cyp = py(Math.min(F, FX_MAXF));
+    ctx.strokeStyle = C.red; ctx.lineWidth = 1; ctx.setLineDash([3,3]);
+    ctx.beginPath(); ctx.moveTo(cxp, B); ctx.lineTo(cxp, cyp); ctx.lineTo(L, cyp); ctx.stroke();
+    ctx.setLineDash([]);
+    /* the stored energy is the area of the triangle under the line */
+    ctx.beginPath(); ctx.moveTo(px(0), py(0)); ctx.lineTo(cxp, cyp); ctx.lineTo(cxp, B); ctx.closePath();
+    ctx.fillStyle = C.amber + '44'; ctx.fill();
+    ctx.beginPath(); ctx.arc(cxp, cyp, 4, 0, Math.PI*2); ctx.fillStyle = C.red; ctx.fill();
+    ctx.fillStyle = C.ink2; ctx.font = '8px Georgia'; ctx.textAlign = 'center';
+    if(cxp > L+40) ctx.fillText('area = E', (L+cxp)/2, B-6);
   }
-
-  ctx.fillStyle=C.ink; ctx.font='8px Georgia'; ctx.textAlign='left';
-  ctx.fillText('F–x graph', ox+28, oy+12);
   ctx.restore();
 }
 
-document.getElementById('kSlider').addEventListener('input', updateSpring);
-document.getElementById('fSlider').addEventListener('input', updateSpring);
-
-// ═══════════════════════════════════════════════
-// SECTION 2 — SERIES
-// ═══════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
+   SECTION 2 — SERIES, PARALLEL, COMPARISON
+   ══════════════════════════════════════════════════════ */
 function updateSeries(){
   const k1 = +document.getElementById('k1s').value;
   const k2 = +document.getElementById('k2s').value;
@@ -988,44 +1158,34 @@ function updateSeries(){
   document.getElementById('k1sVal').textContent = k1;
   document.getElementById('k2sVal').textContent = k2;
   document.getElementById('fseriesVal').textContent = F;
-  const keff = 1/(1/k1 + 1/k2);
-  const x1 = F/k1, x2 = F/k2, xt = x1+x2;
-  document.getElementById('keffSeries').textContent = keff.toFixed(1)+' N m⁻¹';
-  document.getElementById('x1Series').textContent   = (x1*100).toFixed(1)+' cm';
-  document.getElementById('x2Series').textContent   = (x2*100).toFixed(1)+' cm';
-  document.getElementById('xtotalSeries').textContent = (xt*100).toFixed(1)+' cm';
-  document.getElementById('seriesVerdict').textContent = 'k_eff = '+keff.toFixed(1)+' N m⁻¹';
-  drawSeriesCanvas(k1,k2,F);
+  const keff = 1/(1/k1 + 1/k2), x1 = F/k1, x2 = F/k2;
+  document.getElementById('keffSeries').textContent   = keff.toFixed(1)+' N m\u207B\u00B9';
+  document.getElementById('x1Series').textContent     = (x1*100).toFixed(1)+' cm';
+  document.getElementById('x2Series').textContent     = (x2*100).toFixed(1)+' cm';
+  document.getElementById('xtotalSeries').textContent = ((x1+x2)*100).toFixed(1)+' cm';
+  document.getElementById('seriesVerdict').textContent = 'k_eff = '+keff.toFixed(1)+' N m\u207B\u00B9';
+  drawSeriesCanvas(k1,k2,F,x1,x2);
 }
-
-function drawSeriesCanvas(k1,k2,F){
-  const cv = document.getElementById('seriesCanvas');
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0,0,cv.width,cv.height);
-  const cx=cv.width/2;
-  ctx.fillStyle=C.ink; ctx.fillRect(0,0,cv.width,12);
-
-  const maxK = Math.max(k1,k2,300);
-  const baseH = 60, extScale = 50;
-  const h1 = baseH + (F/k1)*extScale;
-  const h2 = baseH + (F/k2)*extScale;
-  drawSpringCoil(ctx,cx,12,14,h1,6,C.spring,2);
-  // join ring
-  ctx.beginPath(); ctx.arc(cx, 12+h1, 5,0,Math.PI*2);
-  ctx.fillStyle=C.ink; ctx.fill();
-  drawSpringCoil(ctx,cx,12+h1,14,h2,6,'#287a38',2);
-
-  // mass
+function drawSeriesCanvas(k1,k2,F,x1,x2){
+  const cv = document.getElementById('seriesCanvas'), ctx = ctxOf(cv);
+  const W = cv._w, H = cv._h, cx = W/2;
+  ctx.fillStyle = C.solid; ctx.fillRect(0,0,W,12);
+  const baseH = 52, room = H - 12 - baseH*2 - 34;
+  const sc = room / Math.max(x1+x2, 1e-6);
+  const h1 = baseH + x1*sc, h2 = baseH + x2*sc;
+  drawSpringCoil(ctx,cx,12,14,h1,6,C.amber,2);
+  ctx.beginPath(); ctx.arc(cx, 12+h1, 4.5, 0, Math.PI*2); ctx.fillStyle=C.solid; ctx.fill();
+  drawSpringCoil(ctx,cx,12+h1,14,h2,6,C.green,2);
   const by = 12+h1+h2;
-  ctx.fillStyle=C.ink; ctx.fillRect(cx-25, by, 50, 30);
-  // labels
-  ctx.fillStyle=C.spring; ctx.font='9px Georgia'; ctx.textAlign='right';
-  ctx.fillText('k₁='+k1, cx-18, 12+h1/2+4);
-  ctx.fillStyle='#287a38';
-  ctx.fillText('k₂='+k2, cx-18, 12+h1+h2/2+4);
+  ctx.fillStyle=C.solid; ctx.fillRect(cx-24, by, 48, 26);
+  ctx.fillStyle=C.amber; ctx.font='9px Georgia'; ctx.textAlign='right';
+  ctx.fillText('k\u2081='+k1, cx-18, 12+h1/2+4);
+  ctx.fillStyle=C.green; ctx.fillText('k\u2082='+k2, cx-18, 12+h1+h2/2+4);
+  ctx.fillStyle=C.ink2; ctx.textAlign='left'; ctx.font='9px Georgia';
+  ctx.fillText('both feel '+F+' N', cx+20, 12+h1/2+4);
+  ctx.fillText('both feel '+F+' N', cx+20, 12+h1+h2/2+4);
 }
 
-// ── PARALLEL ──────────────────────────────────
 function updateParallel(){
   const k1 = +document.getElementById('k1p').value;
   const k2 = +document.getElementById('k2p').value;
@@ -1033,654 +1193,810 @@ function updateParallel(){
   document.getElementById('k1pVal').textContent = k1;
   document.getElementById('k2pVal').textContent = k2;
   document.getElementById('fparallelVal').textContent = F;
-  const keff = k1+k2;
-  const x  = F/keff;
-  const f1 = k1*x, f2 = k2*x;
-  document.getElementById('keffParallel').textContent = keff+' N m⁻¹';
+  const keff = k1+k2, x = F/keff;
+  document.getElementById('keffParallel').textContent = keff+' N m\u207B\u00B9';
   document.getElementById('xParallel').textContent    = (x*100).toFixed(2)+' cm';
-  document.getElementById('f1Parallel').textContent   = f1.toFixed(2)+' N';
-  document.getElementById('f2Parallel').textContent   = f2.toFixed(2)+' N';
-  document.getElementById('parallelVerdict').textContent = 'k_eff = '+keff+' N m⁻¹';
-  drawParallelCanvas(k1,k2,F);
+  document.getElementById('f1Parallel').textContent   = (k1*x).toFixed(2)+' N';
+  document.getElementById('f2Parallel').textContent   = (k2*x).toFixed(2)+' N';
+  document.getElementById('parallelVerdict').textContent = 'k_eff = '+keff+' N m\u207B\u00B9';
+  drawParallelCanvas(k1,k2,F,x);
+}
+function drawParallelCanvas(k1,k2,F,x){
+  const cv = document.getElementById('parallelCanvas'), ctx = ctxOf(cv);
+  const W = cv._w, H = cv._h;
+  ctx.fillStyle=C.solid; ctx.fillRect(0,0,W,12);
+  const baseH = 56, room = H - 12 - baseH - 54;
+  const h = baseH + Math.min(x/0.25, 1)*room;
+  const cx1 = W/3, cx2 = 2*W/3;
+  drawSpringCoil(ctx,cx1,12,12,h,7,C.amber,2);
+  drawSpringCoil(ctx,cx2,12,12,h,7,C.green,2);
+  ctx.fillStyle=C.solid;
+  ctx.fillRect(cx1-20, 12+h, cx2-cx1+40, 9);
+  ctx.fillRect(W/2-24, 12+h+9, 48, 26);
+  ctx.fillStyle=C.amber; ctx.font='9px Georgia'; ctx.textAlign='center';
+  ctx.fillText('k\u2081='+k1, cx1, 12+h/2);
+  ctx.fillStyle=C.green; ctx.fillText('k\u2082='+k2, cx2, 12+h/2);
+  ctx.fillStyle=C.ink2;
+  ctx.fillText('same x', W/2, 12+h/2);
 }
 
-function drawParallelCanvas(k1,k2,F){
-  const cv = document.getElementById('parallelCanvas');
-  const ctx = cv.getContext('2d');
-  ctx.clearRect(0,0,cv.width,cv.height);
-  const W=cv.width;
-  ctx.fillStyle=C.ink; ctx.fillRect(0,0,W,12);
-  const keff=k1+k2, x=F/keff;
-  const baseH=60, h = baseH + x*80;
-  const cx1=W/3, cx2=2*W/3;
-  drawSpringCoil(ctx,cx1,12,12,h,7,C.spring,2);
-  drawSpringCoil(ctx,cx2,12,12,h,7,'#287a38',2);
-  // shared bar at bottom
-  ctx.fillStyle=C.ink; ctx.fillRect(cx1-20, 12+h, cx2-cx1+40, 10);
-  ctx.fillRect(W/2-25, 12+h+10, 50, 28);
-  // labels
-  ctx.fillStyle=C.spring; ctx.font='9px Georgia'; ctx.textAlign='center';
-  ctx.fillText('k₁='+k1, cx1, 12+h/2);
-  ctx.fillStyle='#287a38';
-  ctx.fillText('k₂='+k2, cx2, 12+h/2);
-}
-
-// ── COMPARE ──────────────────────────────────
+/* all three drawn to whichever scale makes the longest fill the frame,
+   so the 4 : 2 : 1 ratio is the thing on show; the old fixed scale
+   clipped series and single to the same length at ordinary settings */
 function updateCompare(){
   const k = +document.getElementById('kCompare').value;
   const F = +document.getElementById('fCompare').value;
   document.getElementById('kCompareVal').textContent = k;
   document.getElementById('fCompareVal').textContent = F;
-  const ks = k/2, kp = k*2;
-  document.getElementById('cmpSingle').textContent  = k+' N m⁻¹';
-  document.getElementById('cmpSeries').textContent  = ks+' N m⁻¹';
-  document.getElementById('cmpParallel').textContent = kp+' N m⁻¹';
+  document.getElementById('cmpSingle').textContent   = k+' N m\u207B\u00B9';
+  document.getElementById('cmpSeries').textContent   = (k/2)+' N m\u207B\u00B9';
+  document.getElementById('cmpParallel').textContent = (k*2)+' N m\u207B\u00B9';
   drawCompareCanvas(k,F);
 }
-
 function drawCompareCanvas(k,F){
-  const cv = document.getElementById('compareCanvas');
-  const ctx = cv.getContext('2d');
-  const W=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W,H);
-  ctx.fillStyle=C.ink; ctx.fillRect(0,0,W,12);
-
-  const labels=['SERIES\nk/2','SINGLE\nk','PARALLEL\n2k'];
-  const kvals=[k/2, k, k*2];
-  const cols=[C.red, C.amber, C.teal];
-  const positions=[W/6, W/2, 5*W/6];
-  const maxH = 200;
-
+  const cv = document.getElementById('compareCanvas'), ctx = ctxOf(cv);
+  const W = cv._w, H = cv._h;
+  ctx.fillStyle=C.solid; ctx.fillRect(0,0,W,12);
+  const kvals = [k/2, k, k*2];
+  const names = ['SERIES','SINGLE','PARALLEL'];
+  const subs  = ['k/2','k','2k'];
+  const cols  = [C.red, C.amber, C.teal];
+  const xs    = kvals.map(kk => F/kk);
+  const baseH = 42, room = H - 12 - baseH - 96;
+  const sc    = room / xs[0];
   for(let i=0;i<3;i++){
-    const cx=positions[i];
-    const x = F/kvals[i];
-    const h = Math.min(12 + x*1500, maxH);
+    const cx = W*(i*2+1)/6, h = baseH + xs[i]*sc;
     drawSpringCoil(ctx, cx, 12, 14, h, 8, cols[i], 2);
-    // block
-    ctx.fillStyle=C.ink; ctx.fillRect(cx-22,12+h,44,24);
-    ctx.fillStyle=cols[i]; ctx.font='bold 9px Georgia'; ctx.textAlign='center';
-    const lparts = labels[i].split('\n');
-    ctx.fillText(lparts[0], cx, 12+h+36+12);
-    ctx.fillStyle=C.ink2; ctx.font='9px Georgia';
-    ctx.fillText(lparts[1], cx, 12+h+50+12);
-    // extension annotation
-    ctx.fillStyle=cols[i]; ctx.font='9px Georgia';
-    ctx.fillText('x='+(x*100).toFixed(1)+'cm', cx, 12+h+65+12);
+    ctx.fillStyle=C.solid; ctx.fillRect(cx-21, 12+h, 42, 22);
+    ctx.fillStyle=cols[i]; ctx.font='bold 10px Georgia'; ctx.textAlign='center';
+    ctx.fillText(names[i], cx, 12+h+38);
+    ctx.fillStyle=C.ink2; ctx.font='10px Georgia';
+    ctx.fillText(subs[i]+' = '+kvals[i]+' N m\u207B\u00B9', cx, 12+h+51);
+    ctx.fillStyle=cols[i]; ctx.font='bold 10px Georgia';
+    ctx.fillText('x = '+(xs[i]*100).toFixed(1)+' cm', cx, 12+h+64);
   }
+  ctx.fillStyle=C.ink2; ctx.font='italic 10px Georgia'; ctx.textAlign='center';
+  ctx.fillText('extensions in the ratio 4 : 2 : 1, whatever k and F are set to', W/2, H-5);
 }
 
-// ═══════════════════════════════════════════════
-// SECTION 3 — UPTHRUST MECHANISM
-// ═══════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
+   SECTION 3 — UPTHRUST
+   ══════════════════════════════════════════════════════ */
 function updateUpthrust(){
   const h1 = +document.getElementById('h1Slider').value;
   const dh = +document.getElementById('dhSlider').value;
   const A  = +document.getElementById('aSlider').value;
   document.getElementById('h1Val').textContent = h1.toFixed(1)+' m';
   document.getElementById('dhVal').textContent = dh.toFixed(2)+' m';
-  document.getElementById('aVal').textContent  = A.toFixed(2)+' m²';
-
+  document.getElementById('aVal').textContent  = A.toFixed(2)+' m\u00B2';
   const rho=1000, g=10;
-  const pt  = h1*rho*g;
-  const pb  = (h1+dh)*rho*g;
-  const dp  = pb-pt;
-  const Fup = dp*A;
-
+  const pt = h1*rho*g, pb = (h1+dh)*rho*g, dp = pb-pt, Fup = dp*A;
   document.getElementById('ptopOut').textContent = pt.toFixed(0)+' Pa';
   document.getElementById('pbotOut').textContent = pb.toFixed(0)+' Pa';
   document.getElementById('dpOut').textContent   = dp.toFixed(0)+' Pa';
   document.getElementById('upOut').textContent   = Fup.toFixed(2)+' N';
   drawUpthrustCanvas(h1,dh,A,pt,pb,Fup);
 }
-
 function drawUpthrustCanvas(h1,dh,A,pt,pb,Fup){
-  const cv=document.getElementById('upthrustCanvas');
-  const ctx=cv.getContext('2d');
-  const W=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W,H);
-
-  // water background
-  ctx.fillStyle=C.waterLight;
-  ctx.fillRect(0,0,W,H);
-  ctx.fillStyle='rgba(58,144,208,0.12)';
-  ctx.fillRect(0,0,W,H);
-
-  // water surface
+  const cv = document.getElementById('upthrustCanvas'), ctx = ctxOf(cv);
+  const W = cv._w, H = cv._h;
+  ctx.fillStyle=C.waterLight; ctx.fillRect(0,0,W,H);
   ctx.strokeStyle=C.water; ctx.lineWidth=2;
-  ctx.beginPath(); ctx.moveTo(0,30); ctx.lineTo(W,30); ctx.stroke();
-  ctx.fillStyle=C.blue; ctx.font='10px Georgia';
-  ctx.fillText('Water surface', 8, 24);
+  ctx.beginPath(); ctx.moveTo(0,28); ctx.lineTo(W,28); ctx.stroke();
+  ctx.fillStyle=C.blue; ctx.font='10px Georgia'; ctx.textAlign='left';
+  ctx.fillText('Water surface', 8, 22);
 
-  // depth scale
-  const scale = (H-60)/(h1+dh+0.5);
-  const surfY = 30;
+  const surfY=28, scale=(H-66)/(h1+dh+0.4);
+  const bTop=surfY+h1*scale, bBot=surfY+(h1+dh)*scale;
+  const bW=110, bx=W*0.40-bW/2;
+  ctx.fillStyle=C.solid; ctx.fillRect(bx,bTop,bW,bBot-bTop);
+  ctx.fillStyle=C.solidInk; ctx.font='10px Georgia'; ctx.textAlign='center';
+  ctx.fillText('Object', bx+bW/2, (bTop+bBot)/2+4);
 
-  // block
-  const bTop  = surfY + h1*scale;
-  const bBot  = surfY + (h1+dh)*scale;
-  const bH    = bBot-bTop;
-  const bW    = Math.min(120, W/3);
-  const bx    = W/2 - bW/2;
-
-  ctx.fillStyle='rgba(28,35,45,0.85)';
-  ctx.fillRect(bx, bTop, bW, bH);
-  ctx.strokeStyle=C.ink; ctx.lineWidth=1.5;
-  ctx.strokeRect(bx, bTop, bW, bH);
-  ctx.fillStyle='#fff'; ctx.font='10px Georgia'; ctx.textAlign='center';
-  ctx.fillText('Object', W/2, (bTop+bBot)/2+4);
-
-  // pressure labels
-  ctx.fillStyle=C.red; ctx.textAlign='left'; ctx.font='11px Georgia';
-  ctx.fillText('P_top = '+pt.toFixed(0)+' Pa', bx+bW+12, bTop+4);
-  ctx.fillText('↓ F_down = P_top×A = '+(pt*parseFloat(document.getElementById('aSlider').value)).toFixed(1)+' N', bx+bW+12, bTop+18);
-
+  ctx.textAlign='left'; ctx.font='10.5px Georgia';
+  ctx.fillStyle=C.red;
+  ctx.fillText('P_top = '+pt.toFixed(0)+' Pa', bx+bW+10, bTop-3);
+  ctx.fillText('\u2193 down = '+(pt*A).toFixed(1)+' N', bx+bW+10, bTop+11);
   ctx.fillStyle=C.teal;
-  ctx.fillText('P_bot = '+pb.toFixed(0)+' Pa', bx+bW+12, bBot-14);
-  ctx.fillText('↑ F_up = P_bot×A = '+(pb*parseFloat(document.getElementById('aSlider').value)).toFixed(1)+' N', bx+bW+12, bBot);
+  ctx.fillText('P_bot = '+pb.toFixed(0)+' Pa', bx+bW+10, bBot-11);
+  ctx.fillText('\u2191 up = '+(pb*A).toFixed(1)+' N', bx+bW+10, bBot+3);
 
-  // net arrow
-  const arrowH = Math.min(Fup*0.8, 60);
-  drawArrow(ctx, W/2-bW/2-22, bBot, W/2-bW/2-22, bBot-arrowH, C.teal, 3);
-  ctx.fillStyle=C.teal; ctx.font='bold 10px Georgia'; ctx.textAlign='right';
-  ctx.fillText('Net upthrust: '+Fup.toFixed(2)+'N', W/2-bW/2-28, bBot-arrowH/2);
+  const arrowH = Math.min(18 + dh*A*60, 54);
+  drawArrow(ctx, bx-34, bBot, bx-34, bBot-arrowH, C.teal, 3);
+  ctx.fillStyle=C.teal; ctx.font='bold 10px Georgia'; ctx.textAlign='center';
+  ctx.fillText('upthrust', bx-34, bBot+13);
+  ctx.fillText(Fup.toFixed(2)+' N', bx-34, bBot+25);
 
-  // depth annotations
   ctx.strokeStyle=C.amber; ctx.lineWidth=1; ctx.setLineDash([3,3]);
-  ctx.beginPath(); ctx.moveTo(bx-8,surfY); ctx.lineTo(bx-8, bTop); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(bx-8,surfY); ctx.lineTo(bx-8,bTop);
+  ctx.moveTo(bx-8,bTop); ctx.lineTo(bx-8,bBot); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle=C.amber; ctx.textAlign='right'; ctx.font='10px Georgia';
-  ctx.fillText('h₁='+h1.toFixed(1)+'m', bx-12, (surfY+bTop)/2+4);
-
-  ctx.setLineDash([3,3]); ctx.strokeStyle=C.amber;
-  ctx.beginPath(); ctx.moveTo(bx-8,bTop); ctx.lineTo(bx-8, bBot); ctx.stroke();
-  ctx.setLineDash([]);
-  ctx.fillText('Δh='+dh.toFixed(2)+'m', bx-12, (bTop+bBot)/2+4);
+  ctx.fillText('h\u2081='+h1.toFixed(1)+'m', bx-12, (surfY+bTop)/2+4);
+  ctx.fillText('\u0394h='+dh.toFixed(2)+'m', bx-12, (bTop+bBot)/2+4);
 }
 
-// ── ARCHIMEDES CALCULATOR ─────────────────────
 function updateArch(){
-  const V_cm3  = +document.getElementById('vSlider').value;
-  const rhoObj = +document.getElementById('rhoObjSlider').value;
-  const rhoFl  = +document.getElementById('rhoFlSlider').value;
-  document.getElementById('vVal').textContent      = V_cm3+' cm³';
-  document.getElementById('rhoObjVal').textContent = rhoObj+' kg m⁻³';
-  document.getElementById('rhoFlVal').textContent  = rhoFl+' kg m⁻³';
-
-  const V   = V_cm3 * 1e-6;
-  const W   = rhoObj * V * 10;
-  const Fup = rhoFl  * V * 10;
-  const net = W - Fup;
-  const verdict = net > 0.001 ? '↓ SINKS' : net < -0.001 ? '↑ RISES' : '≈ NEUTRAL';
-
-  document.getElementById('weightOut').textContent  = W.toFixed(3)+' N';
+  const V_cm3 = +document.getElementById('vSlider').value;
+  const rhoObj= +document.getElementById('rhoObjSlider').value;
+  const rhoFl = +document.getElementById('rhoFlSlider').value;
+  document.getElementById('vVal').textContent      = V_cm3+' cm\u00B3';
+  document.getElementById('rhoObjVal').textContent = rhoObj+' kg m\u207B\u00B3';
+  document.getElementById('rhoFlVal').textContent  = rhoFl+' kg m\u207B\u00B3';
+  const V = V_cm3*1e-6, Wt = rhoObj*V*10, Fup = rhoFl*V*10, net = Wt-Fup;
+  document.getElementById('weightOut').textContent  = Wt.toFixed(3)+' N';
   document.getElementById('upOut2').textContent     = Fup.toFixed(3)+' N';
   document.getElementById('netOut').textContent     = (net>=0?'+':'')+net.toFixed(3)+' N';
-  document.getElementById('verdictOut').textContent = verdict;
-  drawArchCanvas(V_cm3, rhoObj, rhoFl, W, Fup, net);
+  document.getElementById('verdictOut').textContent = net>0.001?'\u2193 SINKS':net<-0.001?'\u2191 RISES':'\u2248 NEUTRAL';
+  drawArchCanvas(V_cm3, rhoObj, rhoFl, Wt, Fup, net);
 }
-
-function drawArchCanvas(V_cm3, rhoObj, rhoFl, W, Fup, net){
-  const cv=document.getElementById('archCanvas');
-  const ctx=cv.getContext('2d');
-  const W_=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W_,H);
-
-  // water tank
-  ctx.fillStyle=C.waterLight;
-  ctx.fillRect(0,0,W_,H);
+function drawArchCanvas(V_cm3, rhoObj, rhoFl, Wt, Fup, net){
+  const cv = document.getElementById('archCanvas'), ctx = ctxOf(cv);
+  const W = cv._w, H = cv._h;
+  ctx.fillStyle=C.waterLight; ctx.fillRect(0,0,W,H);
   ctx.strokeStyle=C.water; ctx.lineWidth=1.5;
-  ctx.beginPath(); ctx.moveTo(0,40); ctx.lineTo(W_,40); ctx.stroke();
-  ctx.fillStyle=C.blue; ctx.font='10px Georgia';
-  ctx.fillText('Fluid (ρ='+rhoFl+' kg m⁻³)', 8,32);
+  ctx.beginPath(); ctx.moveTo(0,36); ctx.lineTo(W,36); ctx.stroke();
+  ctx.fillStyle=C.blue; ctx.font='10px Georgia'; ctx.textAlign='left';
+  ctx.fillText('Fluid  \u03C1 = '+rhoFl+' kg m\u207B\u00B3', 8, 28);
 
-  const sz = Math.min(80, Math.max(24, Math.cbrt(V_cm3)*3.5));
-  const cx=W_/2, cy=H/2+20;
+  const sz = Math.min(76, Math.max(26, Math.cbrt(V_cm3)*3.4));
+  const cx = W/2, cy = H/2+16;
+  ctx.fillStyle=C.solid; ctx.fillRect(cx-sz/2, cy-sz/2, sz, sz);
+  ctx.fillStyle=C.solidInk; ctx.font='9px Georgia'; ctx.textAlign='center';
+  ctx.fillText('\u03C1='+rhoObj, cx, cy+3);
 
-  // block
-  ctx.fillStyle='rgba(28,35,45,0.80)';
-  ctx.fillRect(cx-sz/2, cy-sz/2, sz, sz);
-  ctx.fillStyle='#fff'; ctx.font='9px Georgia'; ctx.textAlign='center';
-  ctx.fillText('ρ='+rhoObj, cx, cy+4);
-
-  // arrows
-  const maxLen=80;
-  const wLen = Math.min(W*4, maxLen);
-  const uLen = Math.min(Fup*4, maxLen);
-
-  drawArrow(ctx, cx+sz/2+20, cy, cx+sz/2+20, cy+wLen, C.red, 2.5);
+  const big = Math.max(Wt, Fup, 1e-6), sc = 72/big;
+  drawArrow(ctx, cx+sz/2+22, cy, cx+sz/2+22, cy+Wt*sc, C.red, 2.5);
   ctx.fillStyle=C.red; ctx.font='10px Georgia'; ctx.textAlign='left';
-  ctx.fillText('W='+W.toFixed(2)+'N', cx+sz/2+26, cy+wLen/2+4);
-
-  drawArrow(ctx, cx-sz/2-20, cy, cx-sz/2-20, cy-uLen, C.teal, 2.5);
+  ctx.fillText('W = '+Wt.toFixed(2)+' N', cx+sz/2+28, cy+Wt*sc/2+4);
+  drawArrow(ctx, cx-sz/2-22, cy, cx-sz/2-22, cy-Fup*sc, C.teal, 2.5);
   ctx.fillStyle=C.teal; ctx.textAlign='right';
-  ctx.fillText('F_up='+Fup.toFixed(2)+'N', cx-sz/2-26, cy-uLen/2+4);
+  ctx.fillText('F_up = '+Fup.toFixed(2)+' N', cx-sz/2-28, cy-Fup*sc/2+4);
 
-  // verdict
-  const vc = net>0.001 ? C.red : net<-0.001 ? C.teal : C.amber;
-  ctx.fillStyle=vc; ctx.font='bold 13px Georgia'; ctx.textAlign='center';
-  ctx.fillText(net>0.001?'↓ SINKS': net<-0.001?'↑ RISES':'≈ NEUTRAL', cx, H-10);
+  ctx.fillStyle = net>0.001?C.red:net<-0.001?C.teal:C.amber;
+  ctx.font='bold 13px Georgia'; ctx.textAlign='center';
+  ctx.fillText(net>0.001?'\u2193 SINKS':net<-0.001?'\u2191 RISES':'\u2248 NEUTRAL', cx, H-10);
+  ctx.fillStyle=C.ink2; ctx.font='italic 9px Georgia';
+  ctx.fillText('arrows to the same scale', cx, 18);
 }
 
-// ═══════════════════════════════════════════════
-// SECTION 4 — FLOATING
-// ═══════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
+   SECTION 4 — FLOATING
+   ══════════════════════════════════════════════════════ */
 function updateFloat(){
   const rhoObj = +document.getElementById('floatRhoObj').value;
   const rhoFl  = +document.getElementById('floatRhoFl').value;
   document.getElementById('floatRhoObjVal').textContent = rhoObj;
   document.getElementById('floatRhoFlVal').textContent  = rhoFl;
-
-  const frac = rhoObj / rhoFl;
-  const floats = frac <= 1;
-  document.getElementById('subFrac').textContent    = floats ? (frac*100).toFixed(1)+'%' : '100% (SINKS)';
-  document.getElementById('aboveFrac').textContent  = floats ? ((1-frac)*100).toFixed(1)+'%' : '0%';
-  document.getElementById('floatVerdict').textContent = floats ? 'FLOATS' : 'SINKS';
+  const frac = rhoObj/rhoFl, floats = frac <= 1;
+  document.getElementById('subFrac').textContent     = floats ? (frac*100).toFixed(1)+'%' : '100% (SINKS)';
+  document.getElementById('aboveFrac').textContent   = floats ? ((1-frac)*100).toFixed(1)+'%' : '0%';
+  document.getElementById('floatVerdict').textContent= floats ? 'FLOATS' : 'SINKS';
   drawFloatCanvas(rhoObj, rhoFl, frac, floats);
 }
-
 function drawFloatCanvas(rhoObj, rhoFl, frac, floats){
-  const cv=document.getElementById('floatCanvas');
-  const ctx=cv.getContext('2d');
-  const W=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W,H);
-
-  // water
-  const wTop=60;
-  ctx.fillStyle=C.waterLight;
-  ctx.fillRect(0,wTop,W,H-wTop);
+  const cv = document.getElementById('floatCanvas'), ctx = ctxOf(cv);
+  const W = cv._w, H = cv._h, wTop = 62;
+  ctx.fillStyle=C.waterLight; ctx.fillRect(0,wTop,W,H-wTop);
   ctx.strokeStyle=C.water; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(0,wTop); ctx.lineTo(W,wTop); ctx.stroke();
   ctx.fillStyle=C.blue; ctx.font='11px Georgia'; ctx.textAlign='left';
-  ctx.fillText('Fluid  ρ = '+rhoFl+' kg m⁻³', 10, wTop-6);
+  ctx.fillText('Fluid  \u03C1 = '+rhoFl+' kg m\u207B\u00B3', 10, wTop-8);
 
-  const blkH=80, blkW=100;
-  const bx=(W-blkW)/2;
-
+  const blkH=82, blkW=100, bx=(W-blkW)/2;
   if(floats){
-    const subH = frac * blkH;
-    const abvH = blkH - subH;
-    const topY = wTop - abvH;
-    ctx.fillStyle='rgba(28,35,45,0.85)';
-    ctx.fillRect(bx, topY, blkW, blkH);
-    // water line visual
-    ctx.fillStyle=C.waterLight;
-    ctx.fillRect(bx+1, wTop, blkW-2, subH);
-    ctx.strokeStyle=C.ink; ctx.lineWidth=1.5;
-    ctx.strokeRect(bx, topY, blkW, blkH);
-    // labels
-    ctx.fillStyle=C.paper; ctx.font='10px Georgia'; ctx.textAlign='center';
-    ctx.fillText('ρ='+rhoObj, bx+blkW/2, topY+blkH/2+4);
-    // bracket for submerged fraction
+    const subH = frac*blkH, topY = wTop - (blkH-subH);
+    ctx.fillStyle=C.solid; ctx.fillRect(bx, topY, blkW, blkH);
+    ctx.fillStyle=C.waterLight; ctx.fillRect(bx+1, wTop, blkW-2, subH);
+    ctx.strokeStyle=C.water; ctx.lineWidth=1.5; ctx.strokeRect(bx, topY, blkW, blkH);
+    ctx.fillStyle=C.solidInk; ctx.font='10px Georgia'; ctx.textAlign='center';
+    ctx.fillText('\u03C1='+rhoObj, bx+blkW/2, topY+blkH/2+4);
     ctx.strokeStyle=C.teal; ctx.lineWidth=1.5; ctx.setLineDash([3,3]);
     ctx.beginPath(); ctx.moveTo(bx+blkW+8,wTop); ctx.lineTo(bx+blkW+8,wTop+subH); ctx.stroke();
     ctx.setLineDash([]);
     ctx.fillStyle=C.teal; ctx.textAlign='left'; ctx.font='10px Georgia';
     ctx.fillText((frac*100).toFixed(0)+'% submerged', bx+blkW+14, wTop+subH/2+4);
   } else {
-    // sinks to bottom
-    const topY = H - blkH - 10;
-    ctx.fillStyle='rgba(28,35,45,0.85)';
-    ctx.fillRect(bx, topY, blkW, blkH);
-    ctx.strokeStyle=C.red; ctx.lineWidth=2;
-    ctx.strokeRect(bx, topY, blkW, blkH);
-    ctx.fillStyle=C.paper; ctx.font='10px Georgia'; ctx.textAlign='center';
-    ctx.fillText('ρ='+rhoObj, bx+blkW/2, topY+blkH/2);
+    const topY = H-blkH-10;
+    ctx.fillStyle=C.solid; ctx.fillRect(bx, topY, blkW, blkH);
+    ctx.strokeStyle=C.red; ctx.lineWidth=2; ctx.strokeRect(bx, topY, blkW, blkH);
+    ctx.fillStyle=C.solidInk; ctx.font='10px Georgia'; ctx.textAlign='center';
+    ctx.fillText('\u03C1='+rhoObj, bx+blkW/2, topY+blkH/2-2);
     ctx.fillText('SINKS', bx+blkW/2, topY+blkH/2+14);
-    drawArrow(ctx, bx+blkW/2, topY-10, bx+blkW/2, topY-50, C.red, 2);
+    drawArrow(ctx, bx+blkW/2, topY-12, bx+blkW/2, topY-48, C.red, 2);
     ctx.fillStyle=C.red; ctx.font='10px Georgia';
-    ctx.fillText('Net downward force', bx+blkW/2, topY-54);
+    ctx.fillText('net downward force', bx+blkW/2, topY-54);
   }
 }
 
-// ═══════════════════════════════════════════════
-// SECTION 5 — SHM ANIMATION
-// ═══════════════════════════════════════════════
-let shmAnim=null, shmT=0;
-let shmOmega=12, shmA=0.04, shmM=0.5, shmK=80;
+/* ══════════════════════════════════════════════════════
+   SECTION 5 — SHM
+   Phase is accumulated rather than taken from the clock,
+   so changing m or k no longer makes the motion jump.
+   ══════════════════════════════════════════════════════ */
+let shmAnim=null, shmPhase=0, shmLast=null;
+let shmOmega=12.6, shmA=0.04, shmM=0.5, shmK=80;
 
 function updateSHMparams(){
   shmM = +document.getElementById('massSlider').value;
   shmK = +document.getElementById('kSHM').value;
-  shmA = +document.getElementById('ampSlider').value / 100;
+  shmA = +document.getElementById('ampSlider').value/100;
   document.getElementById('massVal').textContent = shmM.toFixed(2)+' kg';
-  document.getElementById('kSHMVal').textContent = shmK+' N m⁻¹';
+  document.getElementById('kSHMVal').textContent = shmK+' N m\u207B\u00B9';
   document.getElementById('ampVal').textContent  = (shmA*100).toFixed(1)+' cm';
   shmOmega = Math.sqrt(shmK/shmM);
   const T = 2*Math.PI/shmOmega;
-  const f = 1/T;
-  document.getElementById('omegaOut').textContent = shmOmega.toFixed(2)+' rad s⁻¹';
+  document.getElementById('omegaOut').textContent  = shmOmega.toFixed(2)+' rad s\u207B\u00B9';
   document.getElementById('periodOut').textContent = T.toFixed(3)+' s';
-  document.getElementById('freqOut').textContent   = f.toFixed(2)+' Hz';
-  document.getElementById('vmaxOut').textContent   = (shmOmega*shmA).toFixed(3)+' m s⁻¹';
-  document.getElementById('amaxOut').textContent   = (shmOmega*shmOmega*shmA).toFixed(2)+' m s⁻²';
+  document.getElementById('freqOut').textContent   = (1/T).toFixed(2)+' Hz';
+  document.getElementById('vmaxOut').textContent   = (shmOmega*shmA).toFixed(3)+' m s\u207B\u00B9';
+  document.getElementById('amaxOut').textContent   = (shmOmega*shmOmega*shmA).toFixed(2)+' m s\u207B\u00B2';
 }
 
 function shmLoop(ts){
-  shmT = ts * 0.001;
-  const cv=document.getElementById('shmCanvas');
-  const ctx=cv.getContext('2d');
-  const W=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W,H);
+  if(shmLast === null) shmLast = ts;
+  const dt = Math.min((ts - shmLast)/1000, 0.05);
+  shmLast = ts;
+  shmPhase = (shmPhase + shmOmega*dt) % (2*Math.PI);
 
-  const x = shmA * Math.cos(shmOmega * shmT);
-  const v = -shmA * shmOmega * Math.sin(shmOmega * shmT);
-  const a = -shmOmega*shmOmega * x;
+  const cv = document.getElementById('shmCanvas'), ctx = ctxOf(cv);
+  const W = cv._w, H = cv._h;
+  const x = shmA*Math.cos(shmPhase);
+  const v = -shmA*shmOmega*Math.sin(shmPhase);
+  const a = -shmOmega*shmOmega*x;
 
-  // ceiling
-  ctx.fillStyle=C.ink; ctx.fillRect(40,0,W-80,12);
+  ctx.fillStyle=C.solid; ctx.fillRect(40,0,W-80,12);
+  const PX = 600, eqPx = 76, springPx = eqPx + x*PX;
+  drawSpringCoil(ctx, 150, 12, 14, Math.max(24, springPx), 9, C.amber, 2);
 
-  // spring
-  const eq=100, px = W/2 + x*800;
-  const sprLen = Math.abs(px - 40) * 0.8;
-  // horizontal spring on left side
-  // Actually draw vertical spring:
-  const equilY=eq, massY=equilY + x*600;
-  const springPx = Math.max(30, 80 + x*600);
-  drawSpringCoil(ctx, W/3, 12, 14, springPx, 9, C.spring, 2);
+  ctx.fillStyle=C.solid; ctx.fillRect(150-24, 12+springPx, 48, 34);
+  ctx.fillStyle=C.solidInk; ctx.font='10px Georgia'; ctx.textAlign='center';
+  ctx.fillText(shmM.toFixed(1)+' kg', 150, 12+springPx+21);
 
-  // mass
-  ctx.fillStyle=C.ink;
-  ctx.fillRect(W/3-24, 12+springPx, 48, 36);
-  ctx.fillStyle=C.paper; ctx.font='10px Georgia'; ctx.textAlign='center';
-  ctx.fillText('m='+shmM+'kg', W/3, 12+springPx+22);
-
-  // equilibrium line
-  const eqY = 12+80;
+  const eqY = 12+eqPx;
   ctx.strokeStyle=C.amber; ctx.lineWidth=1; ctx.setLineDash([4,4]);
-  ctx.beginPath(); ctx.moveTo(W/3+40, eqY); ctx.lineTo(W/3+100, eqY); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(100, eqY); ctx.lineTo(240, eqY); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle=C.amber; ctx.font='9px Georgia'; ctx.textAlign='left';
-  ctx.fillText('equilibrium', W/3+44, eqY-2);
+  ctx.fillText('equilibrium', 196, eqY-3);
 
-  // live readouts on canvas
-  const rx=W*0.58, ry=30;
-  ctx.fillStyle=C.cream;
-  ctx.fillRect(rx,10,W-rx-10,H-20);
+  ctx.strokeStyle=C.rule; ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(108, 12+eqPx-shmA*PX); ctx.lineTo(128, 12+eqPx-shmA*PX);
+  ctx.moveTo(108, 12+eqPx+shmA*PX); ctx.lineTo(128, 12+eqPx+shmA*PX);
+  ctx.moveTo(118, 12+eqPx-shmA*PX); ctx.lineTo(118, 12+eqPx+shmA*PX);
+  ctx.stroke();
+  ctx.fillStyle=C.ink2; ctx.textAlign='right'; ctx.font='9px Georgia';
+  ctx.fillText('2A', 104, eqY+3);
+
+  if(Math.abs(v) > 0.002) drawArrow(ctx, 196, 12+springPx+17, 196, 12+springPx+17 + v*140, C.teal, 2);
+
+  const rx = W*0.46;
+  ctx.fillStyle=C.paper; ctx.fillRect(rx,10,W-rx-10,H-20);
   ctx.strokeStyle=C.rule; ctx.lineWidth=1; ctx.strokeRect(rx,10,W-rx-10,H-20);
-
-  function readLine(label, val, col, row){
-    ctx.fillStyle=col; ctx.font='bold 10px Courier New'; ctx.textAlign='left';
-    ctx.fillText(label+' = '+val, rx+10, ry+row*22);
-  }
-  readLine('x', (x*100).toFixed(2)+' cm', C.blue, 0);
-  readLine('v', (v*100).toFixed(2)+' cm/s', C.teal, 1);
-  readLine('a', (a).toFixed(2)+' m/s²', C.red, 2);
-  readLine('KE', (0.5*shmM*v*v).toFixed(4)+' J', C.green, 3);
-  readLine('PE', (0.5*shmK*x*x).toFixed(4)+' J', C.amber, 4);
-
-  // velocity arrow on mass
-  const vy = 12+springPx+18;
-  const vScale = 150;
-  if(Math.abs(v)>0.001){
-    drawArrow(ctx, W/3+30, vy, W/3+30, vy + v*vScale, C.teal, 2);
-  }
+  const rows=[['x',(x*100).toFixed(2)+' cm',C.blue],
+              ['v',(v*100).toFixed(1)+' cm/s',C.teal],
+              ['a',a.toFixed(2)+' m/s\u00B2',C.red],
+              ['KE',(0.5*shmM*v*v).toFixed(4)+' J',C.green],
+              ['PE',(0.5*shmK*x*x).toFixed(4)+' J',C.amber],
+              ['KE+PE',(0.5*shmM*v*v+0.5*shmK*x*x).toFixed(4)+' J',C.ink2]];
+  ctx.textAlign='left'; ctx.font='bold 11px Courier New';
+  rows.forEach((r,i)=>{ ctx.fillStyle=r[2]; ctx.fillText(r[0]+' = '+r[1], rx+12, 30+i*24); });
 
   shmAnim = requestAnimationFrame(shmLoop);
 }
+function startSHMAnim(){ if(shmAnim) cancelAnimationFrame(shmAnim); shmLast=null; shmAnim=requestAnimationFrame(shmLoop); }
 
-function startSHMAnim(){
-  if(shmAnim) cancelAnimationFrame(shmAnim);
-  shmAnim = requestAnimationFrame(shmLoop);
+/* the three curves are fixed and a marker sweeps across them, so the phase
+   relationship is what moves; previously the waves scrolled AND a separate
+   line swept, which were two incompatible animations of the same thing */
+let graphPhase=0, graphAnim=null, graphLast=null;
+function graphLoop(ts){
+  if(graphLast===null) graphLast=ts;
+  graphPhase = (graphPhase + (ts-graphLast)/1000*1.6) % (2*Math.PI);
+  graphLast = ts;
+  drawGraphs();
+  graphAnim = requestAnimationFrame(graphLoop);
 }
-
-// ── GRAPHS (x,v,a vs t) ──────────────────────
-let graphAnim=null, graphRunning=false;
-
-function startGraphLoop(){
-  if(graphRunning) return;
-  graphRunning=true;
-  let t=0;
-  function loop(){
-    drawGraphs(t);
-    t += 0.025;
-    graphAnim = requestAnimationFrame(loop);
-  }
-  loop();
-}
-
-function drawGraphs(t){
-  const cv=document.getElementById('graphsCanvas');
-  const ctx=cv.getContext('2d');
-  const W=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W,H);
-
-  const rows=[0,1,2];
-  const cols=[C.blue, C.teal, C.red];
-  const labels=['x (displacement)','v (velocity)','a (acceleration)'];
-  const rowH = H/3;
-
-  rows.forEach((r, ri)=>{
-    const oy = r*rowH + rowH*0.5;
-    const amp = rowH*0.4;
-    // axis
+function drawGraphs(){
+  const cv = document.getElementById('graphsCanvas'); if(!cv) return;
+  const ctx = ctxOf(cv), W = cv._w, H = cv._h;
+  const cols=[C.blue,C.teal,C.red];
+  const labels=['x = A cos \u03C9t','v = \u2212A\u03C9 sin \u03C9t','a = \u2212A\u03C9\u00B2 cos \u03C9t'];
+  const notes=['','90\u00B0 ahead of x','anti-phase with x'];
+  const L=62, R=W-16, rowH=H/3;
+  const fns=[t=>-Math.cos(t), t=>Math.sin(t), t=>Math.cos(t)];
+  for(let r=0;r<3;r++){
+    const oy=r*rowH+rowH*0.52, amp=rowH*0.33;
     ctx.strokeStyle=C.rule; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(50,oy); ctx.lineTo(W-10,oy); ctx.stroke();
-
-    // label
-    ctx.fillStyle=cols[ri]; ctx.font='9px Georgia'; ctx.textAlign='left';
-    ctx.fillText(labels[ri], 52, r*rowH+14);
-
-    // wave
-    ctx.beginPath();
-    ctx.strokeStyle=cols[ri]; ctx.lineWidth=2;
-    for(let i=0;i<W-60;i++){
-      const tt = (i/(W-60))*4*Math.PI + t;
-      let y;
-      if(ri===0) y = -Math.cos(tt)*amp;
-      if(ri===1) y = Math.sin(tt)*amp;
-      if(ri===2) y = Math.cos(tt)*amp;
-      if(i===0) ctx.moveTo(50+i, oy+y);
-      else      ctx.lineTo(50+i, oy+y);
+    ctx.beginPath(); ctx.moveTo(L,oy); ctx.lineTo(R,oy); ctx.stroke();
+    ctx.fillStyle=cols[r]; ctx.font='10px Georgia'; ctx.textAlign='left';
+    ctx.fillText(labels[r], L+2, r*rowH+14);
+    if(notes[r]){ ctx.fillStyle=C.ink2; ctx.font='italic 9px Georgia'; ctx.textAlign='right'; ctx.fillText(notes[r], R, r*rowH+14); }
+    ctx.beginPath(); ctx.strokeStyle=cols[r]; ctx.lineWidth=2;
+    for(let i=0;i<=R-L;i++){
+      const t=(i/(R-L))*4*Math.PI, y=oy+fns[r](t)*amp;
+      i===0?ctx.moveTo(L+i,y):ctx.lineTo(L+i,y);
     }
     ctx.stroke();
-  });
-
-  // current time line
-  const tx = 50 + (t % (4*Math.PI)) / (4*Math.PI) * (W-60);
-  if(tx < W-10){
-    ctx.strokeStyle=C.amber; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
-    ctx.beginPath(); ctx.moveTo(tx,0); ctx.lineTo(tx,H); ctx.stroke();
-    ctx.setLineDash([]);
+    const mx = L + (graphPhase/(4*Math.PI))*(R-L);
+    const my = oy + fns[r](graphPhase)*amp;
+    ctx.beginPath(); ctx.arc(mx,my,4.5,0,Math.PI*2); ctx.fillStyle=cols[r]; ctx.fill();
+    ctx.strokeStyle=C.paper; ctx.lineWidth=1.5; ctx.stroke();
   }
+  const mx = L + (graphPhase/(4*Math.PI))*(R-L);
+  ctx.strokeStyle=C.amber; ctx.lineWidth=1.5; ctx.setLineDash([4,3]);
+  ctx.beginPath(); ctx.moveTo(mx,4); ctx.lineTo(mx,H-4); ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle=C.amber; ctx.font='italic 9px Georgia'; ctx.textAlign='center';
+  ctx.fillText('now', mx, H-2);
 }
+function startGraphLoop(){ if(graphAnim) cancelAnimationFrame(graphAnim); graphLast=null; graphAnim=requestAnimationFrame(graphLoop); }
 
-// ── PHASE GRAPHS ─────────────────────────────
 function drawPhaseGraphs(){
-  const cvs=['phaseXT','phaseVT','phaseAT','phaseVX'];
-  const W=280, H=140, A=0.06, om=10;
-
-  function setup(id){
-    const cv=document.getElementById(id);
-    const ctx=cv.getContext('2d');
-    ctx.clearRect(0,0,W,H);
-    return ctx;
+  const specs=[
+    ['phaseXT', C.blue,  t=>-Math.cos(t), 'x = A cos \u03C9t', ''],
+    ['phaseVT', C.teal,  t=> Math.sin(t), 'v = \u2212A\u03C9 sin \u03C9t', '90\u00B0 ahead of x'],
+    ['phaseAT', C.red,   t=> Math.cos(t), 'a = \u2212A\u03C9\u00B2 cos \u03C9t', '180\u00B0 (anti-phase) with x']
+  ];
+  specs.forEach(([id,col,fn,lab,note])=>{
+    const cv=document.getElementById(id); if(!cv) return;
+    const ctx=ctxOf(cv), W=cv._w, H=cv._h, oy=H/2+4;
+    ctx.strokeStyle=C.rule; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(20,oy); ctx.lineTo(W-10,oy); ctx.stroke();
+    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=2;
+    for(let i=0;i<W-30;i++){
+      const t=i/(W-30)*2*Math.PI, y=oy+fn(t)*(H/2-22);
+      i===0?ctx.moveTo(20+i,y):ctx.lineTo(20+i,y);
+    }
+    ctx.stroke();
+    ctx.fillStyle=col; ctx.font='9px Georgia'; ctx.textAlign='center';
+    ctx.fillText(lab, W/2, 11);
+    if(note){ ctx.fillStyle=C.ink2; ctx.font='italic 8px Georgia'; ctx.fillText(note, W/2, H-3); }
+  });
+  const cv=document.getElementById('phaseVX'); if(!cv) return;
+  const ctx=ctxOf(cv), W=cv._w, H=cv._h, cx=W/2, cy=H/2+4;
+  ctx.strokeStyle=C.rule; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(20,cy); ctx.lineTo(W-10,cy); ctx.moveTo(cx,14); ctx.lineTo(cx,H-12); ctx.stroke();
+  ctx.beginPath(); ctx.strokeStyle=C.amber; ctx.lineWidth=2;
+  for(let i=0;i<=360;i++){
+    const t=i*Math.PI/180, px=cx+(cx-26)*Math.cos(t), py=cy-(cy-22)*Math.sin(t);
+    i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
   }
-
-  // x vs t
-  (function(){
-    const ctx=setup('phaseXT');
-    const oy=H/2;
-    ctx.strokeStyle=C.rule; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(20,oy); ctx.lineTo(W-10,oy); ctx.stroke();
-    ctx.strokeStyle=C.blue; ctx.lineWidth=2; ctx.beginPath();
-    for(let i=0;i<W-30;i++){
-      const t=i/(W-30)*2*Math.PI;
-      const y=oy - A/0.06*(H/2-16)*Math.cos(t);
-      i===0 ? ctx.moveTo(20+i,y) : ctx.lineTo(20+i,y);
-    }
-    ctx.stroke();
-    ctx.fillStyle=C.blue; ctx.font='9px Georgia'; ctx.textAlign='center';
-    ctx.fillText('x = A cos(ωt)', W/2, 12);
-  })();
-
-  // v vs t
-  (function(){
-    const ctx=setup('phaseVT');
-    const oy=H/2;
-    ctx.strokeStyle=C.rule; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(20,oy); ctx.lineTo(W-10,oy); ctx.stroke();
-    ctx.strokeStyle=C.teal; ctx.lineWidth=2; ctx.beginPath();
-    for(let i=0;i<W-30;i++){
-      const t=i/(W-30)*2*Math.PI;
-      const y=oy + (H/2-16)*Math.sin(t);
-      i===0 ? ctx.moveTo(20+i,y) : ctx.lineTo(20+i,y);
-    }
-    ctx.stroke();
-    ctx.fillStyle=C.teal; ctx.font='9px Georgia'; ctx.textAlign='center';
-    ctx.fillText('v = −Aω sin(ωt)', W/2, 12);
-    ctx.fillStyle=C.ink2; ctx.font='8px Georgia';
-    ctx.fillText('90° ahead of x', W/2, H-4);
-  })();
-
-  // a vs t
-  (function(){
-    const ctx=setup('phaseAT');
-    const oy=H/2;
-    ctx.strokeStyle=C.rule; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(20,oy); ctx.lineTo(W-10,oy); ctx.stroke();
-    ctx.strokeStyle=C.red; ctx.lineWidth=2; ctx.beginPath();
-    for(let i=0;i<W-30;i++){
-      const t=i/(W-30)*2*Math.PI;
-      const y=oy + (H/2-16)*Math.cos(t);
-      i===0 ? ctx.moveTo(20+i,y) : ctx.lineTo(20+i,y);
-    }
-    ctx.stroke();
-    ctx.fillStyle=C.red; ctx.font='9px Georgia'; ctx.textAlign='center';
-    ctx.fillText('a = −Aω² cos(ωt)', W/2, 12);
-    ctx.fillStyle=C.ink2; ctx.font='8px Georgia';
-    ctx.fillText('180° (anti-phase) with x', W/2, H-4);
-  })();
-
-  // v vs x (phase portrait — ellipse)
-  (function(){
-    const ctx=setup('phaseVX');
-    const cx=W/2, cy=H/2;
-    ctx.strokeStyle=C.rule; ctx.lineWidth=1;
-    ctx.beginPath(); ctx.moveTo(20,cy); ctx.lineTo(W-10,cy); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(cx,10); ctx.lineTo(cx,H-10); ctx.stroke();
-    ctx.strokeStyle=C.amber; ctx.lineWidth=2; ctx.beginPath();
-    for(let i=0;i<=360;i++){
-      const t=i*Math.PI/180;
-      const x=cx+(cx-24)*Math.cos(t);
-      const y=cy+(cy-18)*Math.sin(t);
-      i===0 ? ctx.moveTo(x,y) : ctx.lineTo(x,y);
-    }
-    ctx.stroke();
-    ctx.fillStyle=C.amber; ctx.font='9px Georgia'; ctx.textAlign='center';
-    ctx.fillText('v vs x → ellipse', W/2, 12);
-    ctx.fillStyle=C.ink2; ctx.font='8px Georgia';
-    ctx.fillText('v=0 at x=±A  |  v=max at x=0', W/2, H-4);
-  })();
+  ctx.stroke();
+  ctx.fillStyle=C.amber; ctx.font='9px Georgia'; ctx.textAlign='center';
+  ctx.fillText('v against x \u2192 a closed loop', W/2, 11);
+  ctx.fillStyle=C.ink2; ctx.font='italic 8px Georgia';
+  ctx.fillText('v = 0 at x = \u00B1A   |   |v| greatest at x = 0', W/2, H-3);
 }
 
-// ═══════════════════════════════════════════════
-// SECTION 6 — ENERGY
-// ═══════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
+   SECTION 6 — ENERGY
+   ══════════════════════════════════════════════════════ */
 function updateEnergy(){
   const k = +document.getElementById('kEnergy').value;
-  const A = +document.getElementById('aEnergy').value / 100;
+  const A = +document.getElementById('aEnergy').value/100;
   document.getElementById('kEnergyVal').textContent = k;
   document.getElementById('aEnergyVal').textContent = (A*100).toFixed(1)+' cm';
-  const Etotal = 0.5*k*A*A;
-  const xCross = A/Math.sqrt(2);
-  document.getElementById('eTotalOut').textContent  = Etotal.toFixed(4)+' J';
-  document.getElementById('xCrossOut').textContent  = (xCross*100).toFixed(2)+' cm';
-  drawEnergyCanvas(k, A, Etotal, xCross);
+  const Et = 0.5*k*A*A, xc = A/Math.SQRT2;
+  document.getElementById('eTotalOut').textContent = Et.toFixed(4)+' J';
+  document.getElementById('xCrossOut').textContent = (xc*100).toFixed(2)+' cm';
+  drawEnergyCanvas(k,A,Et,xc);
 }
-
-function drawEnergyCanvas(k, A, Etotal, xCross){
-  const cv=document.getElementById('energyCanvas');
-  const ctx=cv.getContext('2d');
-  const W=cv.width, H=cv.height;
-  ctx.clearRect(0,0,W,H);
-
-  const ox=50, oy=H-40, gw=W-70, gh=H-60;
-
-  // axes
+function drawEnergyCanvas(k,A,Et,xc){
+  const cv = document.getElementById('energyCanvas'), ctx = ctxOf(cv);
+  const W = cv._w, H = cv._h;
+  const ox=56, oy=H-42, gw=W-86, gh=H-72;
   ctx.strokeStyle=C.ink; ctx.lineWidth=1.5;
-  ctx.beginPath();
-  ctx.moveTo(ox, oy-gh); ctx.lineTo(ox, oy); ctx.lineTo(ox+gw, oy);
-  ctx.stroke();
-
-  // labels
+  ctx.beginPath(); ctx.moveTo(ox,oy-gh); ctx.lineTo(ox,oy); ctx.lineTo(ox+gw,oy); ctx.stroke();
   ctx.fillStyle=C.ink; ctx.font='11px Georgia'; ctx.textAlign='center';
   ctx.fillText('Displacement x', ox+gw/2, H-10);
-  ctx.save(); ctx.translate(16, oy-gh/2); ctx.rotate(-Math.PI/2);
+  ctx.save(); ctx.translate(18, oy-gh/2); ctx.rotate(-Math.PI/2);
   ctx.fillText('Energy (J)', 0, 0); ctx.restore();
 
-  // x-axis ticks
-  const xScale = gw / (2*A);
-  const yScale = gh / Etotal;
+  const xS = gw/(2*A), yS = gh/Et;
   [-A,-A/2,0,A/2,A].forEach(xv=>{
-    const px=ox + (xv+A)*xScale;
+    const px=ox+(xv+A)*xS;
     ctx.strokeStyle=C.rule; ctx.lineWidth=1;
     ctx.beginPath(); ctx.moveTo(px,oy); ctx.lineTo(px,oy-gh); ctx.stroke();
     ctx.fillStyle=C.ink2; ctx.font='9px Georgia'; ctx.textAlign='center';
-    const lbl = xv===0?'0': xv===A?'+A': xv===-A?'−A': xv===A/2?'+A/2':'−A/2';
-    ctx.fillText(lbl, px, oy+14);
+    ctx.fillText(xv===0?'0':xv===A?'+A':xv===-A?'\u2212A':xv===A/2?'+A/2':'\u2212A/2', px, oy+14);
   });
 
-  // PE curve: ½kx²
-  ctx.beginPath(); ctx.strokeStyle=C.amber; ctx.lineWidth=2.5;
-  for(let i=0;i<=200;i++){
-    const xv = -A + (2*A)*(i/200);
-    const pe = 0.5*k*xv*xv;
-    const px=ox+(xv+A)*xScale, py=oy-pe*yScale;
-    i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
-  }
-  ctx.stroke();
-  ctx.fillStyle=C.amber; ctx.font='bold 10px Georgia'; ctx.textAlign='left';
-  ctx.fillText('PE = ½kx²', ox+5, oy-gh*0.55);
+  const curve=(f,col,lab,align)=>{
+    ctx.beginPath(); ctx.strokeStyle=col; ctx.lineWidth=2.5;
+    for(let i=0;i<=200;i++){
+      const xv=-A+(2*A)*(i/200), px=ox+(xv+A)*xS, py=oy-f(xv)*yS;
+      i===0?ctx.moveTo(px,py):ctx.lineTo(px,py);
+    }
+    ctx.stroke();
+    ctx.fillStyle=col; ctx.font='bold 10px Georgia'; ctx.textAlign=align;
+    ctx.fillText(lab, align==='left'?ox+6:ox+gw-4, oy-gh*0.56);
+  };
+  curve(xv=>0.5*k*xv*xv, C.amber, 'PE = \u00BDkx\u00B2', 'left');
+  curve(xv=>0.5*k*(A*A-xv*xv), C.blue, 'KE = \u00BDk(A\u00B2\u2212x\u00B2)', 'right');
 
-  // KE curve: ½k(A²−x²)
-  ctx.beginPath(); ctx.strokeStyle=C.blue; ctx.lineWidth=2.5;
-  for(let i=0;i<=200;i++){
-    const xv = -A + (2*A)*(i/200);
-    const ke = 0.5*k*(A*A-xv*xv);
-    const px=ox+(xv+A)*xScale, py=oy-ke*yScale;
-    i===0 ? ctx.moveTo(px,py) : ctx.lineTo(px,py);
-  }
-  ctx.stroke();
-  ctx.fillStyle=C.blue; ctx.font='bold 10px Georgia'; ctx.textAlign='right';
-  ctx.fillText('KE = ½k(A²−x²)', ox+gw-4, oy-gh*0.55);
-
-  // Total energy line
   ctx.strokeStyle=C.red; ctx.lineWidth=1.5; ctx.setLineDash([5,4]);
-  ctx.beginPath(); ctx.moveTo(ox, oy-gh); ctx.lineTo(ox+gw, oy-gh); ctx.stroke();
+  ctx.beginPath(); ctx.moveTo(ox,oy-gh); ctx.lineTo(ox+gw,oy-gh); ctx.stroke();
   ctx.setLineDash([]);
   ctx.fillStyle=C.red; ctx.font='10px Georgia'; ctx.textAlign='right';
-  ctx.fillText('E_total = '+Etotal.toFixed(3)+'J', ox+gw, oy-gh-5);
+  ctx.fillText('E_total = '+Et.toFixed(3)+' J', ox+gw, oy-gh-6);
 
-  // crossover markers at x = ±xCross
-  [xCross, -xCross].forEach(xv=>{
-    const px=ox+(xv+A)*xScale;
-    const py=oy-Etotal/2*yScale;
-    ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2);
-    ctx.fillStyle=C.red; ctx.fill();
+  [xc,-xc].forEach(xv=>{
+    const px=ox+(xv+A)*xS, py=oy-Et/2*yS;
     ctx.strokeStyle=C.red; ctx.lineWidth=1; ctx.setLineDash([3,3]);
     ctx.beginPath(); ctx.moveTo(px,oy); ctx.lineTo(px,py); ctx.stroke();
     ctx.setLineDash([]);
+    ctx.beginPath(); ctx.arc(px,py,5,0,Math.PI*2); ctx.fillStyle=C.red; ctx.fill();
     ctx.fillStyle=C.red; ctx.font='8px Georgia'; ctx.textAlign='center';
-    ctx.fillText('KE=PE', px, py-8);
-    ctx.fillText('x='+(xv*100).toFixed(1)+'cm', px, py-18);
+    ctx.fillText('KE = PE', px, py-9);
+    ctx.fillText('x = '+(xv*100).toFixed(1)+' cm', px, py-19);
+  });
+
+  /* the quarter-energy point the ranking problem in section 7 asks about */
+  const pq = ox+(A/2+A)*xS, pqy = oy - 0.25*Et*yS;
+  ctx.beginPath(); ctx.arc(pq,pqy,4,0,Math.PI*2); ctx.fillStyle=C.amber; ctx.fill();
+  ctx.fillStyle=C.amber; ctx.font='italic 8px Georgia'; ctx.textAlign='left';
+  ctx.fillText('at A/2, PE is \u00BC of the total', pq+7, pqy+3);
+}
+/* Six ranking problems, one per section above. Items are listed in their defensible
+   order; `g` is the tier, and items sharing a tier may be placed either way round. */
+const SETS = [
+{
+ id:'hooke', n:'The spring that did not come back', topic:'Section 1 · Hooke\u2019s law',
+ obs:'A spring extends 4.0 cm under a 2 N load and 8.0 cm under 4 N. Under 20 N it extends 34 cm, which is less than the pattern predicts, and when the load is taken off it sits 6 cm longer than it began.',
+ q:'Why does the last loading break the pattern?',
+ items:[
+  {g:1,s:'it passed the elastic limit',
+   t:'Somewhere between 4 N and 20 N the spring passed its elastic limit, beyond which whole planes of atoms begin to slide over one another permanently rather than stretching and springing back, so the extension stops being proportional to the load and part of it is never returned.',
+   w:'Names a process, and one that accounts for both halves of what was seen: the shortfall against the prediction, and the 6 cm that stayed. It also predicts that the F\u2013x graph bends towards the x axis rather than away from it, which is the measurement that settles it.'},
+  {g:2,s:'Hooke\u2019s law describes a region',
+   t:'Hooke\u2019s law is not a law about springs but a description of how a spring behaves within a certain range, and this spring has been taken outside that range.',
+   w:'True, and an important thing to understand, but it says that the rule has stopped applying without saying what the spring did instead. It would read identically if the spring had gone stiffer rather than softer.'},
+  {g:3,s:'the work went into rearranging the metal',
+   t:'The work done by the heavy load no longer all went into elastic potential energy; some of it went into rearranging the metal itself, and energy spent that way cannot be handed back when the load is removed.',
+   w:'A real and useful way to see it, and it explains the permanent 6 cm rather neatly. Third because it describes where the energy went without saying what happened in the spring to send it there.'},
+  {g:4,s:'the spring constant increased',
+   t:'Under the heavy load the spring constant increased, so the spring no longer extended as much per newton as it had before.',
+   w:'False twice over. The spring constant belongs to the spring and not to the load, which is the point made in the warning box in section one; and beyond the elastic limit the gradient of the F\u2013x graph falls rather than rises, so even the direction is wrong. It is at least definite enough to be checked.'},
+  {g:5,s:'it was overloaded',
+   t:'The spring was simply overloaded.',
+   w:'Restates the observation. It names no limit, no mechanism and no quantity, and could not be used to work out what load would have been safe.'}]
+},
+{
+ id:'series', n:'Two springs end to end', topic:'Section 2 · Series and parallel',
+ obs:'Two identical springs of 100 N m\u207B\u00B9 each. Joined end to end and loaded, the pair behaves as a single spring of 50 N m\u207B\u00B9. Set side by side, the same two behave as 200 N m\u207B\u00B9.',
+ q:'Why does joining them end to end make the pair easier to stretch rather than harder?',
+ items:[
+  {g:1,s:'both carry the whole load',
+   t:'The tension is the same everywhere along a chain, so each spring in the pair carries the whole load rather than half of it; each therefore extends by the full F/k, the two extensions add, and twice the extension for the same force is half the stiffness.',
+   w:'Names what is fixed, which is the tension, and derives everything else from it. It is also the account that makes the parallel case fall out by contrast: there it is the extension that both springs are forced to share, and the forces that add.'},
+  {g:2,s:'extension per newton can only grow',
+   t:'Stiffness is extension per newton read backwards, and adding more spring for the force to stretch can only add more extension, so the pair must be the softer of the two.',
+   w:'Correct, and it gets the direction right for the right reason, but it yields no number. It would say the same of three springs, or of ten, without indicating that the answer is k over n.'},
+  {g:3,s:'like resistors in series',
+   t:'It is the same arrangement as two resistors in series, which carry the same current and add their voltages, and that is why the reciprocals add in both cases.',
+   w:'Structurally right, and worth knowing, since the same reciprocal addition turns up wherever a common through-variable drives an added-up across-variable. Third because it explains this case by pointing at another one rather than from the springs themselves.'},
+  {g:4,s:'the load is shared',
+   t:'The load is shared between the two springs, so each takes half of it and extends only half as far.',
+   w:'False, and it is the error this arrangement is designed to catch: sharing is what happens when the springs are side by side, not end to end. Worse, it predicts the pair would come out stiffer, which is the opposite of what the sliders show.'},
+  {g:5,s:'series springs are weaker',
+   t:'Springs in series are weaker than springs in parallel.',
+   w:'The observation with the word \u201cbecause\u201d in front of it.'}]
+},
+{
+ id:'upthrust', n:'The block on the newton-meter', topic:'Section 3 · Upthrust',
+ obs:'A steel block hangs from a newton-meter reading 7.8 N. Lowered until it is just completely under water, the reading falls to 6.8 N. Lowered a further half metre, still completely under, the reading stays at 6.8 N.',
+ q:'Why does the reading fall, and why does it then stop falling?',
+ items:[
+  {g:1,s:'the pressure difference across the block',
+   t:'Water presses inwards on every face, and the pressure on the bottom face exceeds that on the top by \u03C1g times the height of the block; that difference multiplied by the area is a 1 N upward push the meter no longer has to supply. Lowering the block raises the pressure on both faces by the very same amount and leaves the difference untouched.',
+   w:'The only account here that covers both halves at once, and it says exactly why depth drops out: what matters is a difference, and adding the same thing to both terms of a difference changes nothing.'},
+  {g:2,s:'the weight of water displaced',
+   t:'The upthrust equals the weight of the water pushed aside, and once the block is completely under it displaces the same volume however deep it goes.',
+   w:'Correct, and it gives the same 1 N. Second because it is the result rather than the reason: it says what the answer comes to without naming anything that pushes, and a student holding only this will not see why it should be true.'},
+  {g:3,s:'below pushes up harder than above pushes down',
+   t:'The water underneath the block pushes up harder than the water above it pushes down, because pressure grows with depth.',
+   w:'Every word true, and it is the first account with its last step removed. It explains why there is an upthrust at all and stops just short of the thing actually asked, which is why lowering the block does not increase it.'},
+  {g:4,s:'the meter is insensitive',
+   t:'Deeper water is at greater pressure, so the upthrust must be growing; the change is simply too small for the meter to register.',
+   w:'False, and instructive in how it is false. Rather than give up the idea that upthrust grows with depth, it invents a second claim to protect the first, and a claim added for no reason except to save another is the mark of a weak explanation. Half a metre of water is 5000 Pa, which on this block is far from too small to see.'},
+  {g:5,s:'the water helps hold it up',
+   t:'The water helps to hold the block up, so the meter has less to do.',
+   w:'True and entirely empty. It names nothing that could be measured and is silent on the second half of what was seen.'}]
+},
+{
+ id:'float', n:'The same block in three liquids', topic:'Section 4 · Floating',
+ obs:'A block of wood floats in water with 70 per cent of it below the surface. Moved to methylated spirit, which is less dense than water, it floats with 87.5 per cent below. Floated on mercury, only about 5 per cent of it goes under.',
+ q:'Why does a less dense liquid put more of the block under?',
+ items:[
+  {g:1,s:'it must displace its own weight',
+   t:'Floating means the block displaces its own weight of liquid, and that weight is fixed by the block. The less each cubic centimetre of liquid weighs, the more cubic centimetres have to be pushed aside to make up the same weight, and the only way to push aside more is to sit deeper.',
+   w:'Names the quantity the situation has already settled, which is the weight that must be displaced, and shows what the rest is obliged to do about it. It also covers the mercury case without any further argument.'},
+  {g:2,s:'it sinks until the push matches',
+   t:'A less dense liquid pushes up less hard for each centimetre of depth, so the block settles further in until it has gone deep enough for the upward push to match its weight.',
+   w:'The same physics told as a process rather than as a balance, and it has the advantage of describing what actually happens when you drop the block in. Second only because it says the block sinks until the forces match without saying how far that will be.'},
+  {g:3,s:'the fraction is the density ratio',
+   t:'The submerged fraction is the density of the object divided by the density of the liquid, so making the denominator smaller makes the fraction larger.',
+   w:'Right, usable, and the form you would actually calculate with. Third because it is the observation rewritten in symbols: it tells you that the fraction must grow without saying anything about why liquids behave this way, which is worth noticing about a formula you can nonetheless rely on.'},
+  {g:4,s:'a thinner liquid is easier to sink through',
+   t:'A less dense liquid is thinner and runnier, so the block slips down through it more easily and comes to rest lower.',
+   w:'False, and it confuses density with viscosity, which are different properties. Treacle is runnier than water in the everyday sense and denser than it, and a block floats higher in treacle, not lower. Nothing about how easily a liquid flows enters the floating condition at all.'},
+  {g:5,s:'it is less buoyant in meths',
+   t:'The block is less buoyant in methylated spirit, so it floats lower.',
+   w:'Gives the observation a name and returns it. Buoyancy is the thing being asked about, so using it as the reason leaves the question exactly where it was.'}]
+},
+{
+ id:'shm', n:'Three times as far, the same time', topic:'Section 5 · SHM',
+ obs:'A mass on a spring is pulled down 2 cm and released, and takes 0.50 s per oscillation. Pulled down 6 cm and released, it still takes 0.50 s, although it now travels three times as far on every swing.',
+ q:'Why does tripling the distance not change the time?',
+ items:[
+  {g:1,s:'force and distance both triple',
+   t:'Tripling the amplitude triples the displacement at every corresponding point of the motion, and because the restoring force is proportional to displacement it triples the force and so the acceleration as well; the mass covers three times the distance at three times the speed, and the two changes cancel exactly. They cancel only because the force is proportional to the displacement, and for no other force law.',
+   w:'Explains the cancellation rather than reporting it, and the last sentence is the part worth having: it says what the result depends on, which is why a pendulum swung hard does not behave this way and why this is a property of the force law rather than of springs.'},
+  {g:2,s:'no A appears in the formula',
+   t:'The period is 2\u03C0\u221A(m/k), and there is no amplitude anywhere in that expression, so the period cannot depend on it.',
+   w:'Correct and decisive, and it is how you would settle the question in an exam. Second because it reads the answer off a result rather than accounting for it, and a student who has only this cannot say what would have to change for amplitude to start mattering.'},
+  {g:3,s:'pulled harder, so it moves faster',
+   t:'Pulling it further stretches the spring more, so it is pulled back harder and travels faster, which makes up for the extra distance.',
+   w:'The right idea said loosely, and it is the sentence most students produce. It gets the two effects named and gives no reason for them to cancel exactly rather than approximately, which is the whole of what is surprising here.'},
+  {g:4,s:'too small a difference to notice',
+   t:'Going faster roughly makes up for going further, and at these small amplitudes any remaining difference is too small to measure.',
+   w:'False, and false in a way worth examining. The independence is exact, not approximate, for as long as the spring obeys Hooke\u2019s law, so this account excuses a discrepancy that is not there. It is also unfalsifiable as stated, since any measurement can be called too small.'},
+  {g:5,s:'that is what isochronous means',
+   t:'The motion is isochronous, which is to say that the period does not depend on the amplitude.',
+   w:'A definition offered as a cause. It is a useful word once the thing is understood and explains nothing on its own.'}]
+},
+{
+ id:'energy', n:'Half the way out, a quarter of the energy', topic:'Section 6 · Energy',
+ obs:'A mass on a spring oscillates with amplitude A. When it is exactly halfway out, at x = A/2, the stored elastic potential energy is only a quarter of the total, and three quarters is still kinetic.',
+ q:'Why does half the displacement store a quarter of the energy?',
+ items:[
+  {g:1,s:'the area of a triangle',
+   t:'The energy stored is the area beneath the force-extension graph, and because force rises in proportion to extension that area is a triangle. Halving the base halves the height with it, and a triangle with both dimensions halved has a quarter of the area.',
+   w:'Turns the question into one about a shape, where the factor of four is visible rather than calculated. Either of the first two may be placed first; they are the same argument drawn and spoken.'},
+  {g:1,s:'two halvings, one for each factor',
+   t:'You are pulling against a force that is only half as big, and you are pulling through only half the distance; energy is force times distance, and two independent halvings make a quarter.',
+   w:'Names the two factors separately, which is what makes the four rather than the two, and is the version that survives being said out loud without a diagram.'},
+  {g:2,s:'the square in the formula',
+   t:'The potential energy is \u00BDkx\u00B2, and the square means that halving x divides the energy by four.',
+   w:'Correct, and the fastest route to the number. Third because the square is the thing that wanted explaining: saying that the formula has a square in it answers the question with the question.'},
+  {g:3,s:'half and half at the halfway point',
+   t:'At the halfway point the energy is evenly shared, half kinetic and half potential, as you would expect from symmetry.',
+   w:'False, and attractive for exactly the reason given: the symmetry is not there. The even split happens at A/\u221A2, which is about 0.71 of the way out, as the crossover markers in section six show; at A/2 the split is three to one.'},
+  {g:4,s:'energy does not work like that',
+   t:'Halfway out is not halfway through the energy, because energy does not divide up in proportion to distance.',
+   w:'True, and it says only that the expected answer is wrong without supplying the right one or any means of finding it.'}]
+}];
+
+/* ══════════════════════════════════════════════════════
+   SECTION 7 — THE RANKING ENGINE
+   A ranking of five is ten pairwise judgements; they are
+   marked one by one, and pairs sharing a tier are not
+   scored at all because either order is defensible.
+   ══════════════════════════════════════════════════════ */
+const RKEY='y10-rank-1';
+const ST = SETS.map(()=>({order:null, graded:false, ok:0, tot:0, wrong:[]}));
+let cur = 0;
+try{ const v=JSON.parse(localStorage.getItem(RKEY)||'null');
+  if(Array.isArray(v)&&v.length===SETS.length) v.forEach((x,i)=>{ if(x&&Array.isArray(x.order)) Object.assign(ST[i],x); });
+}catch(e){}
+const rsave=()=>{ try{ localStorage.setItem(RKEY, JSON.stringify(ST)); }catch(e){} };
+
+function rhash(s){ let h=2166136261; for(let i=0;i<s.length;i++){ h^=s.charCodeAt(i); h=Math.imul(h,16777619);} return h>>>0; }
+function startOrder(i, seed){
+  const n=SETS[i].items.length, a=[...Array(n).keys()];
+  let h=rhash(SETS[i].id+':'+(seed||0));
+  for(let j=n-1;j>0;j--){ h=Math.imul(h^(h>>>15),2246822507)>>>0; const k=h%(j+1); [a[j],a[k]]=[a[k],a[j]]; }
+  const already=a.every((v,j)=>j===0||SETS[i].items[a[j-1]].g<=SETS[i].items[v].g);
+  return already ? startOrder(i,(seed||0)+1) : a;
+}
+SETS.forEach((s,i)=>{ if(!ST[i].order) ST[i].order=startOrder(i); });
+
+function bands(i){
+  const it=SETS[i].items, b={}; let p=0;
+  it.forEach(x=>{ if(b[x.g]===undefined) b[x.g]=[p,p]; else b[x.g][1]=p; p++; });
+  return b;
+}
+function grade(i){
+  const it=SETS[i].items, o=ST[i].order, pos={};
+  o.forEach((k,j)=>pos[k]=j);
+  let ok=0, tot=0; const wrong=[];
+  for(let a=0;a<it.length;a++) for(let b=a+1;b<it.length;b++){
+    if(it[a].g===it[b].g) continue;
+    tot++;
+    if(pos[a]<pos[b]) ok++; else wrong.push([a,b]);
+  }
+  Object.assign(ST[i],{graded:true, ok:ok, tot:tot, wrong:wrong});
+  rsave();
+}
+
+function drawRankList(){
+  const S=SETS[cur], s=ST[cur], o=s.order, el=document.getElementById('rList');
+  if(!s.graded){
+    el.innerHTML = o.map((k,j)=>'<li tabindex="0" data-j="'+j+'" aria-label="position '+(j+1)+' of '+o.length+'">'
+      +'<span class="pos'+(j===0?' g1':'')+'">'+(j+1)+'</span>'
+      +'<span class="txt">'+S.items[k].t+'</span>'
+      +'<span class="mv"><button type="button" data-d="-1"'+(j===0?' disabled':'')+' aria-label="move up">\u25B2</button>'
+      +'<button type="button" data-d="1"'+(j===o.length-1?' disabled':'')+' aria-label="move down">\u25BC</button></span></li>').join('');
+  } else {
+    const bd=bands(cur), pos={}; o.forEach((k,j)=>pos[k]=j);
+    const ord=['first','second','third','fourth','fifth'];
+    el.innerHTML = S.items.map((x,k)=>{
+      const b=bd[x.g], p=pos[k], good=p>=b[0]&&p<=b[1];
+      return '<li class="'+(good?'right':'wrong')+'">'
+        +'<span class="pos">'+(b[0]===b[1]?b[0]+1:(b[0]+1)+'\u2013'+(b[1]+1))+'</span>'
+        +'<span class="txt"><strong>'+x.t+'</strong> <span class="shift">you put it '+ord[p]+'</span>'
+        +'<div class="why">'+x.w+'</div></span></li>';
+    }).join('');
+  }
+}
+function drawRankResult(){
+  const s=ST[cur], sb=document.getElementById('scorebox'), pb=document.getElementById('pairbox');
+  if(!s.graded){ sb.innerHTML=''; pb.innerHTML=''; return; }
+  const S=SETS[cur], it=S.items, n=it.length, all=n*(n-1)/2;
+  const nm=k=>'<strong>'+it[k].s+'</strong>';
+  sb.innerHTML='<p class="score">'+s.ok+' of the '+s.tot+' comparisons</p>'
+    +'<p class="scoresub">'+(s.ok===s.tot
+      ? 'Every judgement in your order agrees with the one given. The reasons are below.'
+      : 'Ordering five accounts means making '+all+' comparisons of the form <em>this one before that one</em>'
+        +(all===s.tot?'':', of which '+s.tot+' are scored here')+'. The reasons are set out below in the order given.')+'</p>';
+  const ties=[];
+  for(let a=0;a<n;a++) for(let b=a+1;b<n;b++) if(it[a].g===it[b].g) ties.push([a,b]);
+  let h='';
+  if(s.wrong.length) h+='<div class="pairs">'+s.wrong.map(p=>
+    '<div class="pair n"><span class="ic">\u2717</span><span>'+nm(p[0])+' is given as the better account, and you placed '+nm(p[1])+' above it.</span></div>').join('')+'</div>';
+  if(ties.length) h+='<div class="pairs">'+ties.map(p=>
+    '<div class="pair y"><span class="ic">\u21C4</span><span>'+nm(p[0])+' against '+nm(p[1])+': taken either way round, so this pair was not scored.</span></div>').join('')+'</div>';
+  pb.innerHTML=h;
+}
+function drawDots(){
+  document.getElementById('rDots').innerHTML = SETS.map((s,i)=>
+    '<button type="button" data-i="'+i+'" class="'+(ST[i].graded?'seen':'')+'" aria-current="'+(i===cur)+'" title="'+s.n+'">'+(i+1)+'</button>').join('');
+}
+function renderRank(){
+  const S=SETS[cur];
+  document.getElementById('rTopic').textContent = (cur+1)+' of '+SETS.length+' \u00B7 '+S.n+' \u00B7 '+S.topic;
+  document.getElementById('rObs').textContent = S.obs;
+  document.getElementById('rQ').textContent = S.q;
+  document.getElementById('rHelp').hidden = ST[cur].graded;
+  document.getElementById('markBtn').textContent = ST[cur].graded ? 'Try this one again' : 'Mark my order';
+  document.getElementById('shuffleBtn').hidden = ST[cur].graded;
+  document.getElementById('prevBtn').disabled = cur===0;
+  document.getElementById('nextBtn').disabled = cur===SETS.length-1;
+  drawRankList(); drawRankResult(); drawDots(); drawTally();
+}
+function moveItem(j,d){
+  const o=ST[cur].order, k=j+d;
+  if(k<0||k>=o.length) return;
+  const t=o[j]; o[j]=o[k]; o[k]=t;
+  rsave(); drawRankList();
+  const li=document.querySelector('#rList li[data-j="'+k+'"]');
+  if(li) li.focus();
+}
+function drawTally(){
+  const done=ST.filter(s=>s.graded);
+  let h='<tr><th class="nm">Problem</th><th>Comparisons</th><th class="nm">Where you differed</th></tr>';
+  SETS.forEach((S,i)=>{
+    const s=ST[i];
+    const name='<td class="nm">'+S.n+'<small>'+S.topic+'</small></td>';
+    if(!s.graded){ h+='<tr>'+name+'<td class="none" colspan="2">not marked yet</td></tr>'; return; }
+    const miss=s.wrong.map(p=>S.items[p[0]].s+' over '+S.items[p[1]].s);
+    h+='<tr>'+name+'<td>'+s.ok+' / '+s.tot+'</td><td class="nm" style="font-size:0.84rem">'
+      +(miss.length ? miss.slice(0,2).join('; ')+(miss.length>2?'; and '+(miss.length-2)+' more':'') : '\u2014')+'</td></tr>';
+  });
+  document.getElementById('tally').innerHTML=h;
+  const note=document.getElementById('tallyNote');
+  if(!done.length){ note.textContent='Nothing marked yet. Rank a few above and they will appear here.'; return; }
+  const ok=done.reduce((a,s)=>a+s.ok,0), tot=done.reduce((a,s)=>a+s.tot,0);
+  note.textContent='Across the '+done.length+' marked so far, '+ok+' of '+tot+' comparisons agree with the order given. '
+    +(ok===tot ? 'The place to go next is the pairs marked as going either way round: decide which way you would put them, and why.'
+               : 'A single item in the wrong place usually costs several comparisons at once, so one change of mind often repairs a whole row.');
+}
+function wireRank(){
+  document.getElementById('rList').addEventListener('click', e=>{
+    const b=e.target.closest('button[data-d]'); if(!b) return;
+    moveItem(+b.closest('li').dataset.j, +b.dataset.d);
+  });
+  document.getElementById('rList').addEventListener('keydown', e=>{
+    const li=e.target.closest('li[data-j]'); if(!li||ST[cur].graded) return;
+    if(e.key==='ArrowUp'){ e.preventDefault(); moveItem(+li.dataset.j,-1); }
+    else if(e.key==='ArrowDown'){ e.preventDefault(); moveItem(+li.dataset.j,1); }
+  });
+  document.getElementById('markBtn').onclick=()=>{
+    if(ST[cur].graded){ ST[cur].graded=false; ST[cur].order=startOrder(cur, Date.now()%97); rsave(); }
+    else grade(cur);
+    renderRank();
+  };
+  document.getElementById('shuffleBtn').onclick=()=>{ ST[cur].order=startOrder(cur, Date.now()%97); rsave(); renderRank(); };
+  document.getElementById('prevBtn').onclick=()=>{ if(cur>0){ cur--; renderRank(); } };
+  document.getElementById('nextBtn').onclick=()=>{ if(cur<SETS.length-1){ cur++; renderRank(); } };
+  document.getElementById('rDots').addEventListener('click', e=>{
+    const b=e.target.closest('button[data-i]'); if(!b) return;
+    cur=+b.dataset.i; renderRank();
   });
 }
 
-// ═══════════════════════════════════════════════
-// INIT
-// ═══════════════════════════════════════════════
+/* ══════════════════════════════════════════════════════
+   SETTINGS AND START-UP
+   ══════════════════════════════════════════════════════ */
+function redrawAll(){
+  CANVASES.forEach(sizeCanvas);
+  updateSpring(); updateSeries(); updateParallel(); updateCompare();
+  updateUpthrust(); updateArch(); updateFloat(); updateEnergy();
+  drawGraphs(); drawPhaseGraphs();
+}
+
+(function settings(){
+  const KEY='y10-set-1';
+  const set={theme:'light', size:'m'};
+  try{ const v=JSON.parse(localStorage.getItem(KEY)||'null');
+    if(v&&typeof v==='object'){ if(v.theme) set.theme=v.theme; if(v.size) set.size=v.size; } }catch(e){}
+  function mark(id,val){
+    const g=document.getElementById(id); if(!g) return;
+    g.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', String(b.dataset.v===val)));
+  }
+  window.applySettings=function(redraw){
+    document.documentElement.setAttribute('data-theme', set.theme);
+    document.documentElement.setAttribute('data-size', set.size);
+    mark('segTheme',set.theme); mark('segSize',set.size);
+    readPalette();
+    if(redraw) redrawAll();
+    try{ localStorage.setItem(KEY, JSON.stringify(set)); }catch(e){}
+  };
+  ['segTheme','segSize'].forEach((id,i)=>{
+    const g=document.getElementById(id); if(!g) return;
+    g.addEventListener('click', e=>{
+      const b=e.target.closest('button'); if(!b) return;
+      set[i===0?'theme':'size']=b.dataset.v;
+      window.applySettings(true);
+    });
+  });
+  const btn=document.getElementById('gearBtn'), pop=document.getElementById('setPop');
+  if(btn&&pop){
+    btn.addEventListener('click', e=>{
+      e.stopPropagation();
+      const opening=pop.hasAttribute('hidden');
+      opening ? pop.removeAttribute('hidden') : pop.setAttribute('hidden','');
+      btn.setAttribute('aria-expanded', String(opening));
+    });
+    document.addEventListener('click', e=>{
+      if(pop.hasAttribute('hidden')) return;
+      if(!pop.contains(e.target) && e.target!==btn){ pop.setAttribute('hidden',''); btn.setAttribute('aria-expanded','false'); }
+    });
+    document.addEventListener('keydown', e=>{
+      if(e.key==='Escape' && !pop.hasAttribute('hidden')){ pop.setAttribute('hidden',''); btn.setAttribute('aria-expanded','false'); btn.focus(); }
+    });
+  }
+  if(window.matchMedia) try{ window.matchMedia('(prefers-color-scheme: dark)')
+    .addEventListener('change', ()=>{ if(set.theme==='auto'){ readPalette(); redrawAll(); } }); }catch(e){}
+  window.applySettings(false);
+})();
+
 window.addEventListener('load', ()=>{
-  updateSpring();
-  updateSeries();
-  updateParallel();
-  updateCompare();
-  updateUpthrust();
-  updateArch();
-  updateFloat();
-  updateSHMparams();
-  startSHMAnim();
-  updateEnergy();
-  drawPhaseGraphs();
+  springCvs = prep('springCanvas', 700, 252);
+  prep('seriesCanvas', 200, 250); prep('parallelCanvas', 200, 250);
+  prep('compareCanvas', 680, 300);
+  prep('upthrustCanvas', 680, 280); prep('archCanvas', 680, 240);
+  prep('floatCanvas', 680, 240);
+  prep('shmCanvas', 680, 190); prep('graphsCanvas', 680, 300);
+  ['phaseXT','phaseVT','phaseAT','phaseVX'].forEach(id=>prep(id,280,140));
+
+  readPalette();
+  CANVASES.forEach(sizeCanvas);
+
+  document.getElementById('kSlider').addEventListener('input', updateSpring);
+  document.getElementById('fSlider').addEventListener('input', updateSpring);
+
+  updateSpring(); updateSeries(); updateParallel(); updateCompare();
+  updateUpthrust(); updateArch(); updateFloat(); updateSHMparams(); updateEnergy();
+  drawPhaseGraphs(); drawGraphs();
+  startSHMAnim(); startGraphLoop();
+
+  wireRank(); renderRank();
+
+  let rt=null;
+  window.addEventListener('resize', ()=>{ clearTimeout(rt); rt=setTimeout(redrawAll, 180); });
 });
 </script>
 </body>
